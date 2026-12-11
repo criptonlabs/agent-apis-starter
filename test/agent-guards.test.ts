@@ -111,6 +111,20 @@ describe("Command-line text is printed on one line, escaped", () => {
   });
 });
 
+describe("Command-line text is printed on one line, escaped: AGENT_LANGUAGE", () => {
+  it("escapes a terminal escape and a line break of an unknown AGENT_LANGUAGE", async () => {
+    const escape = String.fromCodePoint(0x1b);
+    const lineBreak = String.fromCodePoint(0x0a);
+    process.env.AGENT_LANGUAGE = `x${escape}[31m${lineBreak}y`;
+    const { code } = await run(["xrpl fee now"]);
+
+    expect(seen.err).toEqual(["Unknown AGENT_LANGUAGE: x\\u001b[31m y"]);
+    expect(seen.err.join("")).not.toContain(escape);
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(1);
+  });
+});
+
 describe("The input is released when the run ends", () => {
   it("stops reading an input that is still open after a one-shot run", async () => {
     installFetch({ [`${API}/v1/xrpl/fee`]: json(recorded("xrpl", "fee")) });
@@ -172,6 +186,7 @@ const ECHOING_REFUSALS = [
   },
   { where: "an unknown --type", names: "--type", argv: (value: string) => ["--type", value] },
   { where: "an unknown AGENT_PROFILE", names: "AGENT_PROFILE", argv: () => ["xrpl fee now"] },
+  { where: "an unknown AGENT_LANGUAGE", names: "AGENT_LANGUAGE", argv: () => ["xrpl fee now"] },
 ] as const;
 
 /** Runs the agent with `value` given where the refusal reads it. */
@@ -180,6 +195,7 @@ async function runWithValue(
   value: string,
 ): Promise<{ code: number; out: string; err: string }> {
   if (refusal.names === "AGENT_PROFILE") process.env.AGENT_PROFILE = value;
+  if (refusal.names === "AGENT_LANGUAGE") process.env.AGENT_LANGUAGE = value;
   return run(refusal.argv(value));
 }
 
@@ -210,6 +226,7 @@ describe("Start refusal never echoes a secret", () => {
       line: "Unknown question type: xrpl.nope. List them with `pnpm agent --list`.",
     },
     { refusal: ECHOING_REFUSALS[4], value: "trading", line: "Unknown AGENT_PROFILE: trading" },
+    { refusal: ECHOING_REFUSALS[5], value: "fr", line: "Unknown AGENT_LANGUAGE: fr" },
   ])(
     "Start refusal never echoes a secret: a value that is not secret-shaped is still echoed as $refusal.where",
     async ({ refusal, value, line }) => {
@@ -244,6 +261,72 @@ describe("Start refusal never echoes a secret", () => {
     const { code } = await run(["--mode", "y".repeat(100), "xrpl fee now"]);
 
     expect(seen.err).toEqual([`Unknown --mode: ${"y".repeat(64)}...`]);
+    expect(code).toBe(1);
+  });
+});
+
+describe("Unknown language is refused", () => {
+  const LONG = "y".repeat(100_000);
+  const SEED_LINE =
+    "AGENT_LANGUAGE holds what looks like an XRPL family seed. Never paste a secret there.";
+
+  it.each([
+    { name: "fr", value: "fr", shown: "fr" },
+    { name: "EN", value: "EN", shown: "EN" },
+    { name: " es", value: " es", shown: " es" },
+    { name: "100,000 characters", value: LONG, shown: `${"y".repeat(64)}...` },
+  ])("Unknown language is refused: $name", async ({ value, shown }) => {
+    for (const argv of [["xrpl fee now"], ["--list"]]) {
+      seen.err.length = 0;
+      seen.out.length = 0;
+      process.env.AGENT_LANGUAGE = value;
+      const { code, out } = await run(argv);
+
+      expect(seen.err).toEqual([`Unknown AGENT_LANGUAGE: ${shown}`]);
+      expect(out).toBe("");
+      expect(seen.requests).toEqual([]);
+      expect(code).toBe(1);
+    }
+  });
+
+  it("Unknown language is refused: a seed is named and never echoed", async () => {
+    const seed = xrplSeed("ed25519");
+    for (const argv of [["xrpl fee now"], ["--list"]]) {
+      seen.err.length = 0;
+      process.env.AGENT_LANGUAGE = seed;
+      const { code, out, err } = await run(argv);
+
+      expect(seen.err).toEqual([SEED_LINE]);
+      expect(err).not.toContain(seed);
+      expect(out).not.toContain(seed);
+      expect(seen.requests).toEqual([]);
+      expect(code).toBe(1);
+    }
+  });
+
+  it("Unknown language is refused: the profile's line comes first", async () => {
+    process.env.AGENT_PROFILE = "trading";
+    process.env.AGENT_LANGUAGE = "fr";
+    const { code } = await run(["xrpl fee now"]);
+
+    expect(seen.err).toEqual(["Unknown AGENT_PROFILE: trading"]);
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(1);
+  });
+
+  it("Unknown language is refused: an unknown --profile still comes first", async () => {
+    process.env.AGENT_LANGUAGE = "fr";
+    const { code } = await run(["--profile", "trading", "--list"]);
+
+    expect(seen.err).toEqual(["Unknown --profile: trading"]);
+    expect(code).toBe(1);
+  });
+
+  it("Unknown language is refused: a valid --profile does not hide it", async () => {
+    process.env.AGENT_LANGUAGE = "fr";
+    const { code } = await run(["--profile", "operations", "--list"]);
+
+    expect(seen.err).toEqual(["Unknown AGENT_LANGUAGE: fr"]);
     expect(code).toBe(1);
   });
 });

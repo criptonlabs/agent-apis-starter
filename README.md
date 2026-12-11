@@ -112,7 +112,7 @@ Each answer has a `meta` object that says how fresh the data is. When a call fai
    pnpm configure
    ```
 
-   It asks where the LLM runs (OpenRouter with a free key, a model on your computer such as Ollama, or another OpenAI-compatible endpoint), then the key, which is not shown while you type, the model id and the [profile](#profiles). It writes `.env` and sets its mode to 600. Then it makes one free API request and one LLM request, to check both. It never turns payment on and never asks for a seed or a credit token. Press Ctrl+C at any question to stop without changes. A run that works ends like this:
+   It asks where the LLM runs (OpenRouter with a free key, a model on your computer such as Ollama, or another OpenAI-compatible endpoint), then the key, which is not shown while you type, the model id, the [profile](#profiles) and the language of the terminal text (`AGENT_LANGUAGE`: the system's, English or Spanish; see [Settings](#settings)). It writes `.env` and sets its mode to 600. Then it makes one free API request and one LLM request, to check both. It never turns payment on and never asks for a seed or a credit token. Press Ctrl+C at any question to stop without changes. On a first run the language question reads `Choose a language, 1 to 3 [1]: `; the bracket shows the current choice. It comes after the menu `1) From the system (LC_ALL, LANG)`, `2) English` and `3) Español`. A run that works ends like this:
 
    ```text
    Saved .env.
@@ -154,7 +154,7 @@ The agent answers one question at a time, on either network. It does not let a m
 
 1. **Rules.** Keyword and format rules, in English or Spanish, choose a question type of the catalog and find its inputs in the question: addresses, assets, amounts, hashes and tags. An XRPL address or a Solana address also decides the network.
 2. **Model.** Only when the rules find no single type, one LLM request asks the model to choose a type from the list, with inputs that appear in the question. The model's text is never printed.
-3. **Options.** When neither finds one type, the agent lists up to 9 options, each with its routes and cost, and you choose one.
+3. **Options.** When neither finds one type, the agent lists up to 9 options, each with its routes and cost, and you choose one. When no question type is a candidate at all, an interactive terminal shows no menu: it prints `I found no question type for that. Try one of these:`, three example questions and a line that says how to go on, and the turn ends. In a chat that line is `Type /topics to see every question, or /help.`; on the command line it is ``List the question types with `pnpm agent --list` and run one with `pnpm agent --type <id>`.`` `None of these` in a menu ends the turn the same way. A pipe or `--json` prints ``No question type was chosen. List the question types with `pnpm agent --list` and run one with `pnpm agent --type <id>`.`` instead.
 
 Then the agent prints the plan: the type, each API route with its cost, the network, how the type was chosen, the inputs, and a `--type` command that repeats the plan without the model. Then the plan runs, with no confirmation. The answer is a fixed template over the fields of the API's responses, never the model's text.
 
@@ -264,23 +264,37 @@ Usage: pnpm agent [question] [flags]
   --mode <mode>           what follows the answer: minimal, balanced or extended
   --json                  print one JSON document per question and never ask
   --list                  list the question types
+  --routes                with --list, also print each type's routes
   --help                  show this help
 ```
 
-- `--list` prints the profile's question types, one per line: id, title, network and routes. `--help` and `--list` send no request.
+- `--list` prints the profile's question types grouped by topic: a heading with the topic and its number of types, such as `Network (10)`, then each type as its id and title, with an `Example:` question on the line under it. `--routes` adds a `Routes:` line under each type, with its API routes. In a terminal the topics, titles and examples are in the output language ([Settings](#settings)); off a terminal they are in English, and `--list --json` prints the same English text listing, never a JSON document. `--help` and `--list` send no request.
 - `--type` skips the rules and the model and sends no LLM request. `--input` splits at its first `=`, so a value may hold `=`. The question's values fill the inputs that `--input` leaves empty. Each value is checked by its kind before any request.
-- An unknown flag, an unknown `--type`, `--profile` or `--mode` value, `--input` without `--type`, an input the type does not have, a value that fails its check, or `--type`, `--profile`, `--mode` or one `--input` name given twice refuses the start with one line on stderr, before any request.
+- An unknown flag, an unknown `--type`, `--profile` or `--mode` value, `--input` without `--type`, an input the type does not have, or `--type`, `--profile`, `--mode` or one `--input` name given twice refuses the start with one line on stderr, before any request. So does `--routes` without `--list` (`--routes needs --list.`), and an `--input` value that fails its check: `Invalid value for the input <name> of <id>: <format line>`, where the format line says what the input accepts and gives an example. The value itself is never printed.
 
 For example:
 
 ```bash
 pnpm agent --list --profile payments
+pnpm agent --list --routes
 pnpm agent --type xrpl.account_lines --input address=rhub8VRN55s94qWKDv6jmDy1pUykJzF3wq
 pnpm agent --profile operations "Is the network healthy?"
 pnpm agent --mode extended "What is the latest Solana slot?"
 ```
 
-A missing required input is asked in an interactive terminal, and checked. Without one, the agent names it and stops with no request:
+`pnpm agent --list --routes` begins like this:
+
+```text
+Network (10)
+  xrpl.fee                   XRPL fee tiers and congestion
+                             Example: What is the XRPL fee right now?
+                             Routes: /v1/xrpl/fee
+  xrpl.network_health        XRPL network health
+                             Example: Is XRPL healthy right now?
+                             Routes: /v1/xrpl/network/health
+```
+
+A missing required input is asked in an interactive terminal, and checked: the prompt is the input's description followed by `:`, and a value that fails its check is not repeated. The agent prints the format line (what the input accepts, then `Example: ...`) and asks again. A value that looks like a secret or is over 2,000 characters is refused and counts too. At the third invalid value the agent leaves the question with `Three values were not valid, so this question was left.`, then prints the three example questions and the line that says how to go on. The same limit applies at the option prompt. An empty line asks again and does not count as a value. After the required inputs, the agent offers each optional input the question did not give, with `(optional, Enter to skip)` after its description, also with `--type` in a terminal. Without a terminal, the agent names the missing input and stops with no request:
 
 ```text
 Missing inputs for xrpl.account_lines: address.
@@ -288,31 +302,49 @@ Missing inputs for xrpl.account_lines: address.
 
 ### JSON output
 
-`--json` prints exactly one JSON document per question on stdout, on one line, and nothing else there. It never asks: options and missing inputs are members of the document, with exit code 2. stderr keeps the same lines as the plain view. In a chat, each non-blank line gives one document. `--help` and `--list` ignore `--json`, and a refused start prints its line on stderr and no document.
+`--json` prints exactly one JSON document per question on stdout, on one line, and nothing else there. It never asks: options and missing inputs are members of the document, with exit code 2. stderr keeps the same lines as the plain view. In a chat, each non-blank line gives one document. `--help` and `--list` ignore `--json`: `--list --json` prints the English text listing, never a document. A refused start prints its line on stderr and no document, and so does a command or an unknown command (see [Chat](#chat)).
 
-Every document has these members, in this order, with `null` where they do not apply: `type`, `network`, `chosen_by`, `inputs`, `plan`, `conclusion`, `transaction`, `fields`, `responses`, `calls`, `credits`, `invitation`, `options`, `missing_inputs`, `error` and `disclaimer`. The question itself is never a member. For example:
+Every document has these members, in this order, with `null` where they do not apply: `type`, `network`, `chosen_by`, `inputs`, `plan`, `conclusion`, `transaction`, `fields`, `responses`, `calls`, `credits`, `invitation`, `options`, `missing_inputs`, `error`, `disclaimer` and `suggestions`. `suggestions` holds three example questions, in English, on a turn with no candidate and on a greeting, and is `null` in every other document. The question itself is never a member. For example:
 
 ```bash
 pnpm agent --json "Show the trust lines"
 ```
 
 ```text
-{"type":"xrpl.account_lines","network":"xrpl","chosen_by":"rules","inputs":{},"plan":null,"conclusion":null,"transaction":null,"fields":null,"responses":null,"calls":[],"credits":null,"invitation":null,"options":null,"missing_inputs":["address"],"error":null,"disclaimer":"This agent only shows data from the Criptonlabs API. It cannot give investment, financial, legal or tax advice."}
+{"type":"xrpl.account_lines","network":"xrpl","chosen_by":"rules","inputs":{},"plan":null,"conclusion":null,"transaction":null,"fields":null,"responses":null,"calls":[],"credits":null,"invitation":null,"options":null,"missing_inputs":["address"],"error":null,"disclaimer":"This agent only shows data from the Criptonlabs API. It cannot give investment, financial, legal or tax advice.","suggestions":null}
 ```
 
 ### Exit codes
 
-| Code | A question on the command line                                                                                                                                                                                                                         |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0    | Answered: a conclusion, or a refusal that the API gave and the template explains                                                                                                                                                                       |
-| 1    | Failed or refused: a failed request, an LLM failure, a refused question, a plan stopped before a step, or a refused start (a flag, `LLM_API_KEY`, `LLM_BASE_URL`, `AGENT_HISTORY_TURNS`, `AGENT_PROFILE`, a `CRIPTON_*` setting or an `--input` value) |
-| 2    | A choice or an input is needed and cannot be asked (no terminal, or `--json`); you left the option menu or an input question; or no question type was found                                                                                            |
+| Code | A question on the command line                                                                                                                                                                                                                                                                             |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Answered: a conclusion, or a refusal that the API gave and the template explains; or a greeting, or a command that needs no answer (`/help`, `/topics`, `/exit`, `/cancel` and `/back`)                                                                                                                    |
+| 1    | Failed or refused: a failed request, an LLM failure, a refused question, a plan stopped before a step, or a refused start (a flag, `--routes` without `--list`, `LLM_API_KEY`, `LLM_BASE_URL`, `AGENT_HISTORY_TURNS`, `AGENT_PROFILE`, `AGENT_LANGUAGE`, a `CRIPTON_*` setting or an `--input` value)      |
+| 2    | A choice or an input is needed and cannot be asked (no terminal, or `--json`); a cancelled turn (Esc, `/cancel`, `/exit` or Ctrl+C at a prompt); the limit of three invalid values; an unknown command; a question that is only an Esc character; or no question type was found (`None of these` included) |
 
 A chat ends with 0.
 
 ### Chat
 
-`pnpm agent` with no question, or a blank one, opens a chat. End it with Ctrl+D (Ctrl+Z, then Enter, on Windows). Blank lines are skipped. Each turn prints what a question prints. When a turn fails, the chat goes on.
+`pnpm agent` with no question, or a blank one, opens a chat. End it with `/exit` or Ctrl+D (Ctrl+Z, then Enter, on Windows). Blank lines are skipped. Each turn prints what a question prints. When a turn fails, the chat goes on.
+
+The plain chat opens with one line on stderr: `Chat started. Type /help for the commands. End it with /exit or Ctrl+D (Ctrl+Z, then Enter, on Windows).` The styled chat shows a hint under the status line instead: `/help for commands · Ctrl+D to quit`, and `Ask another question, /help, or Ctrl+D to quit` after a turn.
+
+A line that starts with `/` is a command. There are five, in English whatever the language, with no aliases:
+
+| Command   | At the chat prompt                    | At an input or option prompt                    |
+| --------- | ------------------------------------- | ----------------------------------------------- |
+| `/help`   | Lists the commands                    | Prints what the prompt accepts, then asks again |
+| `/topics` | Lists the questions, grouped by topic | The same listing, then the same prompt          |
+| `/cancel` | `Nothing to cancel.`                  | Leaves the question: `Cancelled.`               |
+| `/back`   | `Nothing to go back to.`              | Goes back to the previous input (see below)     |
+| `/exit`   | Ends the chat                         | Leaves the question, then ends the chat         |
+
+At the chat prompt and on the command line, any other line that starts with `/` prints `Unknown command. Commands: /help, /topics, /cancel, /back, /exit.` At an input or option prompt it is a value like any other, and fails its check if the input does not accept it. A command and an unknown command are never sent to the model, never kept in the history, never echoed, and they print no cost line, no disclaimer and no JSON document. Esc then Enter at a prompt also cancels the question.
+
+A greeting (`hi`, `hello`, `hey`, `hola` or `buenas`, in any case, with or without a leading `¡` or `¿` and trailing `!`, `.`, `,` or `?`) is not a question: the agent answers with a short hello, three example questions and the commands, and sends no request. When no question type is a candidate, the agent prints the same kind of three examples (see [How a question is answered](#how-a-question-is-answered)).
+
+When the agent needs an input, the prompt shows the input's description, and `(optional, Enter to skip)` for an optional one. A value that fails its check prints the format line with an example, and the agent asks again; the third invalid value ends the question. `/back` goes to the previous input. At the first input it goes back to the option menu when the type came from it, and otherwise it cancels the question; at the option prompt it cancels (`Cancelled.`). A rejected value is never printed.
 
 In a chat over piped input, a line that holds only a number chooses that option of the previous turn, when that turn ended with options and the number is one of them. Any other line is a new question.
 
@@ -322,67 +354,72 @@ When a question reaches the model, the request also holds the last `AGENT_HISTOR
 
 The agent picks one view per run:
 
-- **Styled**, in an interactive terminal with colors (stdin and stdout are terminals, no `--json`, `NO_COLOR` unset or empty). Orbi, the mascot, opens the run with `Ready. Ask me about XRPL and Solana.` (the networks of the profile). Each turn has a `Plan` section, one line per step as it runs, then the `Answer` and `Cost` sections, the `Repeat` line and the disclaimer. A cost of money or credits shows a receipt: one line per request, the total paid, the session budget left and the credits spent and left. Options open a menu: ↑ and ↓ move, a digit moves to that option, Enter chooses, and Esc or `None of these` leaves it. In a chat, the prompt is `ask`.
-- **Plain**, in a pipe, with `NO_COLOR` set, or in a terminal without colors: the lines this README shows, the plan and the trace on stderr and the rest on stdout. It asks with `Option number:` and one line per missing input.
+- **Styled**, in an interactive terminal with colors (stdin and stdout are terminals, no `--json`, `NO_COLOR` unset or empty). Orbi, the mascot, opens the run with `Ready. Ask me about XRPL and Solana.` (the networks of the profile). Each turn has a `Plan` section, one line per step as it runs, then the `Answer` and `Cost` sections, the `Repeat` line and the disclaimer. A cost of money or credits shows a receipt: one line per request, the total paid, the session budget left and the credits spent and left. Options open a menu: ↑ and ↓ move, a digit moves to that option, Enter chooses, Esc or Ctrl+C cancels the turn (`Cancelled.`), and `None of these` ends it with the guidance for a turn with no candidate. In a chat, the prompt is `ask`, with the hints of [Chat](#chat) under the status line.
+- **Plain**, in a pipe, with `NO_COLOR` set, or in a terminal without colors: the lines this README shows, the plan and the trace on stderr and the rest on stdout. It asks with `Option number:`, and with the input's description and `:` for each missing input, as [Chat](#chat) describes.
 - **JSON**, with `--json`, for other programs and agents: see [JSON output](#json-output).
 
 Every text from the API, the catalog or your question is printed with its control, format and line-separator characters escaped as `\uXXXX`.
 
-Ctrl+C asks the agent to stop. A request in flight is never cut: it ends first, and its result and cost are printed. Then no later step starts (a step that did not start shows `<tool>: interrupted`), the turn ends with its cost and the disclaimer, and the run ends. A second Ctrl+C does nothing more. At a prompt, Ctrl+C is like the end of the input: the chat ends with 0, and an option menu or an input question ends the turn with 2.
+Ctrl+C asks the agent to stop, and what that means depends on where it comes:
+
+- **While a plan runs**, a request in flight is never cut: it ends first, and its result and cost are printed. Then no later step starts (a step that did not start shows `<tool>: interrupted`), the turn ends with its cost and the disclaimer, and the run ends. A second Ctrl+C does nothing more.
+- **At a prompt** (an option menu or an input question, in a terminal), it cancels the turn: `Cancelled.` The chat goes on; on the command line the exit code is 2.
+- **While the model is asked**, in an interactive chat, it cancels the turn and the chat goes on. In a chat over piped input, and on the command line, it stops as in the first case.
+- **At the chat prompt**, it ends the chat with 0.
 
 ## Question types
 
-The catalog has 32 XRPL types and 15 Solana types, in `src/catalog/xrpl.ts` and `src/catalog/solana.ts`. Every type is in `general`. `pnpm agent --list` prints the same list.
+The catalog has 32 XRPL types and 15 Solana types. Their data (title, keywords, inputs, tool, fields, topic, profiles and examples) is in `src/catalog/questions.json`; `src/catalog/xrpl.ts` and `src/catalog/solana.ts` keep the answer templates, the refusals and the routes. Every type is in `general`. `pnpm agent --list` prints the same types grouped by topic, as [Flags](#flags) shows.
 
-| Type                        | Network | What it answers                                        | Routes                                                         | Profiles                        |
-| --------------------------- | ------- | ------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
-| `xrpl.fee`                  | xrpl    | XRPL fee tiers and congestion                          | `/v1/xrpl/fee`                                                 | general, payments               |
-| `xrpl.network_health`       | xrpl    | XRPL network health                                    | `/v1/xrpl/network/health`                                      | general, analyst, operations    |
-| `xrpl.health_history`       | xrpl    | XRPL network health history                            | `/v1/xrpl/health/history`                                      | general, operations             |
-| `xrpl.latest_ledger`        | xrpl    | Latest validated XRPL ledger                           | `/v1/xrpl/ledger/latest`                                       | general, analyst, operations    |
-| `xrpl.orderbook`            | xrpl    | XRPL order book of a currency pair                     | `/v1/xrpl/orderbook`                                           | general, market                 |
-| `xrpl.slippage`             | xrpl    | XRPL slippage of a trade                               | `/v1/xrpl/slippage`                                            | general, market                 |
-| `xrpl.dex_quote`            | xrpl    | XRPL DEX quote across the order book and AMM pools     | `/v1/xrpl/slippage`                                            | general, market                 |
-| `xrpl.amm`                  | xrpl    | XRPL AMM pool of two assets                            | `/v1/xrpl/amm/{a}/{b}`                                         | general, analyst, market        |
-| `xrpl.account_summary`      | xrpl    | XRPL account summary                                   | `/v1/xrpl/account/{address}/summary`                           | general, analyst                |
-| `xrpl.account_lines`        | xrpl    | XRPL trust lines of an account                         | `/v1/xrpl/account/{address}/lines`                             | general, analyst                |
-| `xrpl.account_transactions` | xrpl    | Recent XRPL transactions of an account                 | `/v1/xrpl/account/{address}/transactions`                      | general, analyst                |
-| `xrpl.token`                | xrpl    | XRPL token posture                                     | `/v1/xrpl/token/{asset}`                                       | general, analyst                |
-| `xrpl.payment_readiness`    | xrpl    | XRPL payment readiness                                 | `/v1/xrpl/payment-readiness`                                   | general, payments               |
-| `xrpl.paths`                | xrpl    | XRPL payment paths and source amounts                  | `/v1/xrpl/paths`                                               | general, market                 |
-| `xrpl.prepare_payment`      | xrpl    | Unsigned XRPL payment, prepared                        | `/v1/xrpl/payment-readiness`, `/v1/xrpl/paths`, `/v1/xrpl/fee` | general, payments               |
-| `xrpl.address_kind`         | xrpl    | Kind of an XRPL address                                | `/v1/xrpl/address/{address}/kind`                              | general, verification           |
-| `xrpl.stablecoin`           | xrpl    | XRPL stablecoin check against the registry             | `/v1/xrpl/stablecoin/{asset}`                                  | general, stablecoins            |
-| `xrpl.mpt`                  | xrpl    | XRPL multi-purpose token                               | `/v1/xrpl/mpt/{mpt_issuance_id}`                               | general, analyst                |
-| `xrpl.payment_verify`       | xrpl    | XRPL payment verification                              | `/v1/xrpl/payment/verify`                                      | general, payments, verification |
-| `xrpl.x402_preflight`       | xrpl    | XRPL x402 payment preflight                            | `/v1/xrpl/x402/preflight`                                      | general, payments               |
-| `xrpl.domain_eligibility`   | xrpl    | XRPL permissioned domain eligibility                   | `/v1/xrpl/domain/{domain_id}/eligibility`                      | general, verification           |
-| `xrpl.account_offers`       | xrpl    | Open XRPL offers of an account                         | `/v1/xrpl/account/{address}/offers`                            | general, analyst, market        |
-| `xrpl.account_commitments`  | xrpl    | XRPL account commitments and deletion blockers         | `/v1/xrpl/account/{address}/commitments`                       | general, analyst                |
-| `xrpl.market_pressure`      | xrpl    | XRPL market pressure of a currency pair                | `/v1/xrpl/metrics/pressure`                                    | general, market                 |
-| `xrpl.peg`                  | xrpl    | XRPL stablecoin peg status                             | `/v1/xrpl/metrics/peg`                                         | general, stablecoins            |
-| `xrpl.fx_basis`             | xrpl    | XRPL stablecoin FX basis                               | `/v1/xrpl/metrics/fx-basis`                                    | general, stablecoins            |
-| `xrpl.arbitrage`            | xrpl    | XRPL arbitrage gaps between the AMM and the order book | `/v1/xrpl/metrics/arbitrage`                                   | general, market                 |
-| `xrpl.liquidity_stress`     | xrpl    | XRPL liquidity stress of a registry stablecoin         | `/v1/xrpl/metrics/liquidity-stress`                            | general, market, stablecoins    |
-| `xrpl.network_metrics`      | xrpl    | XRPL network metrics: fees and burn                    | `/v1/xrpl/metrics/network`                                     | general, operations             |
-| `xrpl.network_history`      | xrpl    | XRPL network metrics by day                            | `/v1/xrpl/metrics/network-history`                             | general, operations             |
-| `xrpl.amm_flow`             | xrpl    | XRPL AMM liquidity flow and yield                      | `/v1/xrpl/metrics/amm-flow`                                    | general, analyst, market        |
-| `xrpl.book_trend`           | xrpl    | XRPL order book trend by hour                          | `/v1/xrpl/metrics/book-trend`                                  | general, market                 |
-| `solana.latest_slot`        | solana  | Latest Solana slot                                     | `/v1/solana/slot/latest`                                       | general, analyst, operations    |
-| `solana.network_health`     | solana  | Solana network health                                  | `/v1/solana/health`                                            | general, analyst, operations    |
-| `solana.health_history`     | solana  | Solana network health history                          | `/v1/solana/health/history`                                    | general, operations             |
-| `solana.token`              | solana  | Solana token posture                                   | `/v1/solana/token/{mint}`                                      | general, analyst                |
-| `solana.transfer_readiness` | solana  | Solana SOL or token transfer readiness                 | `/v1/solana/transfer-readiness`                                | general, payments               |
-| `solana.prepare_transfer`   | solana  | Unsigned Solana SOL or token transfer, prepared        | `/v1/solana/transfer-readiness`                                | general, payments               |
-| `solana.address_kind`       | solana  | Kind of a Solana address                               | `/v1/solana/address/{address}/kind`                            | general, verification           |
-| `solana.stablecoin`         | solana  | Solana stablecoin check against the registry           | `/v1/solana/stablecoin/{mint}`                                 | general, stablecoins            |
-| `solana.payment_verify`     | solana  | Solana payment verification                            | `/v1/solana/payment/verify`                                    | general, payments, verification |
-| `solana.fee_readiness`      | solana  | Solana fee readiness of an account                     | `/v1/solana/account/{address}/fee-readiness`                   | general, payments               |
-| `solana.token_hygiene`      | solana  | Solana token account hygiene                           | `/v1/solana/account/{address}/token-hygiene`                   | general, verification           |
-| `solana.x402_preflight`     | solana  | Solana x402 payment preflight                          | `/v1/solana/x402/preflight`                                    | general, payments               |
-| `solana.transaction_expiry` | solana  | Solana transaction expiry                              | `/v1/solana/transaction/expiry`                                | general, verification           |
-| `solana.fee_regime`         | solana  | Solana fee regime                                      | `/v1/solana/metrics/fee-regime`                                | general, operations             |
-| `solana.stablecoin_supply`  | solana  | Solana stablecoin supply change                        | `/v1/solana/metrics/stablecoin-supply`                         | general, stablecoins            |
+| Type                        | Network | Topic               | What it answers                                        | Routes                                                         | Profiles                        |
+| --------------------------- | ------- | ------------------- | ------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
+| `xrpl.fee`                  | xrpl    | Network             | XRPL fee tiers and congestion                          | `/v1/xrpl/fee`                                                 | general, payments               |
+| `xrpl.network_health`       | xrpl    | Network             | XRPL network health                                    | `/v1/xrpl/network/health`                                      | general, analyst, operations    |
+| `xrpl.health_history`       | xrpl    | Network             | XRPL network health history                            | `/v1/xrpl/health/history`                                      | general, operations             |
+| `xrpl.latest_ledger`        | xrpl    | Network             | Latest validated XRPL ledger                           | `/v1/xrpl/ledger/latest`                                       | general, analyst, operations    |
+| `xrpl.orderbook`            | xrpl    | Market              | XRPL order book of a currency pair                     | `/v1/xrpl/orderbook`                                           | general, market                 |
+| `xrpl.slippage`             | xrpl    | Market              | XRPL slippage of a trade                               | `/v1/xrpl/slippage`                                            | general, market                 |
+| `xrpl.dex_quote`            | xrpl    | Market              | XRPL DEX quote across the order book and AMM pools     | `/v1/xrpl/slippage`                                            | general, market                 |
+| `xrpl.amm`                  | xrpl    | Market              | XRPL AMM pool of two assets                            | `/v1/xrpl/amm/{a}/{b}`                                         | general, analyst, market        |
+| `xrpl.account_summary`      | xrpl    | Accounts and tokens | XRPL account summary                                   | `/v1/xrpl/account/{address}/summary`                           | general, analyst                |
+| `xrpl.account_lines`        | xrpl    | Accounts and tokens | XRPL trust lines of an account                         | `/v1/xrpl/account/{address}/lines`                             | general, analyst                |
+| `xrpl.account_transactions` | xrpl    | Accounts and tokens | Recent XRPL transactions of an account                 | `/v1/xrpl/account/{address}/transactions`                      | general, analyst                |
+| `xrpl.token`                | xrpl    | Accounts and tokens | XRPL token posture                                     | `/v1/xrpl/token/{asset}`                                       | general, analyst                |
+| `xrpl.payment_readiness`    | xrpl    | Payments            | XRPL payment readiness                                 | `/v1/xrpl/payment-readiness`                                   | general, payments               |
+| `xrpl.paths`                | xrpl    | Payments            | XRPL payment paths and source amounts                  | `/v1/xrpl/paths`                                               | general, market                 |
+| `xrpl.prepare_payment`      | xrpl    | Payments            | Unsigned XRPL payment, prepared                        | `/v1/xrpl/payment-readiness`, `/v1/xrpl/paths`, `/v1/xrpl/fee` | general, payments               |
+| `xrpl.address_kind`         | xrpl    | Verification        | Kind of an XRPL address                                | `/v1/xrpl/address/{address}/kind`                              | general, verification           |
+| `xrpl.stablecoin`           | xrpl    | Stablecoins         | XRPL stablecoin check against the registry             | `/v1/xrpl/stablecoin/{asset}`                                  | general, stablecoins            |
+| `xrpl.mpt`                  | xrpl    | Accounts and tokens | XRPL multi-purpose token                               | `/v1/xrpl/mpt/{mpt_issuance_id}`                               | general, analyst                |
+| `xrpl.payment_verify`       | xrpl    | Verification        | XRPL payment verification                              | `/v1/xrpl/payment/verify`                                      | general, payments, verification |
+| `xrpl.x402_preflight`       | xrpl    | Payments            | XRPL x402 payment preflight                            | `/v1/xrpl/x402/preflight`                                      | general, payments               |
+| `xrpl.domain_eligibility`   | xrpl    | Verification        | XRPL permissioned domain eligibility                   | `/v1/xrpl/domain/{domain_id}/eligibility`                      | general, verification           |
+| `xrpl.account_offers`       | xrpl    | Accounts and tokens | Open XRPL offers of an account                         | `/v1/xrpl/account/{address}/offers`                            | general, analyst, market        |
+| `xrpl.account_commitments`  | xrpl    | Accounts and tokens | XRPL account commitments and deletion blockers         | `/v1/xrpl/account/{address}/commitments`                       | general, analyst                |
+| `xrpl.market_pressure`      | xrpl    | Market              | XRPL market pressure of a currency pair                | `/v1/xrpl/metrics/pressure`                                    | general, market                 |
+| `xrpl.peg`                  | xrpl    | Stablecoins         | XRPL stablecoin peg status                             | `/v1/xrpl/metrics/peg`                                         | general, stablecoins            |
+| `xrpl.fx_basis`             | xrpl    | Stablecoins         | XRPL stablecoin FX basis                               | `/v1/xrpl/metrics/fx-basis`                                    | general, stablecoins            |
+| `xrpl.arbitrage`            | xrpl    | Market              | XRPL arbitrage gaps between the AMM and the order book | `/v1/xrpl/metrics/arbitrage`                                   | general, market                 |
+| `xrpl.liquidity_stress`     | xrpl    | Stablecoins         | XRPL liquidity stress of a registry stablecoin         | `/v1/xrpl/metrics/liquidity-stress`                            | general, market, stablecoins    |
+| `xrpl.network_metrics`      | xrpl    | Network             | XRPL network metrics: fees and burn                    | `/v1/xrpl/metrics/network`                                     | general, operations             |
+| `xrpl.network_history`      | xrpl    | Network             | XRPL network metrics by day                            | `/v1/xrpl/metrics/network-history`                             | general, operations             |
+| `xrpl.amm_flow`             | xrpl    | Market              | XRPL AMM liquidity flow and yield                      | `/v1/xrpl/metrics/amm-flow`                                    | general, analyst, market        |
+| `xrpl.book_trend`           | xrpl    | Market              | XRPL order book trend by hour                          | `/v1/xrpl/metrics/book-trend`                                  | general, market                 |
+| `solana.latest_slot`        | solana  | Network             | Latest Solana slot                                     | `/v1/solana/slot/latest`                                       | general, analyst, operations    |
+| `solana.network_health`     | solana  | Network             | Solana network health                                  | `/v1/solana/health`                                            | general, analyst, operations    |
+| `solana.health_history`     | solana  | Network             | Solana network health history                          | `/v1/solana/health/history`                                    | general, operations             |
+| `solana.token`              | solana  | Accounts and tokens | Solana token posture                                   | `/v1/solana/token/{mint}`                                      | general, analyst                |
+| `solana.transfer_readiness` | solana  | Payments            | Solana SOL or token transfer readiness                 | `/v1/solana/transfer-readiness`                                | general, payments               |
+| `solana.prepare_transfer`   | solana  | Payments            | Unsigned Solana SOL or token transfer, prepared        | `/v1/solana/transfer-readiness`                                | general, payments               |
+| `solana.address_kind`       | solana  | Verification        | Kind of a Solana address                               | `/v1/solana/address/{address}/kind`                            | general, verification           |
+| `solana.stablecoin`         | solana  | Stablecoins         | Solana stablecoin check against the registry           | `/v1/solana/stablecoin/{mint}`                                 | general, stablecoins            |
+| `solana.payment_verify`     | solana  | Verification        | Solana payment verification                            | `/v1/solana/payment/verify`                                    | general, payments, verification |
+| `solana.fee_readiness`      | solana  | Payments            | Solana fee readiness of an account                     | `/v1/solana/account/{address}/fee-readiness`                   | general, payments               |
+| `solana.token_hygiene`      | solana  | Accounts and tokens | Solana token account hygiene                           | `/v1/solana/account/{address}/token-hygiene`                   | general, verification           |
+| `solana.x402_preflight`     | solana  | Payments            | Solana x402 payment preflight                          | `/v1/solana/x402/preflight`                                    | general, payments               |
+| `solana.transaction_expiry` | solana  | Verification        | Solana transaction expiry                              | `/v1/solana/transaction/expiry`                                | general, verification           |
+| `solana.fee_regime`         | solana  | Network             | Solana fee regime                                      | `/v1/solana/metrics/fee-regime`                                | general, operations             |
+| `solana.stablecoin_supply`  | solana  | Stablecoins         | Solana stablecoin supply change                        | `/v1/solana/metrics/stablecoin-supply`                         | general, stablecoins            |
 
 `xrpl.prepare_payment` and `solana.prepare_transfer` print an unsigned transaction. The model may name one of them, but it never runs one: you see it, or the rules' tied types, as options to choose from.
 
@@ -395,17 +432,21 @@ The catalog has 32 XRPL types and 15 Solana types, in `src/catalog/xrpl.ts` and 
 | `LLM_MODEL`           | set in `src/llm-settings.ts`   | Model id                                                                                 |
 | `AGENT_HISTORY_TURNS` | `5`                            | Earlier questions sent with each request to the model, in a chat                         |
 | `AGENT_PROFILE`       | `general`                      | The [profile](#profiles). `--profile` wins over it                                       |
+| `AGENT_LANGUAGE`      | the system's                   | The language of the terminal text: `en` or `es`                                          |
 
-An empty value counts as unset. `pnpm configure` writes these values. The `CRIPTON_*` variables are in [Pay per call](#pay-per-call) and [Prepaid credits](#prepaid-credits); `CRIPTON_API_URL` changes the API base URL of both kits and of the price index.
+An empty value counts as unset. `pnpm configure` writes these values, `AGENT_LANGUAGE` included. The `CRIPTON_*` variables are in [Pay per call](#pay-per-call) and [Prepaid credits](#prepaid-credits); `CRIPTON_API_URL` changes the API base URL of both kits and of the price index.
 
 The agent refuses to start, with one line on stderr and no request, when:
 
 - `LLM_API_KEY` holds a space, a line break or a non-ASCII character (the line never shows the key);
 - `LLM_BASE_URL` points to the Criptonlabs API host, `api.criptonlabs.com`, on any port, or to the host and port of `CRIPTON_API_URL`, where the key and your questions would go to the API (the line never shows the URL);
 - `LLM_BASE_URL` uses plain `http` to a host other than `localhost`, `127.0.0.1` or `[::1]`;
-- `AGENT_HISTORY_TURNS` is not a positive integer, or `AGENT_PROFILE` is not a profile.
+- `AGENT_HISTORY_TURNS` is not a positive integer, or `AGENT_PROFILE` is not a profile;
+- `AGENT_LANGUAGE` is not `en` or `es` (`Unknown AGENT_LANGUAGE: <value>`).
 
-A refusal that repeats a value you gave (an unknown flag, an unknown `AGENT_PROFILE`, `--profile`, `--mode` or `--type`, an `--input` name, or an `--input` without `=`) names only the kind of secret, and nothing of the value, when the value holds what looks like a secret, also when it is glued to a prefix such as `seed=`. Any other value is shown cut to 64 characters.
+A refusal that repeats a value you gave (an unknown flag, an unknown `AGENT_PROFILE` or `AGENT_LANGUAGE`, `--profile`, `--mode` or `--type`, an `--input` name, or an `--input` without `=`) names only the kind of secret, and nothing of the value, when the value holds what looks like a secret, also when it is glued to a prefix such as `seed=`. Any other value is shown cut to 64 characters.
+
+`AGENT_LANGUAGE` must be exactly `en` or `es`, in lower case. When it is empty or unset, `LC_ALL` and then `LANG` decide: a value that starts with `es` gives Spanish, any other gives English. Only the output of a terminal follows it: the hints, the prompts, the format lines, the guidance, the `--list` listing and the option titles. Output that is not a terminal (a pipe, with or without `NO_COLOR`) and `--json` stay in English. So do the plan, the trace, the answer, the cost, the disclaimer, the refusals and errors, `--help` and the model's request. The commands are in English in both languages. In a terminal, a greeting is answered in its own language (`hola` in Spanish, `hi` in English), whatever the setting; off a terminal or with `--json`, in English.
 
 The default endpoint is OpenRouter, with a model whose id ends in `:free`. At the time of writing, OpenRouter limits those models to 20 requests per minute, and to 50 per day, or 1,000 per day after you buy at least 10 credits. Only a question that the rules cannot resolve sends a request to the model. The default model is named in `src/llm-settings.ts`.
 
@@ -615,31 +656,35 @@ How the agent counts the credits of a turn:
 
 ## Project layout
 
-| Path                                                          | Content                                                                                    |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `src/quickstart.ts`                                           | The key-less calls, one per network                                                        |
-| `src/agent.ts`                                                | The agent: start-up checks, turns, chat, options and missing inputs                        |
-| `src/terminal-mode.ts`                                        | Whether stdin and stdout are both a terminal                                               |
-| `src/cli-args.ts`                                             | The flags and the usage text                                                               |
-| `src/catalog/xrpl.ts`, `src/catalog/solana.ts`                | The question types: keywords, inputs, plans, fields, templates and profiles                |
-| `src/catalog/profiles.ts`, `src/catalog/types.ts`             | The profiles with their default modes, and the shape of a question type                    |
-| `src/resolve/`                                                | The rules, the model's choice, the options, and the checks of a question and of its inputs |
-| `src/engine/`                                                 | The plan lines, the run of a plan, the cost of each route and the modes                    |
-| `src/networks/`                                               | One adapter per network: the only code that imports a kit, and the joint session budget    |
-| `src/ui/`                                                     | The plain, JSON and styled views, the keys and menus, the palette and Orbi                 |
-| `src/configure.ts`                                            | The guided set-up: questions, `.env` writing and the two checks                            |
-| `src/env-files.ts`, `src/env-text.ts`, `src/terminal.ts`      | `.env` reading and writing, and the set-up's terminal questions                            |
-| `src/llm-settings.ts`, `src/llm-model.ts`                     | The LLM variables, the default endpoint and model, the start-up refusals and the LLM model |
-| `src/api-cost.ts`                                             | The API requests of a turn and their cost, and the credits spent                           |
-| `src/invitation.ts`                                           | The line that says how to go on when the quota or the credits run out                      |
-| `src/agent-tools.ts`                                          | The trace line, the error codes and the disclaimer                                         |
-| `src/chat-history.ts`, `src/kit-error.ts`, `src/printable.ts` | `AGENT_HISTORY_TURNS`, kit errors as one line, and the escaping of printed text            |
-| `scripts/terminal-svg.ts`                                     | Draws `.github/assets/terminal.svg` from the view's own renderers (`pnpm terminal-image`)  |
-| `scripts/orbi-svg.ts`                                         | Draws `.github/assets/orbi.svg` from Orbi's pixel grids (`pnpm orbi-image`)                |
-| `test/`                                                       | Offline tests: no network, no key                                                          |
-| `.env.example`                                                | The LLM, history, profile and payment variables, with the payment lines commented          |
-| `.cursor/mcp.json`, `.mcp.json`                               | The free-tier MCP servers for Cursor and Claude Code                                       |
-| `.gitleaks.toml`                                              | Secret rules for payer keys, credit tokens and LLM keys                                    |
+| Path                                                          | Content                                                                                                                                                                                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/quickstart.ts`                                           | The key-less calls, one per network                                                                                                                                                       |
+| `src/agent.ts`                                                | The agent: start-up checks, turns, chat, options and missing inputs                                                                                                                       |
+| `src/terminal-mode.ts`                                        | Whether stdin and stdout are both a terminal                                                                                                                                              |
+| `src/cli-args.ts`                                             | The flags and the usage text                                                                                                                                                              |
+| `src/catalog/questions.json`                                  | The question types as data: titles, examples, keywords, inputs, tool, fields, topic and profiles, and the topics                                                                          |
+| `src/catalog/schema.ts`, `src/catalog/load.ts`                | The schema of that file and its load-time checks: an error names the member that is wrong                                                                                                 |
+| `src/catalog/xrpl.ts`, `src/catalog/solana.ts`                | The answer templates and refusals of each type, and the routes of each tool                                                                                                               |
+| `src/catalog/profiles.ts`, `src/catalog/types.ts`             | The default modes and descriptions of the profiles, and the shape of a question type                                                                                                      |
+| `src/dialogue/`                                               | The dialogue of the terminal and the chat: the state machine and its driver, the line classes, the message catalog (`messages.json`), the language, the suggestions and the topic listing |
+| `src/resolve/`                                                | The rules, the model's choice, the options, and the checks of a question and of its inputs                                                                                                |
+| `src/engine/`                                                 | The plan lines, the run of a plan, the cost of each route and the modes                                                                                                                   |
+| `src/networks/`                                               | One adapter per network: the only code that imports a kit, and the joint session budget                                                                                                   |
+| `src/ui/`                                                     | The plain, JSON and styled views, the keys and menus, the line readers (`line-reader.ts`), the palette and Orbi                                                                           |
+| `src/configure.ts`                                            | The guided set-up: questions, `.env` writing and the two checks                                                                                                                           |
+| `src/env-files.ts`, `src/env-text.ts`, `src/terminal.ts`      | `.env` reading and writing, and the set-up's terminal questions                                                                                                                           |
+| `src/llm-settings.ts`, `src/llm-model.ts`                     | The LLM variables, the default endpoint and model, the start-up refusals and the LLM model                                                                                                |
+| `src/api-cost.ts`                                             | The API requests of a turn and their cost, and the credits spent                                                                                                                          |
+| `src/invitation.ts`                                           | The line that says how to go on when the quota or the credits run out                                                                                                                     |
+| `src/agent-tools.ts`                                          | The trace line, the error codes and the disclaimer                                                                                                                                        |
+| `src/chat-history.ts`, `src/kit-error.ts`, `src/printable.ts` | `AGENT_HISTORY_TURNS`, kit errors as one line, and the escaping of printed text                                                                                                           |
+| `scripts/terminal-svg.ts`                                     | Draws `.github/assets/terminal.svg` from the view's own renderers (`pnpm terminal-image`)                                                                                                 |
+| `scripts/orbi-svg.ts`                                         | Draws `.github/assets/orbi.svg` from Orbi's pixel grids (`pnpm orbi-image`)                                                                                                               |
+| `scripts/evaluate.ts`, `scripts/evaluation.ts`                | The evaluation of the rules over a set of questions (`pnpm evaluate`)                                                                                                                     |
+| `test/`                                                       | Offline tests: no network, no key. `test/fixtures/evaluation/` holds the evaluation set and its baseline                                                                                  |
+| `.env.example`                                                | The LLM, history, profile, language and payment variables, with the payment lines commented                                                                                               |
+| `.cursor/mcp.json`, `.mcp.json`                               | The free-tier MCP servers for Cursor and Claude Code                                                                                                                                      |
+| `.gitleaks.toml`                                              | Secret rules for payer keys, credit tokens and LLM keys                                                                                                                                   |
 
 Scripts:
 
@@ -653,14 +698,17 @@ pnpm lint
 pnpm format
 pnpm terminal-image
 pnpm orbi-image
+pnpm evaluate
 ```
 
 The TypeScript runs as it is, with Node's built-in type stripping: no build step.
 
 ## Customize
 
-- **A question type.** Add an entry to `XRPL_TYPES` in `src/catalog/xrpl.ts` or `SOLANA_TYPES` in `src/catalog/solana.ts`: its name, title, English and Spanish keywords, inputs with their kinds, the kit tool and routes of its plan, the response fields that its template uses, the template (`conclude`) and its profiles. The tests then check it: the tool must exist in the kit's AI SDK map, the fields must exist in a recorded response under `test/fixtures/responses/<network>/`, and `test/resolve-rules.test.ts` needs an English and a Spanish example question for it. Then add its row to the catalog table in [Question types](#question-types) and update the type counts there ("32 XRPL types and 15 Solana types") and in `test/catalog.test.ts`: a test compares the table with the catalog. The kits document [the XRPL tools](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl#tools) and [the Solana tools](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana#tools).
-- **Profiles.** A type's `profiles` list, and `DEFAULT_MODES` and `PROFILE_DESCRIPTIONS` in `src/catalog/profiles.ts`.
+- **A question type.** Add an entry to `types` in `src/catalog/questions.json`: its id, network, topic, profiles, titles and example questions in English and Spanish, keywords, inputs with their kinds, the kit tool and the response fields that its template uses. The file is checked when the agent starts, and an error names the member that is wrong. Then add its answer template (`conclude`) to `XRPL_CODE` in `src/catalog/xrpl.ts` or `SOLANA_CODE` in `src/catalog/solana.ts`, and the routes of its tool to `XRPL_TOOLS` or `SOLANA_TOOLS` there. The tests then check it: the tool must exist in the kit's AI SDK map, the fields must exist in a recorded response under `test/fixtures/responses/<network>/`, and `test/resolve-rules.test.ts` needs an English and a Spanish example question for it. Then add its row to the catalog table in [Question types](#question-types) and update the type counts there ("32 XRPL types and 15 Solana types") and in `test/catalog.test.ts`: a test compares the table with the catalog. The kits document [the XRPL tools](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl#tools) and [the Solana tools](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana#tools).
+- **Topics and profiles.** The `topics` of `src/catalog/questions.json` group the types in `--list`, `/topics` and the suggestions; a type's `profiles` list says which profiles consider it. `DEFAULT_MODES` and `PROFILE_DESCRIPTIONS` stay in `src/catalog/profiles.ts`.
+- **Dialogue texts.** The hints, prompts, guidance, command descriptions and format lines, in English and Spanish, are in `src/dialogue/messages.json`. Titles, examples and the texts of that file are one line of plain text, with no price, no cost figure, no personal name and no emoji. The example questions of a type name assets by symbol (`XRP`, `RLUSD`, `SOL`, `USDC`, `EURC`) and hold no address, hash or signature. The tests check these rules.
+- **The evaluation.** `pnpm evaluate` runs a set of questions in `test/fixtures/evaluation/` through the rules and prints how often they find the right type and its inputs, next to the recorded baseline. `pnpm evaluate --record` writes a new baseline after you change keywords or examples. `pnpm evaluate --model` also sends the questions that the rules leave open to your configured LLM. It reads `.env`, uses your key and your quota, and never runs in CI: run it yourself, when you want to compare models.
 - **Prompt.** `modelInstructions` in `src/resolve/model.ts`. The program never prints the model's text, so a changed prompt cannot make the agent print advice.
 - **Model.** `LLM_MODEL` in `.env`.
 - **Badges.** The CI, license, Node, last commit and "Use this template" badges at the top of this README point at `criptonlabs/agent-apis-starter`. In a copy, change `criptonlabs/agent-apis-starter` in their URLs to your own repository, so they show your own repository, and set `STARTER_REPOSITORY` in `test/repository.test.ts` to the same name: the tests check these URLs.
@@ -684,7 +732,7 @@ This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools
 ## What the model sees
 
 - The model receives the system prompt, with the list of question types and their input names; your question; the chat's earlier questions with their chosen types; and the one choice tool, `choose_question_type`. It never receives API data: no tool results and none of the kits' tool definitions.
-- Only a question that the rules cannot resolve sends a request to the model, but that request carries the earlier questions too.
+- Only a question that the rules cannot resolve sends a request to the model, but that request carries the earlier questions too. The texts of the dialogue (hints, prompts, suggestions, format lines) and the examples of the catalog never reach it.
 - It never receives your payer seed or key, your credit token or `LLM_API_KEY`: the LLM key goes only in the `Authorization` header of requests to the LLM endpoint. The tests record every request sent to a fake LLM endpoint and fail if a secret appears in one.
 - What you type can go to your LLM provider. Never paste a secret into the chat. A question that looks like it holds one is refused before the rules and the model.
 - A remote LLM provider sees those requests: your questions and their chosen types, including the addresses you ask about. With local Ollama, everything stays on your machine.
@@ -697,6 +745,9 @@ This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools
 - Payer keys, seeds and tokens go in `.env` or your environment, never in code or a committed file. `.env` and every `.env.*` file except `.env.example` are ignored by Git, and `.env.example` holds no secret.
 - A question that looks like it holds a secret (an XRPL family seed, a Solana secret key, a JSON key array, a credit token or the LLM key), also one glued to a prefix such as `seed=` or `token:`, is refused before the rules and the model, with one line that names the kind of secret and nothing of the value. It is sent nowhere and kept out of the chat history. A start refusal that would repeat a value you gave (an `--input` name or value, an unknown flag, `--type`, `--profile`, `--mode` or `AGENT_PROFILE`, or an `--input` without `=`) does the same when the value looks like a secret: it names the kind and nothing of the value. Any other echoed value is cut to 64 characters.
 - A question of more than 2,000 characters is refused before any request.
+- A value that a prompt rejects is never printed back, not even cut: the prompt gives the reason and the format line instead. A value typed at a prompt that looks like a secret or is longer than 2,000 characters is refused the same way. A line that starts with `/` (a command or an unknown command) is never printed back, sent to the model or kept in the chat history, in a chat and on the command line. A rejected `AGENT_LANGUAGE` that looks like a secret names only the kind of secret.
+- Ctrl+C never cuts a request in flight while a plan runs, so a signed payment is never retried. At a prompt it sends no request at all.
+- The question catalog, `src/catalog/questions.json`, is read from the starter's own folder only: no path comes from the environment or the arguments. It is refused when it is larger than 256 KiB, and an unknown member in it is refused too.
 - The agent refuses an `LLM_BASE_URL` on the Criptonlabs API host (any port) or on the host and port of `CRIPTON_API_URL`, and a plain `http` one to a host other than `localhost`, `127.0.0.1` or `[::1]`. It never prints `LLM_API_KEY` or a credit token, and masks any run of 8 or more of the key's characters that an LLM error repeats.
 - The model's choices are bounded: a type from the list, inputs that appear whole in the question and pass their checks, and addresses and tags that match the question's `from`, `to` and `tag` words. It never starts `xrpl.prepare_payment` or `solana.prepare_transfer`: those are only offered to you.
 - Every text from the API or your input is printed with its control, format and line-separator characters escaped as `\uXXXX`. The model's text is never printed.

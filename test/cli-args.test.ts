@@ -6,29 +6,31 @@ import { parseAgentArgs, USAGE } from "../src/cli-args.ts";
 const ADDRESS = Wallet.generate().classicAddress;
 
 describe("Agent flags", () => {
-  it("joins the words of the question with one space", () => {
+  it("[5.2a] joins the words of the question with one space", () => {
     expect(parseAgentArgs(["What", "is", "the", "xrpl", "fee?"])).toEqual({
       ok: true,
       question: "What is the xrpl fee?",
       inputs: {},
       json: false,
       list: false,
+      routes: false,
       help: false,
     });
   });
 
-  it("reads no question as an empty one", () => {
+  it("[5.2a] reads no question as an empty one", () => {
     expect(parseAgentArgs([])).toEqual({
       ok: true,
       question: "",
       inputs: {},
       json: false,
       list: false,
+      routes: false,
       help: false,
     });
   });
 
-  it("Input value that holds an equals sign", () => {
+  it("[5.2a] Input value that holds an equals sign", () => {
     const argv = [
       "--type",
       "xrpl.account_lines",
@@ -45,11 +47,12 @@ describe("Agent flags", () => {
       inputs: { address: ADDRESS, marker: "a=b" },
       json: false,
       list: false,
+      routes: false,
       help: false,
     });
   });
 
-  it("keeps the question beside a forced type", () => {
+  it("[5.2a] keeps the question beside a forced type", () => {
     const argv = ["summary", "--type", "xrpl.account_summary", "of", ADDRESS];
 
     expect(parseAgentArgs(argv)).toEqual({
@@ -59,11 +62,12 @@ describe("Agent flags", () => {
       inputs: {},
       json: false,
       list: false,
+      routes: false,
       help: false,
     });
   });
 
-  it("reads the profile, the listing and the help", () => {
+  it("[5.2a] reads the profile, the listing and the help", () => {
     expect(parseAgentArgs(["--list", "--profile", "operations"])).toEqual({
       ok: true,
       question: "",
@@ -71,6 +75,7 @@ describe("Agent flags", () => {
       profile: "operations",
       json: false,
       list: true,
+      routes: false,
       help: false,
     });
     expect(parseAgentArgs(["--help"])).toEqual({
@@ -79,6 +84,7 @@ describe("Agent flags", () => {
       inputs: {},
       json: false,
       list: false,
+      routes: false,
       help: true,
     });
   });
@@ -98,7 +104,7 @@ describe("Agent flags", () => {
     expect(parsed.ok ? "" : parsed.message).not.toContain("\n");
   });
 
-  it.each(["minimal", "balanced", "extended"] as const)("reads --mode %s", (mode) => {
+  it.each(["minimal", "balanced", "extended"] as const)("[5.2a] reads --mode %s", (mode) => {
     expect(parseAgentArgs(["--mode", mode, "xrpl", "fee"])).toEqual({
       ok: true,
       question: "xrpl fee",
@@ -106,6 +112,7 @@ describe("Agent flags", () => {
       mode,
       json: false,
       list: false,
+      routes: false,
       help: false,
     });
   });
@@ -139,13 +146,27 @@ describe("Agent flags", () => {
   it.each([
     { name: "without a question", argv: ["--json"], question: "" },
     { name: "with a question", argv: ["--json", "xrpl", "fee"], question: "xrpl fee" },
-  ])("reads --json $name", ({ argv, question }) => {
+  ])("[5.2a] reads --json $name", ({ argv, question }) => {
     expect(parseAgentArgs(argv)).toEqual({
       ok: true,
       question,
       inputs: {},
       json: true,
       list: false,
+      routes: false,
+      help: false,
+    });
+  });
+
+  it("[5.2a] reads --routes beside the listing", () => {
+    expect(parseAgentArgs(["--list", "--routes", "--profile", "stablecoins"])).toEqual({
+      ok: true,
+      question: "",
+      inputs: {},
+      profile: "stablecoins",
+      json: false,
+      list: true,
+      routes: true,
       help: false,
     });
   });
@@ -156,8 +177,9 @@ describe("Agent flags", () => {
     expect(parseAgentArgs(["--help", "--help"])).toMatchObject({ ok: true, help: true });
   });
 
-  it("Help: the usage names every flag", () => {
-    for (const flag of ["--type", "--input", "--profile", "--mode", "--json", "--list", "--help"]) {
+  it("[5.2a] Help: the usage names every flag", () => {
+    const flags = ["--type", "--input", "--profile", "--mode", "--json", "--list", "--routes"];
+    for (const flag of [...flags, "--help"]) {
       expect(USAGE).toContain(flag);
     }
   });

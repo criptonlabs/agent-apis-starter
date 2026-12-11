@@ -1,0 +1,2485 @@
+{
+  "schema": "question-catalog/1",
+  "version": 1,
+  "issued_at": "2026-12-11T00:00:00Z",
+  "expires_at": "2027-12-11T00:00:00Z",
+  "topics": [
+    {
+      "id": "network",
+      "title": {
+        "en": "Network",
+        "es": "Red"
+      }
+    },
+    {
+      "id": "market",
+      "title": {
+        "en": "Market",
+        "es": "Mercado"
+      }
+    },
+    {
+      "id": "accounts",
+      "title": {
+        "en": "Accounts and tokens",
+        "es": "Cuentas y tokens"
+      }
+    },
+    {
+      "id": "payments",
+      "title": {
+        "en": "Payments",
+        "es": "Pagos"
+      }
+    },
+    {
+      "id": "stablecoins",
+      "title": {
+        "en": "Stablecoins",
+        "es": "Stablecoins"
+      }
+    },
+    {
+      "id": "verification",
+      "title": {
+        "en": "Verification",
+        "es": "Verificación"
+      }
+    }
+  ],
+  "types": [
+    {
+      "id": "xrpl.fee",
+      "network": "xrpl",
+      "topic": "network",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "XRPL fee tiers and congestion",
+        "es": "Comisiones de XRPL y congestión de la red"
+      },
+      "examples": {
+        "en": ["What is the XRPL fee right now?", "Are XRPL fees high at the moment?"],
+        "es": ["¿Qué comisión se paga ahora en XRPL?", "¿Están altas las comisiones de XRPL?"]
+      },
+      "keywords": {
+        "en": ["fee", "fees", "cost to send", "transaction cost"],
+        "es": ["comisión", "comisiones", "cuesta enviar"]
+      },
+      "tool": "xrpl_fee",
+      "inputs": [],
+      "fields": [
+        "fee.economy_drops",
+        "fee.standard_drops",
+        "fee.priority_drops",
+        "congestion.band",
+        "queue_full"
+      ]
+    },
+    {
+      "id": "xrpl.network_health",
+      "network": "xrpl",
+      "topic": "network",
+      "profiles": ["general", "analyst", "operations"],
+      "title": {
+        "en": "XRPL network health",
+        "es": "Salud de la red XRPL"
+      },
+      "examples": {
+        "en": ["Is XRPL healthy right now?", "Is the XRPL network up and running?"],
+        "es": ["¿Está sana la red XRPL?", "¿Cómo está la salud de XRPL?"]
+      },
+      "keywords": {
+        "en": ["network health", "health", "healthy", "up and running"],
+        "es": ["salud", "sano", "sana"]
+      },
+      "tool": "xrpl_network_health",
+      "inputs": [],
+      "fields": ["status", "ledger_index", "median_latency_ms", "nodes[].member", "nodes[].state"]
+    },
+    {
+      "id": "xrpl.health_history",
+      "network": "xrpl",
+      "topic": "network",
+      "profiles": ["general", "operations"],
+      "title": {
+        "en": "XRPL network health history",
+        "es": "Historial de salud de la red XRPL"
+      },
+      "examples": {
+        "en": [
+          "Were there outages on XRPL this week?",
+          "What was the XRPL uptime over the last week?"
+        ],
+        "es": [
+          "¿Hubo caídas en XRPL esta semana?",
+          "Historial de salud de XRPL de la última semana"
+        ]
+      },
+      "keywords": {
+        "en": ["health history", "network health history", "health", "uptime", "outages", "outage"],
+        "es": ["historial de salud", "de salud", "disponibilidad", "caídas"]
+      },
+      "tool": "xrpl_health_history",
+      "inputs": [
+        {
+          "name": "window",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The period to read: 1h, 24h or 7d",
+            "es": "El periodo que se lee: 1h, 24h o 7d"
+          }
+        }
+      ],
+      "fields": ["window", "nodes[].member", "nodes[].uptime_pct", "nodes[].median_latency_ms"]
+    },
+    {
+      "id": "xrpl.latest_ledger",
+      "network": "xrpl",
+      "topic": "network",
+      "profiles": ["general", "analyst", "operations"],
+      "title": {
+        "en": "Latest validated XRPL ledger",
+        "es": "Último ledger validado de XRPL"
+      },
+      "examples": {
+        "en": ["What is the latest ledger on XRPL?", "What is the current XRPL ledger index?"],
+        "es": ["¿Cuál es el último ledger de XRPL?", "¿Cuál es el ledger actual de XRPL?"]
+      },
+      "keywords": {
+        "en": ["latest ledger", "last ledger", "current ledger", "ledger index"],
+        "es": ["último ledger", "ledger más reciente", "ledger actual", "índice del ledger"]
+      },
+      "tool": "xrpl_latest_ledger",
+      "inputs": [],
+      "fields": ["ledger_index", "close_time", "close_age_seconds"]
+    },
+    {
+      "id": "xrpl.orderbook",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "market"],
+      "title": {
+        "en": "XRPL order book of a currency pair",
+        "es": "Libro de órdenes de XRPL de un par de divisas"
+      },
+      "examples": {
+        "en": [
+          "Show the XRPL order book for XRP and RLUSD",
+          "What are the bids and asks of XRP against RLUSD on XRPL?"
+        ],
+        "es": [
+          "Muéstrame el libro de órdenes de XRP y RLUSD en XRPL",
+          "¿Cómo está la compra y venta de XRP contra RLUSD en XRPL?"
+        ]
+      },
+      "keywords": {
+        "en": ["order book", "orderbook", "bids and asks", "bids", "asks"],
+        "es": ["libro de órdenes", "compra y venta"]
+      },
+      "tool": "xrpl_orderbook",
+      "inputs": [
+        {
+          "name": "base",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The base asset, XRP or CODE.issuer",
+            "es": "El activo base: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "quote",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The quote asset, XRP or CODE.issuer",
+            "es": "El activo de cotización: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "depth",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "How many price levels to read per side; the API serves buckets of 10, 50 or 100 levels",
+            "es": "Cuántos niveles del libro se leen por lado; la API ofrece tramos de 10, 50 o 100 niveles"
+          }
+        },
+        {
+          "name": "domain",
+          "kind": "hex64",
+          "required": false,
+          "description": {
+            "en": "The permissioned domain id, 64 hexadecimal characters",
+            "es": "El id del dominio con permisos, 64 caracteres hexadecimales"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["depth"]
+      },
+      "fields": [
+        "best_bid",
+        "best_ask",
+        "mid",
+        "spread_bps",
+        "crossed",
+        "funded_total.bid_depth",
+        "funded_total.ask_depth"
+      ]
+    },
+    {
+      "id": "xrpl.slippage",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "market"],
+      "title": {
+        "en": "XRPL slippage of a trade",
+        "es": "Deslizamiento de una operación en XRPL"
+      },
+      "examples": {
+        "en": [
+          "What is the slippage of buying 1000 XRP with RLUSD on XRPL?",
+          "How much slippage would selling 500 XRP have on XRPL?"
+        ],
+        "es": [
+          "¿Cuál es el deslizamiento al comprar 1000 XRP con RLUSD en XRPL?",
+          "¿Cuánto deslizamiento habría al vender 500 XRP en XRPL?"
+        ]
+      },
+      "keywords": {
+        "en": ["slippage", "price impact"],
+        "es": ["deslizamiento", "impacto en el precio"]
+      },
+      "tool": "xrpl_slippage",
+      "inputs": [
+        {
+          "name": "base",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The base asset, XRP or CODE.issuer",
+            "es": "El activo base: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "quote",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The quote asset, XRP or CODE.issuer",
+            "es": "El activo de cotización: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        },
+        {
+          "name": "side",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The side of the trade: buy or sell",
+            "es": "El lado de la operación: buy o sell"
+          }
+        },
+        {
+          "name": "depth",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "How many price levels to read per side; the API serves buckets of 10, 50 or 100 levels",
+            "es": "Cuántos niveles del libro se leen por lado; la API ofrece tramos de 10, 50 o 100 niveles"
+          }
+        },
+        {
+          "name": "domain",
+          "kind": "hex64",
+          "required": false,
+          "description": {
+            "en": "The permissioned domain id, 64 hexadecimal characters",
+            "es": "El id del dominio con permisos, 64 caracteres hexadecimales"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["depth"]
+      },
+      "fields": [
+        "side",
+        "filled",
+        "partial",
+        "insufficient_liquidity",
+        "avg_price",
+        "avg_price_after_fees",
+        "slippage_pct",
+        "venues.best"
+      ]
+    },
+    {
+      "id": "xrpl.dex_quote",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "market"],
+      "title": {
+        "en": "XRPL DEX quote across the order book and AMM pools",
+        "es": "Cotización DEX de XRPL entre el libro de órdenes y los pools AMM"
+      },
+      "examples": {
+        "en": ["Give me a DEX quote for 100 XRP in RLUSD on XRPL"],
+        "es": ["Dame una cotización DEX de 100 XRP en RLUSD en XRPL"]
+      },
+      "keywords": {
+        "en": ["dex quote"],
+        "es": ["cotización dex", "cotización"]
+      },
+      "tool": "xrpl_dex_quote",
+      "inputs": [
+        {
+          "name": "base",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The base asset, XRP or CODE.issuer",
+            "es": "El activo base: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "quote",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The quote asset, XRP or CODE.issuer",
+            "es": "El activo de cotización: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        },
+        {
+          "name": "maxSlippagePct",
+          "kind": "decimal",
+          "required": false,
+          "description": {
+            "en": "The most slippage to accept, in percent",
+            "es": "El máximo deslizamiento que se acepta, en porcentaje"
+          }
+        },
+        {
+          "name": "depth",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "How many price levels to read per side; the API serves buckets of 10, 50 or 100 levels",
+            "es": "Cuántos niveles del libro se leen por lado; la API ofrece tramos de 10, 50 o 100 niveles"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["depth"]
+      },
+      "fields": ["filled", "partial", "avgPrice", "slippagePct", "bestVenue", "ammStatus"]
+    },
+    {
+      "id": "xrpl.amm",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "analyst", "market"],
+      "title": {
+        "en": "XRPL AMM pool of two assets",
+        "es": "Pool AMM de XRPL de dos activos"
+      },
+      "examples": {
+        "en": [
+          "Show the XRPL AMM pool for XRP and RLUSD",
+          "What are the reserves of the XRP and RLUSD pool on XRPL?"
+        ],
+        "es": [
+          "Muéstrame el pool AMM de XRP y RLUSD en XRPL",
+          "¿Cuáles son las reservas del pool de XRP y RLUSD en XRPL?"
+        ]
+      },
+      "keywords": {
+        "en": ["amm", "pool", "reserves", "automated market maker"],
+        "es": ["pool", "reservas", "creador de mercado automatizado"]
+      },
+      "tool": "xrpl_amm",
+      "inputs": [
+        {
+          "name": "a",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The first asset",
+            "es": "El primer activo"
+          }
+        },
+        {
+          "name": "b",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The second asset",
+            "es": "El segundo activo"
+          }
+        }
+      ],
+      "fields": [
+        "reserve_a",
+        "reserve_b",
+        "trading_fee_pct",
+        "spot_a_per_b",
+        "spot_b_per_a",
+        "a_frozen",
+        "b_frozen"
+      ]
+    },
+    {
+      "id": "xrpl.account_summary",
+      "network": "xrpl",
+      "topic": "accounts",
+      "profiles": ["general", "analyst"],
+      "title": {
+        "en": "XRPL account summary",
+        "es": "Resumen de una cuenta XRPL"
+      },
+      "examples": {
+        "en": [
+          "Give me a summary of an XRPL account",
+          "What is the balance overview of an XRPL account?"
+        ],
+        "es": ["Dame un resumen de una cuenta XRPL", "¿Cuál es el saldo de una cuenta en XRPL?"]
+      },
+      "keywords": {
+        "en": ["account summary", "summary", "balance", "overview"],
+        "es": ["resumen de la cuenta", "resumen", "saldo", "panorama"]
+      },
+      "tool": "xrpl_account_summary",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL account address",
+            "es": "La dirección de la cuenta XRPL"
+          }
+        }
+      ],
+      "fields": [
+        "balance_xrp",
+        "owner_count",
+        "transfer_fee_pct",
+        "flags.require_dest_tag",
+        "flags.deposit_auth",
+        "flags.disable_master",
+        "is_issuer",
+        "trust_lines[].currency",
+        "trust_lines[].currency_ascii",
+        "trust_lines[].balance",
+        "lines_truncated"
+      ]
+    },
+    {
+      "id": "xrpl.account_lines",
+      "network": "xrpl",
+      "topic": "accounts",
+      "profiles": ["general", "analyst"],
+      "title": {
+        "en": "XRPL trust lines of an account",
+        "es": "Líneas de confianza de una cuenta XRPL"
+      },
+      "examples": {
+        "en": [
+          "Show the trust lines of an XRPL account",
+          "Which tokens does an XRPL account trust?"
+        ],
+        "es": [
+          "Muestra las líneas de confianza de una cuenta XRPL",
+          "¿Qué líneas tiene una cuenta de XRPL?"
+        ]
+      },
+      "keywords": {
+        "en": ["trust lines", "trustlines", "lines", "trust"],
+        "es": ["líneas de confianza", "líneas", "confía"]
+      },
+      "tool": "xrpl_account_lines",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL account address",
+            "es": "La dirección de la cuenta XRPL"
+          }
+        },
+        {
+          "name": "peer",
+          "kind": "xrpl-address",
+          "required": false,
+          "description": {
+            "en": "Only the lines with this counterparty",
+            "es": "Solo las líneas con esta contraparte"
+          }
+        },
+        {
+          "name": "limit",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The most rows to return",
+            "es": "El máximo de filas que se devuelven"
+          }
+        },
+        {
+          "name": "marker",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The marker of the next page of results",
+            "es": "El marcador de la página siguiente de resultados"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["limit"]
+      },
+      "fields": [
+        "lines[].peer",
+        "lines[].currency",
+        "lines[].currency_ascii",
+        "lines[].balance",
+        "lines[].line_limit",
+        "lines[].freeze",
+        "marker"
+      ]
+    },
+    {
+      "id": "xrpl.account_transactions",
+      "network": "xrpl",
+      "topic": "accounts",
+      "profiles": ["general", "analyst"],
+      "title": {
+        "en": "Recent XRPL transactions of an account",
+        "es": "Transacciones recientes de una cuenta XRPL"
+      },
+      "examples": {
+        "en": [
+          "Show the recent transactions of an XRPL account",
+          "What is the transaction history of an XRPL account?"
+        ],
+        "es": [
+          "Muestra las transacciones recientes de una cuenta XRPL",
+          "¿Qué actividad ha tenido una cuenta de XRPL?"
+        ]
+      },
+      "keywords": {
+        "en": ["transactions", "recent transactions", "activity", "transaction history"],
+        "es": ["transacciones", "actividad", "historial de transacciones"]
+      },
+      "tool": "xrpl_account_transactions",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL account address",
+            "es": "La dirección de la cuenta XRPL"
+          }
+        },
+        {
+          "name": "limit",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The most rows to return",
+            "es": "El máximo de filas que se devuelven"
+          }
+        },
+        {
+          "name": "marker",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The marker of the next page of results",
+            "es": "El marcador de la página siguiente de resultados"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["limit"]
+      },
+      "fields": [
+        "transactions[].hash",
+        "transactions[].type",
+        "transactions[].result",
+        "transactions[].direction",
+        "transactions[].delivered",
+        "transactions[].close_time",
+        "marker"
+      ]
+    },
+    {
+      "id": "xrpl.token",
+      "network": "xrpl",
+      "topic": "accounts",
+      "profiles": ["general", "analyst"],
+      "title": {
+        "en": "XRPL token posture",
+        "es": "Postura de un token de XRPL"
+      },
+      "examples": {
+        "en": ["What is the token posture of RLUSD on XRPL?", "Is the RLUSD token on XRPL risky?"],
+        "es": [
+          "¿Cuál es la postura del token RLUSD en XRPL?",
+          "¿Tiene riesgo el token RLUSD en XRPL?"
+        ]
+      },
+      "keywords": {
+        "en": ["token posture", "posture", "token"],
+        "es": ["token", "postura"]
+      },
+      "tool": "xrpl_token",
+      "inputs": [
+        {
+          "name": "asset",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The token, as CODE.issuer",
+            "es": "El token, como CODE.issuer"
+          }
+        }
+      ],
+      "fields": [
+        "issuer",
+        "currency",
+        "currency_ascii",
+        "transfer_fee_pct",
+        "flags.global_freeze",
+        "flags.allow_clawback",
+        "flags.require_auth",
+        "blackholed",
+        "obligations",
+        "obligations_status"
+      ]
+    },
+    {
+      "id": "xrpl.payment_readiness",
+      "network": "xrpl",
+      "topic": "payments",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "XRPL payment readiness",
+        "es": "Preparación de un pago en XRPL"
+      },
+      "examples": {
+        "en": ["Can an XRPL account pay 50 XRP?", "Is an XRPL payment ready to send?"],
+        "es": [
+          "¿Puede pagar 50 XRP una cuenta de XRPL?",
+          "¿Está lista una cuenta XRPL para un pago?"
+        ]
+      },
+      "keywords": {
+        "en": ["ready", "readiness", "pay", "can pay", "able to pay"],
+        "es": ["está lista", "listo", "pagar", "puede pagar"]
+      },
+      "tool": "xrpl_payment_readiness",
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The sending XRPL address",
+            "es": "La dirección XRPL que envía"
+          }
+        },
+        {
+          "name": "destination",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The receiving XRPL address",
+            "es": "La dirección XRPL que recibe"
+          }
+        },
+        {
+          "name": "asset",
+          "kind": "xrpl-asset-or-mpt",
+          "required": false,
+          "description": {
+            "en": "The asset to send, XRP, CODE.issuer or an MPT id",
+            "es": "El activo que se envía: XRP, CODE.issuer o un id de MPT"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": false,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        },
+        {
+          "name": "destinationTag",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The destination tag",
+            "es": "La etiqueta de destino"
+          }
+        },
+        {
+          "name": "credentials",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "Credential ids, separated by commas",
+            "es": "Los ids de credencial, separados por comas"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["destinationTag"],
+        "lists": ["credentials"]
+      },
+      "fields": [
+        "verdict",
+        "reasons",
+        "warnings",
+        "checks_failed",
+        "fee_drops",
+        "max_sendable.value",
+        "max_sendable.asset"
+      ]
+    },
+    {
+      "id": "xrpl.paths",
+      "network": "xrpl",
+      "topic": "payments",
+      "profiles": ["general", "market"],
+      "title": {
+        "en": "XRPL payment paths and source amounts",
+        "es": "Rutas de pago de XRPL e importes de origen"
+      },
+      "examples": {
+        "en": ["What payment paths exist on XRPL to deliver RLUSD?"],
+        "es": ["¿Qué rutas de pago hay en XRPL para entregar RLUSD?"]
+      },
+      "keywords": {
+        "en": ["paths", "payment paths", "deliver", "route", "routes"],
+        "es": ["rutas", "rutas de pago", "entregar", "ruta"]
+      },
+      "tool": "xrpl_paths",
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The sending XRPL address",
+            "es": "La dirección XRPL que envía"
+          }
+        },
+        {
+          "name": "destination",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The receiving XRPL address",
+            "es": "La dirección XRPL que recibe"
+          }
+        },
+        {
+          "name": "asset",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The asset to deliver, XRP or CODE.issuer",
+            "es": "El activo que se entrega: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        },
+        {
+          "name": "sendMaxAsset",
+          "kind": "xrpl-asset",
+          "required": false,
+          "description": {
+            "en": "The asset of the send limit",
+            "es": "El activo del límite de envío"
+          }
+        },
+        {
+          "name": "sendMax",
+          "kind": "decimal",
+          "required": false,
+          "description": {
+            "en": "The most to send, as a decimal number",
+            "es": "El máximo que se envía, como número decimal"
+          }
+        },
+        {
+          "name": "sourceAssets",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "Assets that may be spent, separated by commas",
+            "es": "Los activos que se pueden gastar, separados por comas"
+          }
+        }
+      ],
+      "conversions": {
+        "lists": ["sourceAssets"]
+      },
+      "fields": [
+        "alternatives[].source_amount",
+        "alternatives[].effective_price",
+        "alternatives[].cheapest",
+        "alternatives[].suggested_send_max",
+        "paths_may_be_non_optimal",
+        "warnings"
+      ]
+    },
+    {
+      "id": "xrpl.prepare_payment",
+      "network": "xrpl",
+      "topic": "payments",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "Unsigned XRPL payment, prepared",
+        "es": "Pago de XRPL sin firmar, preparado"
+      },
+      "examples": {
+        "en": ["Prepare an unsigned XRPL payment of 10 XRP"],
+        "es": ["Prepara un pago sin firmar de 10 XRP en XRPL"]
+      },
+      "keywords": {
+        "en": ["prepare", "unsigned", "create", "build", "draft"],
+        "es": ["prepara", "preparar", "sin firmar", "crea", "crear"]
+      },
+      "tool": "xrpl_prepare_payment",
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The sending XRPL address",
+            "es": "La dirección XRPL que envía"
+          }
+        },
+        {
+          "name": "destination",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The receiving XRPL address",
+            "es": "La dirección XRPL que recibe"
+          }
+        },
+        {
+          "name": "asset",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The asset to deliver, XRP or CODE.issuer",
+            "es": "El activo que se entrega: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        },
+        {
+          "name": "destinationTag",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The destination tag",
+            "es": "La etiqueta de destino"
+          }
+        },
+        {
+          "name": "sourceAsset",
+          "kind": "xrpl-asset",
+          "required": false,
+          "description": {
+            "en": "The asset to spend, when it differs",
+            "es": "El activo que se gasta, si es distinto"
+          }
+        },
+        {
+          "name": "sendMaxTolerancePct",
+          "kind": "decimal",
+          "required": false,
+          "description": {
+            "en": "The margin over the quoted source amount, in percent",
+            "es": "El margen sobre el importe de origen cotizado, en porcentaje"
+          }
+        },
+        {
+          "name": "feeTier",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The fee tier: economy, standard or priority",
+            "es": "El nivel de comisión: economy, standard o priority"
+          }
+        },
+        {
+          "name": "maxFeeDrops",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The most to pay as a fee, in drops",
+            "es": "El máximo que se paga de comisión, en drops"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["destinationTag"]
+      },
+      "fields": ["readiness.verdict", "fee.tier", "fee.drops", "fee.congestionBand"]
+    },
+    {
+      "id": "xrpl.address_kind",
+      "network": "xrpl",
+      "topic": "verification",
+      "profiles": ["general", "verification"],
+      "title": {
+        "en": "Kind of an XRPL address",
+        "es": "Tipo de una dirección de XRPL"
+      },
+      "examples": {
+        "en": ["What type of address is this on XRPL?"],
+        "es": ["¿De qué tipo es esta dirección de XRPL?"]
+      },
+      "keywords": {
+        "en": ["kind", "address kind", "type of account", "type of address"],
+        "es": ["tipo", "tipo de dirección", "clase de cuenta", "clase de dirección"]
+      },
+      "tool": "xrpl_address_kind",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL address",
+            "es": "La dirección XRPL"
+          }
+        }
+      ],
+      "fields": [
+        "kind",
+        "payment_hints",
+        "flags.require_dest_tag",
+        "flags.deposit_auth",
+        "blackholed"
+      ]
+    },
+    {
+      "id": "xrpl.stablecoin",
+      "network": "xrpl",
+      "topic": "stablecoins",
+      "profiles": ["general", "stablecoins"],
+      "title": {
+        "en": "XRPL stablecoin check against the registry",
+        "es": "Comprobación de una stablecoin de XRPL frente al registro"
+      },
+      "examples": {
+        "en": ["Is this stablecoin on XRPL in the registry?"],
+        "es": ["¿Está esta stablecoin de XRPL en el registro?"]
+      },
+      "keywords": {
+        "en": ["stablecoin", "registry"],
+        "es": ["stablecoin", "registro"]
+      },
+      "tool": "xrpl_stablecoin",
+      "inputs": [
+        {
+          "name": "asset",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The stablecoin, as CODE.issuer",
+            "es": "La stablecoin, como CODE.issuer"
+          }
+        }
+      ],
+      "fields": [
+        "canonical",
+        "impersonation_risk",
+        "canonical_issuer",
+        "registry_entry.symbol",
+        "registry_entry.issuer_name",
+        "posture_matches_registry",
+        "posture_differences"
+      ]
+    },
+    {
+      "id": "xrpl.mpt",
+      "network": "xrpl",
+      "topic": "accounts",
+      "profiles": ["general", "analyst"],
+      "title": {
+        "en": "XRPL multi-purpose token",
+        "es": "Token multipropósito (MPT) de XRPL"
+      },
+      "examples": {
+        "en": ["What are the details of an MPT issuance on XRPL?"],
+        "es": ["¿Qué detalles tiene la emisión de un MPT en XRPL?"]
+      },
+      "keywords": {
+        "en": ["mpt", "issuance", "multi purpose token", "multi purpose"],
+        "es": ["mpt", "emisión", "token multipropósito", "multipropósito"]
+      },
+      "tool": "xrpl_mpt",
+      "inputs": [
+        {
+          "name": "mptIssuanceId",
+          "kind": "hex48",
+          "required": true,
+          "description": {
+            "en": "The MPT issuance id, 48 hexadecimal characters",
+            "es": "El id de emisión del MPT, 48 caracteres hexadecimales"
+          }
+        }
+      ],
+      "fields": [
+        "issuer",
+        "transferable",
+        "transfer_fee_pct",
+        "outstanding_amount",
+        "maximum_amount",
+        "headroom",
+        "flags.locked",
+        "flags.can_clawback"
+      ]
+    },
+    {
+      "id": "xrpl.payment_verify",
+      "network": "xrpl",
+      "topic": "verification",
+      "profiles": ["general", "payments", "verification"],
+      "title": {
+        "en": "XRPL payment verification",
+        "es": "Verificación de un pago en XRPL"
+      },
+      "examples": {
+        "en": ["Verify that an XRPL payment was received"],
+        "es": ["Verifica si un pago en XRPL llegó", "Comprueba que se recibió el pago en XRPL"]
+      },
+      "keywords": {
+        "en": [
+          "verify",
+          "verification",
+          "delivered",
+          "actually receive",
+          "receive",
+          "received",
+          "confirm"
+        ],
+        "es": ["verifica", "verificar", "comprobar", "comprueba", "recibió", "confirma"]
+      },
+      "tool": "xrpl_payment_verify",
+      "inputs": [
+        {
+          "name": "hash",
+          "kind": "hex64",
+          "required": true,
+          "description": {
+            "en": "The transaction hash, 64 hexadecimal characters",
+            "es": "El hash de la transacción, 64 caracteres hexadecimales"
+          }
+        },
+        {
+          "name": "destination",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The receiving XRPL address",
+            "es": "La dirección XRPL que recibe"
+          }
+        },
+        {
+          "name": "asset",
+          "kind": "xrpl-asset-or-mpt",
+          "required": true,
+          "description": {
+            "en": "The asset that was paid, XRP, CODE.issuer or an MPT id",
+            "es": "El activo que se pagó: XRP, CODE.issuer o un id de MPT"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        },
+        {
+          "name": "destinationTag",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The destination tag",
+            "es": "La etiqueta de destino"
+          }
+        },
+        {
+          "name": "source",
+          "kind": "xrpl-address",
+          "required": false,
+          "description": {
+            "en": "The sending XRPL address",
+            "es": "La dirección XRPL que envía"
+          }
+        },
+        {
+          "name": "lastLedgerSequence",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The last ledger sequence of the transaction",
+            "es": "La última secuencia de ledger de la transacción"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["destinationTag", "lastLedgerSequence"]
+      },
+      "fields": [
+        "verdict",
+        "failure_code",
+        "delivered.value",
+        "excess.value",
+        "ledger_index",
+        "settled_at"
+      ]
+    },
+    {
+      "id": "xrpl.x402_preflight",
+      "network": "xrpl",
+      "topic": "payments",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "XRPL x402 payment preflight",
+        "es": "Comprobación previa de un pago x402 en XRPL"
+      },
+      "examples": {
+        "en": ["Run an x402 preflight on XRPL"],
+        "es": ["Haz el preflight de un pago x402 en XRPL"]
+      },
+      "keywords": {
+        "en": ["x402", "preflight"],
+        "es": ["x402", "preflight"]
+      },
+      "tool": "xrpl_x402_preflight",
+      "inputs": [
+        {
+          "name": "asset",
+          "kind": "xrpl-currency",
+          "required": true,
+          "description": {
+            "en": "The currency code of the payment: XRP, 3 characters or 40 hex",
+            "es": "El código de divisa del pago: XRP, 3 caracteres o 40 hexadecimales"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount the requirement asks for, in drops for XRP and in token units for an issued asset",
+            "es": "La cantidad que exige el pago, en drops para XRP y en unidades del token para un activo emitido"
+          }
+        },
+        {
+          "name": "payTo",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL address that receives the payment",
+            "es": "La dirección XRPL que recibe el pago"
+          }
+        },
+        {
+          "name": "payer",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL address that pays",
+            "es": "La dirección XRPL que paga"
+          }
+        },
+        {
+          "name": "issuer",
+          "kind": "xrpl-address",
+          "required": false,
+          "description": {
+            "en": "The issuer of the asset",
+            "es": "El emisor del activo"
+          }
+        },
+        {
+          "name": "destinationTag",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The destination tag",
+            "es": "La etiqueta de destino"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["destinationTag"]
+      },
+      "fields": ["verdict", "blockers", "warnings", "readiness.verdict"]
+    },
+    {
+      "id": "xrpl.domain_eligibility",
+      "network": "xrpl",
+      "topic": "verification",
+      "profiles": ["general", "verification"],
+      "title": {
+        "en": "XRPL permissioned domain eligibility",
+        "es": "Elegibilidad en un dominio con permisos de XRPL"
+      },
+      "examples": {
+        "en": ["Is this account eligible for a permissioned domain on XRPL?"],
+        "es": ["¿Es elegible esta cuenta para un dominio con permisos en XRPL?"]
+      },
+      "keywords": {
+        "en": ["eligible", "eligibility", "permissioned domain", "domain", "qualify", "qualifies"],
+        "es": ["elegible", "dominio", "califica", "calificar"]
+      },
+      "tool": "xrpl_domain_eligibility",
+      "inputs": [
+        {
+          "name": "domainId",
+          "kind": "hex64",
+          "required": true,
+          "description": {
+            "en": "The domain id, 64 hexadecimal characters",
+            "es": "El id del dominio, 64 caracteres hexadecimales"
+          }
+        },
+        {
+          "name": "account",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL account to check",
+            "es": "La cuenta XRPL que se comprueba"
+          }
+        }
+      ],
+      "fields": [
+        "dex_verdict",
+        "credential_verdict",
+        "matched_credential.credential_type_ascii",
+        "matched_credential.expires_at",
+        "checks_failed"
+      ]
+    },
+    {
+      "id": "xrpl.account_offers",
+      "network": "xrpl",
+      "topic": "accounts",
+      "profiles": ["general", "analyst", "market"],
+      "title": {
+        "en": "Open XRPL offers of an account",
+        "es": "Ofertas abiertas de una cuenta XRPL"
+      },
+      "examples": {
+        "en": ["Show the open offers of an XRPL account"],
+        "es": ["Muestra las ofertas abiertas de una cuenta XRPL"]
+      },
+      "keywords": {
+        "en": ["open offers", "offers"],
+        "es": ["ofertas abiertas", "ofertas"]
+      },
+      "tool": "xrpl_account_offers",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL account address",
+            "es": "La dirección de la cuenta XRPL"
+          }
+        },
+        {
+          "name": "limit",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The most rows to return",
+            "es": "El máximo de filas que se devuelven"
+          }
+        },
+        {
+          "name": "marker",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The marker of the next page of results",
+            "es": "El marcador de la página siguiente de resultados"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["limit"]
+      },
+      "fields": [
+        "offers[].seq",
+        "offers[].sells",
+        "offers[].buys",
+        "offers[].funded_ratio",
+        "offers[].expired",
+        "totals.offer_count",
+        "totals.unfunded",
+        "marker"
+      ]
+    },
+    {
+      "id": "xrpl.account_commitments",
+      "network": "xrpl",
+      "topic": "accounts",
+      "profiles": ["general", "analyst"],
+      "title": {
+        "en": "XRPL account commitments and deletion blockers",
+        "es": "Compromisos de una cuenta XRPL y bloqueos para eliminarla"
+      },
+      "examples": {
+        "en": ["What is blocking this XRPL account from being deleted?"],
+        "es": ["¿Qué impide eliminar esta cuenta de XRPL?"]
+      },
+      "keywords": {
+        "en": ["commitments", "deletion", "blockers", "deleted", "delete", "blocking"],
+        "es": ["compromisos", "eliminar", "eliminada", "borrar", "impide"]
+      },
+      "tool": "xrpl_account_commitments",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "xrpl-address",
+          "required": true,
+          "description": {
+            "en": "The XRPL account address",
+            "es": "La dirección de la cuenta XRPL"
+          }
+        }
+      ],
+      "fields": [
+        "deletion_blockers.total",
+        "deletion_blockers.lower_bound",
+        "owner_reserve_xrp",
+        "escrows",
+        "payment_channels",
+        "checks",
+        "tickets",
+        "truncated"
+      ]
+    },
+    {
+      "id": "xrpl.market_pressure",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "market"],
+      "title": {
+        "en": "XRPL market pressure of a currency pair",
+        "es": "Presión de mercado de un par de divisas en XRPL"
+      },
+      "examples": {
+        "en": ["Is there market pressure for XRP and RLUSD on XRPL?"],
+        "es": ["¿Hay presión de mercado en XRP y RLUSD en XRPL?"]
+      },
+      "keywords": {
+        "en": ["market pressure", "pressure", "buyers or sellers"],
+        "es": ["presión de mercado", "presión", "compradores o vendedores"]
+      },
+      "tool": "xrpl_metrics_pressure",
+      "inputs": [
+        {
+          "name": "base",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The base asset, XRP or CODE.issuer",
+            "es": "El activo base: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "quote",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The quote asset, XRP or CODE.issuer",
+            "es": "El activo de cotización: XRP o CODE.issuer"
+          }
+        }
+      ],
+      "fields": ["score", "band", "spread_bps", "mid", "reasons"]
+    },
+    {
+      "id": "xrpl.peg",
+      "network": "xrpl",
+      "topic": "stablecoins",
+      "profiles": ["general", "stablecoins"],
+      "title": {
+        "en": "XRPL stablecoin peg status",
+        "es": "Estado de la paridad de una stablecoin de XRPL"
+      },
+      "examples": {
+        "en": ["Is RLUSD still on its peg on XRPL?", "Has RLUSD depegged on XRPL?"],
+        "es": ["¿Se ha desanclado RLUSD en XRPL?", "¿Mantiene RLUSD la paridad en XRPL?"]
+      },
+      "keywords": {
+        "en": ["peg", "depeg", "depegged", "parity"],
+        "es": ["paridad", "desanclado", "desanclar"]
+      },
+      "tool": "xrpl_metrics_peg",
+      "inputs": [
+        {
+          "name": "asset",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The stablecoin, as CODE.issuer",
+            "es": "La stablecoin, como CODE.issuer"
+          }
+        },
+        {
+          "name": "against",
+          "kind": "xrpl-asset",
+          "required": false,
+          "description": {
+            "en": "The asset to measure the peg against",
+            "es": "El activo frente al que se mide la paridad"
+          }
+        }
+      ],
+      "fields": [
+        "status",
+        "deviation_bps",
+        "expected_price",
+        "depth_at_peg_50",
+        "time_in_band.on_peg_ratio",
+        "reasons"
+      ]
+    },
+    {
+      "id": "xrpl.fx_basis",
+      "network": "xrpl",
+      "topic": "stablecoins",
+      "profiles": ["general", "stablecoins"],
+      "title": {
+        "en": "XRPL stablecoin FX basis",
+        "es": "Base de cambio (FX) de las stablecoins de XRPL"
+      },
+      "examples": {
+        "en": ["What is the FX basis of stablecoins on XRPL?"],
+        "es": ["¿Cuál es la base FX de las stablecoins en XRPL?"]
+      },
+      "keywords": {
+        "en": ["fx basis", "basis", "fx", "forex"],
+        "es": ["base fx", "fx", "forex"]
+      },
+      "tool": "xrpl_metrics_fx_basis",
+      "inputs": [],
+      "fields": [
+        "legs[].usd_asset",
+        "legs[].usd_asset_currency_ascii",
+        "legs[].implied_usd_per_eur",
+        "legs[].basis_bps",
+        "reference_rate.usd_per_eur",
+        "reference_rate.rate_date",
+        "warnings"
+      ]
+    },
+    {
+      "id": "xrpl.arbitrage",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "market"],
+      "title": {
+        "en": "XRPL arbitrage gaps between the AMM and the order book",
+        "es": "Diferencias de arbitraje entre el AMM y el libro de órdenes de XRPL"
+      },
+      "examples": {
+        "en": ["Are there arbitrage opportunities on XRPL for XRP and RLUSD?"],
+        "es": ["¿Hay oportunidades de arbitraje en XRPL entre XRP y RLUSD?"]
+      },
+      "keywords": {
+        "en": ["arbitrage", "price discrepancies", "discrepancies"],
+        "es": ["arbitraje", "discrepancias de precio", "discrepancias"]
+      },
+      "tool": "xrpl_metrics_arbitrage",
+      "inputs": [
+        {
+          "name": "base",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The base asset, XRP or CODE.issuer",
+            "es": "El activo base: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "quote",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The quote asset, XRP or CODE.issuer",
+            "es": "El activo de cotización: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "includeTriangles",
+          "kind": "boolean",
+          "required": false,
+          "description": {
+            "en": "true to include triangular paths",
+            "es": "true para incluir las rutas triangulares"
+          }
+        }
+      ],
+      "conversions": {
+        "booleans": ["includeTriangles"]
+      },
+      "fields": [
+        "amm_to_clob.status",
+        "amm_to_clob.gap_bps",
+        "amm_to_clob.net_quote_profit",
+        "clob_to_amm.status",
+        "clob_to_amm.gap_bps",
+        "clob_to_amm.net_quote_profit",
+        "triangles[].path",
+        "triangles[].gap_bps"
+      ]
+    },
+    {
+      "id": "xrpl.liquidity_stress",
+      "network": "xrpl",
+      "topic": "stablecoins",
+      "profiles": ["general", "market", "stablecoins"],
+      "title": {
+        "en": "XRPL liquidity stress of a registry stablecoin",
+        "es": "Estrés de liquidez de una stablecoin del registro de XRPL"
+      },
+      "examples": {
+        "en": ["What is the liquidity stress of RLUSD on XRPL?"],
+        "es": ["¿Cuál es el estrés de liquidez de RLUSD en XRPL?"]
+      },
+      "keywords": {
+        "en": ["liquidity stress", "stress"],
+        "es": ["estrés de liquidez", "estrés"]
+      },
+      "tool": "xrpl_metrics_liquidity_stress",
+      "inputs": [
+        {
+          "name": "asset",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The asset, XRP or CODE.issuer",
+            "es": "El activo: XRP o CODE.issuer"
+          }
+        }
+      ],
+      "fields": ["score", "band", "components[].name", "components[].contribution", "reasons"]
+    },
+    {
+      "id": "xrpl.network_metrics",
+      "network": "xrpl",
+      "topic": "network",
+      "profiles": ["general", "operations"],
+      "title": {
+        "en": "XRPL network metrics: fees and burn",
+        "es": "Métricas de red de XRPL: comisiones y quema"
+      },
+      "examples": {
+        "en": ["Show the XRPL network metrics", "How much XRP has been burned on XRPL?"],
+        "es": ["Muestra las métricas de red de XRPL", "¿Cuánto XRP se ha quemado en XRPL?"]
+      },
+      "keywords": {
+        "en": ["network metrics", "metrics", "burn", "burned", "statistics"],
+        "es": ["métricas de red", "métricas", "quema", "quemado", "estadísticas"]
+      },
+      "tool": "xrpl_metrics_network",
+      "inputs": [
+        {
+          "name": "window",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The period to read: 1h, 24h, 7d or 30d",
+            "es": "El periodo que se lee: 1h, 24h, 7d o 30d"
+          }
+        }
+      ],
+      "fields": [
+        "fee_regime",
+        "fee.escalated",
+        "fee.open_ledger_fee_drops",
+        "fee.ledger_fill_ratio",
+        "burn.burned_xrp",
+        "window_range.seconds",
+        "reasons"
+      ]
+    },
+    {
+      "id": "xrpl.network_history",
+      "network": "xrpl",
+      "topic": "network",
+      "profiles": ["general", "operations"],
+      "title": {
+        "en": "XRPL network metrics by day",
+        "es": "Métricas de red de XRPL por día"
+      },
+      "examples": {
+        "en": ["Show the XRPL network history day by day"],
+        "es": ["Muestra el historial de la red de XRPL día a día"]
+      },
+      "keywords": {
+        "en": ["network history", "by day", "daily", "day by day"],
+        "es": ["historial de la red", "por día", "día a día"]
+      },
+      "tool": "xrpl_metrics_network_history",
+      "inputs": [
+        {
+          "name": "window",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The period to read: 30d or 1y",
+            "es": "El periodo que se lee: 30d o 1y"
+          }
+        }
+      ],
+      "fields": ["window", "day_columns", "days", "reasons"]
+    },
+    {
+      "id": "xrpl.amm_flow",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "analyst", "market"],
+      "title": {
+        "en": "XRPL AMM liquidity flow and yield",
+        "es": "Flujo de liquidez y rendimiento de un AMM de XRPL"
+      },
+      "examples": {
+        "en": [
+          "What is the AMM flow for XRP and RLUSD on XRPL?",
+          "How much impermanent loss do liquidity providers face on XRPL?"
+        ],
+        "es": ["¿Cuál es el flujo AMM de XRP y RLUSD en XRPL?"]
+      },
+      "keywords": {
+        "en": ["amm flow", "impermanent loss", "flow", "yield", "liquidity providers"],
+        "es": [
+          "flujo amm",
+          "pérdida impermanente",
+          "flujo",
+          "rendimiento",
+          "proveedores de liquidez"
+        ]
+      },
+      "tool": "xrpl_metrics_amm_flow",
+      "inputs": [
+        {
+          "name": "a",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The first asset",
+            "es": "El primer activo"
+          }
+        },
+        {
+          "name": "b",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The second asset",
+            "es": "El segundo activo"
+          }
+        },
+        {
+          "name": "window",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The period to read: 1h, 24h, 7d or 30d",
+            "es": "El periodo que se lee: 1h, 24h, 7d o 30d"
+          }
+        }
+      ],
+      "fields": [
+        "drain.band",
+        "lp_supply.change_pct",
+        "yield.lp_vs_hold_pct",
+        "yield.impermanent_loss_pct",
+        "trading_fee_pct",
+        "reasons"
+      ]
+    },
+    {
+      "id": "xrpl.book_trend",
+      "network": "xrpl",
+      "topic": "market",
+      "profiles": ["general", "market"],
+      "title": {
+        "en": "XRPL order book trend by hour",
+        "es": "Tendencia del libro de órdenes de XRPL por hora"
+      },
+      "examples": {
+        "en": ["What is the order book trend by hour for XRP and RLUSD on XRPL?"],
+        "es": ["¿Cuál es la tendencia por hora del libro de órdenes de XRP y RLUSD en XRPL?"]
+      },
+      "keywords": {
+        "en": ["book trend", "hourly", "trend", "evolving", "evolution"],
+        "es": ["tendencia", "por hora", "evoluciona", "evolución"]
+      },
+      "tool": "xrpl_metrics_book_trend",
+      "inputs": [
+        {
+          "name": "base",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The base asset, XRP or CODE.issuer",
+            "es": "El activo base: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "quote",
+          "kind": "xrpl-asset",
+          "required": true,
+          "description": {
+            "en": "The quote asset, XRP or CODE.issuer",
+            "es": "El activo de cotización: XRP o CODE.issuer"
+          }
+        },
+        {
+          "name": "window",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The period to read: 7d, 30d or 1y",
+            "es": "El periodo que se lee: 7d, 30d o 1y"
+          }
+        },
+        {
+          "name": "figures",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The figures to read, separated by commas",
+            "es": "Las cifras que se leen, separadas por comas"
+          }
+        }
+      ],
+      "conversions": {
+        "lists": ["figures"]
+      },
+      "fields": ["window", "profile_columns", "hourly_profile", "reasons"]
+    },
+    {
+      "id": "solana.latest_slot",
+      "network": "solana",
+      "topic": "network",
+      "profiles": ["general", "analyst", "operations"],
+      "title": {
+        "en": "Latest Solana slot",
+        "es": "Último slot de Solana"
+      },
+      "examples": {
+        "en": ["What is the latest slot on Solana?"],
+        "es": ["¿Cuál es el último slot de Solana?"]
+      },
+      "keywords": {
+        "en": ["latest slot", "slot", "current slot"],
+        "es": ["último slot", "slot"]
+      },
+      "tool": "solana_latest_slot",
+      "inputs": [],
+      "fields": ["slot", "block_time"]
+    },
+    {
+      "id": "solana.network_health",
+      "network": "solana",
+      "topic": "network",
+      "profiles": ["general", "analyst", "operations"],
+      "title": {
+        "en": "Solana network health",
+        "es": "Salud de la red Solana"
+      },
+      "examples": {
+        "en": ["Is Solana healthy right now?"],
+        "es": ["¿Funciona bien Solana ahora mismo?"]
+      },
+      "keywords": {
+        "en": ["network health", "health", "healthy", "working properly", "up and running"],
+        "es": ["salud", "sano", "funciona bien"]
+      },
+      "tool": "solana_network_health",
+      "inputs": [],
+      "fields": ["status", "slot", "latency_ms", "last_probe_at"]
+    },
+    {
+      "id": "solana.health_history",
+      "network": "solana",
+      "topic": "network",
+      "profiles": ["general", "operations"],
+      "title": {
+        "en": "Solana network health history",
+        "es": "Historial de salud de la red Solana"
+      },
+      "examples": {
+        "en": ["Show the Solana uptime and outages this week"],
+        "es": ["¿Hubo caídas en Solana esta semana?"]
+      },
+      "keywords": {
+        "en": [
+          "health history",
+          "network health history",
+          "health",
+          "uptime",
+          "downtime",
+          "outages"
+        ],
+        "es": ["historial de salud", "de salud", "disponibilidad", "caídas"]
+      },
+      "tool": "solana_health_history",
+      "inputs": [
+        {
+          "name": "window",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The period to read: 1h, 24h or 7d",
+            "es": "El periodo que se lee: 1h, 24h o 7d"
+          }
+        }
+      ],
+      "fields": ["window", "buckets[].start", "buckets[].uptime_pct", "buckets[].avg_latency_ms"]
+    },
+    {
+      "id": "solana.token",
+      "network": "solana",
+      "topic": "accounts",
+      "profiles": ["general", "analyst"],
+      "title": {
+        "en": "Solana token posture",
+        "es": "Postura de un token de Solana"
+      },
+      "examples": {
+        "en": ["What is the token posture of USDC on Solana?"],
+        "es": ["¿Cuál es la postura del token USDC en Solana?"]
+      },
+      "keywords": {
+        "en": ["token posture", "posture", "token", "risk profile", "mint"],
+        "es": ["token", "postura", "perfil de riesgo", "mint"]
+      },
+      "tool": "solana_token",
+      "inputs": [
+        {
+          "name": "mint",
+          "kind": "solana-mint",
+          "required": true,
+          "description": {
+            "en": "The token mint address",
+            "es": "La dirección mint del token"
+          }
+        }
+      ],
+      "fields": [
+        "verdict",
+        "reasons",
+        "decimals",
+        "supply",
+        "mint_authority",
+        "freeze_authority",
+        "transfer_fee_pct",
+        "permanent_delegate",
+        "paused"
+      ]
+    },
+    {
+      "id": "solana.transfer_readiness",
+      "network": "solana",
+      "topic": "payments",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "Solana SOL or token transfer readiness",
+        "es": "Preparación de una transferencia de SOL o de un token en Solana"
+      },
+      "examples": {
+        "en": ["Can a wallet send 5 SOL on Solana?"],
+        "es": ["¿Puede enviar 5 SOL una cartera de Solana?"]
+      },
+      "keywords": {
+        "en": ["ready", "readiness", "send", "can send"],
+        "es": ["está lista", "listo", "enviar", "puede enviar"]
+      },
+      "tool": "solana_transfer_readiness",
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The sending Solana address",
+            "es": "La dirección de Solana que envía"
+          }
+        },
+        {
+          "name": "destination",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The receiving Solana address",
+            "es": "La dirección de Solana que recibe"
+          }
+        },
+        {
+          "name": "mint",
+          "kind": "solana-mint-or-sol",
+          "required": true,
+          "description": {
+            "en": "The token mint address, or SOL",
+            "es": "La dirección mint del token, o SOL"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        }
+      ],
+      "fields": [
+        "verdict",
+        "reasons",
+        "warnings",
+        "checks_failed",
+        "requires_ata_creation",
+        "ata_creation_lamports",
+        "net_amount_atomic",
+        "destination_kind"
+      ]
+    },
+    {
+      "id": "solana.prepare_transfer",
+      "network": "solana",
+      "topic": "payments",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "Unsigned Solana SOL or token transfer, prepared",
+        "es": "Transferencia de SOL o de un token en Solana sin firmar, preparada"
+      },
+      "examples": {
+        "en": ["Prepare an unsigned transfer of 5 SOL on Solana"],
+        "es": ["Prepara una transferencia sin firmar de 5 SOL en Solana"]
+      },
+      "keywords": {
+        "en": ["prepare", "unsigned", "create", "build", "draft"],
+        "es": ["prepara", "preparar", "sin firmar", "crea", "crear"]
+      },
+      "tool": "solana_prepare_transfer",
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The sending Solana address",
+            "es": "La dirección de Solana que envía"
+          }
+        },
+        {
+          "name": "destination",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The receiving Solana address",
+            "es": "La dirección de Solana que recibe"
+          }
+        },
+        {
+          "name": "mint",
+          "kind": "solana-mint-or-sol",
+          "required": true,
+          "description": {
+            "en": "The token mint address, or SOL",
+            "es": "La dirección mint del token, o SOL"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        }
+      ],
+      "fields": ["ataCreation.required", "ataCreation.lamports", "readiness.verdict"]
+    },
+    {
+      "id": "solana.address_kind",
+      "network": "solana",
+      "topic": "verification",
+      "profiles": ["general", "verification"],
+      "title": {
+        "en": "Kind of a Solana address",
+        "es": "Tipo de una dirección de Solana"
+      },
+      "examples": {
+        "en": ["What type of address is this on Solana?"],
+        "es": ["¿De qué tipo es esta dirección de Solana?"]
+      },
+      "keywords": {
+        "en": ["kind", "address kind", "type of account", "type of address"],
+        "es": ["tipo", "tipo de dirección", "clase de cuenta", "clase de dirección"]
+      },
+      "tool": "solana_address_kind",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The Solana address",
+            "es": "La dirección de Solana"
+          }
+        }
+      ],
+      "fields": ["kind", "payment_hints", "token_owner", "is_ata", "frozen"]
+    },
+    {
+      "id": "solana.stablecoin",
+      "network": "solana",
+      "topic": "stablecoins",
+      "profiles": ["general", "stablecoins"],
+      "title": {
+        "en": "Solana stablecoin check against the registry",
+        "es": "Comprobación de una stablecoin de Solana frente al registro"
+      },
+      "examples": {
+        "en": ["Is this stablecoin on Solana in the registry?"],
+        "es": ["¿Está esta stablecoin de Solana en el registro?"]
+      },
+      "keywords": {
+        "en": ["stablecoin", "registry"],
+        "es": ["stablecoin", "registro"]
+      },
+      "tool": "solana_stablecoin",
+      "inputs": [
+        {
+          "name": "mint",
+          "kind": "solana-mint",
+          "required": true,
+          "description": {
+            "en": "The token mint address",
+            "es": "La dirección mint del token"
+          }
+        }
+      ],
+      "fields": [
+        "canonical",
+        "registry_entry.symbol",
+        "registry_entry.issuer_name",
+        "posture_matches_registry",
+        "posture_differences"
+      ]
+    },
+    {
+      "id": "solana.payment_verify",
+      "network": "solana",
+      "topic": "verification",
+      "profiles": ["general", "payments", "verification"],
+      "title": {
+        "en": "Solana payment verification",
+        "es": "Verificación de un pago en Solana"
+      },
+      "examples": {
+        "en": ["Verify that a Solana payment was received"],
+        "es": ["Comprueba que se recibió el pago en Solana"]
+      },
+      "keywords": {
+        "en": [
+          "verify",
+          "verification",
+          "delivered",
+          "actually receive",
+          "receive",
+          "received",
+          "confirm"
+        ],
+        "es": ["verifica", "verificar", "comprobar", "comprueba", "recibió", "confirma"]
+      },
+      "tool": "solana_payment_verify",
+      "inputs": [
+        {
+          "name": "signature",
+          "kind": "base58-signature",
+          "required": true,
+          "description": {
+            "en": "The transaction signature",
+            "es": "La firma de la transacción"
+          }
+        },
+        {
+          "name": "recipient",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The Solana address that received the payment",
+            "es": "La dirección de Solana que recibió el pago"
+          }
+        },
+        {
+          "name": "mint",
+          "kind": "solana-mint-or-sol",
+          "required": true,
+          "description": {
+            "en": "The token mint address, or SOL",
+            "es": "La dirección mint del token, o SOL"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "decimal",
+          "required": true,
+          "description": {
+            "en": "The amount, as a decimal number",
+            "es": "La cantidad, como número decimal"
+          }
+        },
+        {
+          "name": "reference",
+          "kind": "solana-address",
+          "required": false,
+          "description": {
+            "en": "The reference key of the payment",
+            "es": "La clave de referencia del pago"
+          }
+        },
+        {
+          "name": "source",
+          "kind": "solana-address",
+          "required": false,
+          "description": {
+            "en": "The sending Solana address",
+            "es": "La dirección de Solana que envía"
+          }
+        }
+      ],
+      "fields": ["verdict", "failure_code", "delivered.value", "excess.value", "slot", "settled_at"]
+    },
+    {
+      "id": "solana.fee_readiness",
+      "network": "solana",
+      "topic": "payments",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "Solana fee readiness of an account",
+        "es": "Capacidad de una cuenta de Solana para pagar las comisiones"
+      },
+      "examples": {
+        "en": ["Can an account on Solana afford the fees?"],
+        "es": ["¿Le alcanza a una cuenta de Solana para las comisiones?"]
+      },
+      "keywords": {
+        "en": ["fee readiness", "readiness", "afford", "cover fees"],
+        "es": ["pagar las comisiones", "le alcanza"]
+      },
+      "tool": "solana_fee_readiness",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The Solana address that pays the fees",
+            "es": "La dirección de Solana que paga las comisiones"
+          }
+        },
+        {
+          "name": "transactionCount",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "How many transactions to cover",
+            "es": "Cuántas transacciones se cubren"
+          }
+        },
+        {
+          "name": "signatures",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "How many signatures each transaction needs",
+            "es": "Cuántas firmas necesita cada transacción"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["transactionCount", "signatures"]
+      },
+      "fields": ["verdict", "account_kind", "required_fee_sol", "reasons", "warnings"]
+    },
+    {
+      "id": "solana.token_hygiene",
+      "network": "solana",
+      "topic": "accounts",
+      "profiles": ["general", "verification"],
+      "title": {
+        "en": "Solana token account hygiene",
+        "es": "Higiene de las cuentas de token de Solana"
+      },
+      "examples": {
+        "en": ["Does my Solana wallet have junk or empty token accounts?"],
+        "es": ["¿Tiene mi cartera de Solana cuentas de token vacías o basura?"]
+      },
+      "keywords": {
+        "en": ["token hygiene", "hygiene", "junk", "empty token accounts", "empty accounts"],
+        "es": ["higiene", "basura", "vacías", "cuentas de token"]
+      },
+      "tool": "solana_token_hygiene",
+      "inputs": [
+        {
+          "name": "address",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The Solana wallet address",
+            "es": "La dirección de la cartera de Solana"
+          }
+        }
+      ],
+      "fields": [
+        "verdict",
+        "reasons",
+        "closable_accounts",
+        "reclaimable_rent_sol",
+        "delegated_accounts",
+        "frozen_accounts",
+        "truncated"
+      ]
+    },
+    {
+      "id": "solana.x402_preflight",
+      "network": "solana",
+      "topic": "payments",
+      "profiles": ["general", "payments"],
+      "title": {
+        "en": "Solana x402 payment preflight",
+        "es": "Comprobación previa de un pago x402 en Solana"
+      },
+      "examples": {
+        "en": ["Run an x402 preflight on Solana"],
+        "es": ["Haz el preflight de un pago x402 en Solana"]
+      },
+      "keywords": {
+        "en": ["x402", "preflight"],
+        "es": ["x402", "preflight"]
+      },
+      "tool": "solana_x402_preflight",
+      "inputs": [
+        {
+          "name": "asset",
+          "kind": "solana-mint",
+          "required": true,
+          "description": {
+            "en": "The token mint of the payment",
+            "es": "El mint del token del pago"
+          }
+        },
+        {
+          "name": "amount",
+          "kind": "digits",
+          "required": true,
+          "description": {
+            "en": "The amount in base units, digits only",
+            "es": "La cantidad en unidades base, solo dígitos"
+          }
+        },
+        {
+          "name": "payTo",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The Solana address that receives the payment",
+            "es": "La dirección de Solana que recibe el pago"
+          }
+        },
+        {
+          "name": "payer",
+          "kind": "solana-address",
+          "required": true,
+          "description": {
+            "en": "The Solana address that pays",
+            "es": "La dirección de Solana que paga"
+          }
+        }
+      ],
+      "fields": ["verdict", "blockers", "warnings", "readiness.verdict"]
+    },
+    {
+      "id": "solana.transaction_expiry",
+      "network": "solana",
+      "topic": "verification",
+      "profiles": ["general", "verification"],
+      "title": {
+        "en": "Solana transaction expiry",
+        "es": "Caducidad de una transacción de Solana"
+      },
+      "examples": {
+        "en": ["Has this Solana transaction expired?"],
+        "es": ["¿Caducó esta transacción de Solana?"]
+      },
+      "keywords": {
+        "en": ["expired", "expiry", "blockhash", "still valid"],
+        "es": ["caducó", "caducidad", "blockhash", "vigente"]
+      },
+      "tool": "solana_transaction_expiry",
+      "inputs": [
+        {
+          "name": "signature",
+          "kind": "base58-signature",
+          "required": true,
+          "description": {
+            "en": "The transaction signature",
+            "es": "La firma de la transacción"
+          }
+        },
+        {
+          "name": "blockhash",
+          "kind": "base58-32",
+          "required": true,
+          "description": {
+            "en": "The recent blockhash of the transaction",
+            "es": "El blockhash reciente de la transacción"
+          }
+        },
+        {
+          "name": "lastValidBlockHeight",
+          "kind": "integer",
+          "required": false,
+          "description": {
+            "en": "The last valid block height",
+            "es": "La última altura de bloque válida"
+          }
+        }
+      ],
+      "conversions": {
+        "numbers": ["lastValidBlockHeight"],
+        "blockhashes": ["blockhash"]
+      },
+      "fields": ["verdict", "blockhash_valid"]
+    },
+    {
+      "id": "solana.fee_regime",
+      "network": "solana",
+      "topic": "network",
+      "profiles": ["general", "operations"],
+      "title": {
+        "en": "Solana fee regime",
+        "es": "Régimen de comisiones de Solana"
+      },
+      "examples": {
+        "en": ["Is Solana congested right now?"],
+        "es": ["¿Está congestionada Solana?"]
+      },
+      "keywords": {
+        "en": ["fee regime", "regime", "congested", "congestion"],
+        "es": ["régimen de comisiones", "régimen", "congestionada", "congestión"]
+      },
+      "tool": "solana_metrics_fee_regime",
+      "inputs": [],
+      "fields": ["fee_regime", "load_regime", "slot_rate_regime", "reasons"]
+    },
+    {
+      "id": "solana.stablecoin_supply",
+      "network": "solana",
+      "topic": "stablecoins",
+      "profiles": ["general", "stablecoins"],
+      "title": {
+        "en": "Solana stablecoin supply change",
+        "es": "Cambio del suministro de stablecoins en Solana"
+      },
+      "examples": {
+        "en": ["How much stablecoin supply was minted or burned on Solana?"],
+        "es": ["¿Cuánto USDC se ha emitido o quemado en Solana?"]
+      },
+      "keywords": {
+        "en": ["stablecoin supply change", "supply change", "net change", "minted", "burned"],
+        "es": ["cambio del suministro", "cambio neto", "emitido", "quemado"]
+      },
+      "tool": "solana_metrics_stablecoin_supply",
+      "inputs": [
+        {
+          "name": "mint",
+          "kind": "solana-mint",
+          "required": true,
+          "description": {
+            "en": "The token mint address",
+            "es": "La dirección mint del token"
+          }
+        },
+        {
+          "name": "window",
+          "kind": "word",
+          "required": false,
+          "description": {
+            "en": "The period to read: 1h, 24h, 7d or 30d",
+            "es": "El periodo que se lee: 1h, 24h, 7d o 30d"
+          }
+        }
+      ],
+      "fields": ["net_change.value", "window_range.from_time", "window_range.to_time", "reasons"]
+    }
+  ]
+}

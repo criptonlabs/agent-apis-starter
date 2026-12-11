@@ -2,6 +2,7 @@ import { stripVTControlCharacters } from "node:util";
 import { budgetLeft, callCosts, creditsOf, paidOf } from "../api-cost.ts";
 import type { Balance } from "../api-cost.ts";
 import type { ProfileId } from "../catalog/types.ts";
+import type { Messages } from "../dialogue/messages.ts";
 import type { ResponseMode } from "../engine/modes.ts";
 import type { PlanView } from "../engine/plan.ts";
 import type { ApiCall, NetworkId, SharedSessionBudget } from "../networks/index.ts";
@@ -24,15 +25,21 @@ const ESC = String.fromCodePoint(0x1b);
 const ORBI_COLUMN = 14;
 const NETWORK_NAMES: Readonly<Record<NetworkId, string>> = { xrpl: "XRPL", solana: "Solana" };
 
-/** The status and hint side lines of the start banner and the turn block. */
+/** The status and hint side lines of the start banner and the turn block; `messages` holds the ready status and the chat hints. */
 export type Status =
-  | { readonly kind: "ready"; readonly networks: readonly NetworkId[]; readonly chat: boolean }
+  | {
+      readonly kind: "ready";
+      readonly networks: readonly NetworkId[];
+      readonly chat: boolean;
+      readonly messages: Messages;
+    }
   | {
       readonly kind: "working";
       readonly step: number;
       readonly steps: number;
       readonly tool: string;
       readonly stopping: boolean;
+      readonly messages: Messages;
     }
   | {
       readonly kind: "done" | "ended";
@@ -40,6 +47,7 @@ export type Status =
       readonly chat: boolean;
       /** The credits before the turn, for the credits it spent; undefined when not known. */
       readonly creditsBefore?: Balance | undefined;
+      readonly messages: Messages;
     };
 
 /** The width of the view: the terminal's columns, between 40 and 72; 72 when they are not known. */
@@ -105,11 +113,21 @@ function doneText(calls: readonly ApiCall[], before: Balance | undefined): strin
   return `${requestsText(calls.length)} · ${totalsText(calls, before)}`;
 }
 
+/** The networks of the ready status: one network's name, else both in the language. */
+function networksText(networks: readonly NetworkId[], messages: Messages): string {
+  const [only] = networks;
+  return networks.length === 1 && only !== undefined
+    ? NETWORK_NAMES[only]
+    : messages.text("networksBoth");
+}
+
 /** The status side line of a banner or block, also the final line of a block that is appended. */
 export function statusText(depth: Depth, status: Status): string {
   switch (status.kind) {
-    case "ready":
-      return `Ready. Ask me about ${status.networks.map((id) => NETWORK_NAMES[id]).join(" and ")}.`;
+    case "ready": {
+      const networks = networksText(status.networks, status.messages);
+      return status.messages.text("ready", { networks });
+    }
     case "working": {
       const where = `step ${status.step} of ${status.steps} · ${printableLine(status.tool)}`;
       return `${paint(depth, "progress", "Working")} · ${where}`;
@@ -126,9 +144,7 @@ function hintText(status: Status): string | undefined {
     return status.stopping ? "Stopping after this step" : "Ctrl+C stops after this step";
   }
   if (!status.chat) return undefined;
-  return status.kind === "ready"
-    ? "Ctrl+D to quit · --help for options"
-    : "Ask another question, or Ctrl+D to quit";
+  return status.messages.text(status.kind === "ready" ? "readyHint" : "nextHint");
 }
 
 function sideLinesOf(depth: Depth, header: string, status: Status): readonly string[] {

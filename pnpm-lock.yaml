@@ -189,17 +189,20 @@ importers:
         specifier: ^3.0.103
         version: 3.0.103(zod@4.6.7)
       '@criptonlabs/agent-apis-solana':
-        specifier: ^0.6.1
-        version: 0.6.1(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.4(zod@4.6.7))(typescript@7.0.2)
+        specifier: ^0.6.3
+        version: 0.6.3(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.4(zod@4.6.7))(typescript@7.0.2)
       '@criptonlabs/agent-apis-xrpl':
-        specifier: ^0.6.1
-        version: 0.6.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))
+        specifier: ^0.6.3
+        version: 0.6.3(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))
       '@modelcontextprotocol/server':
         specifier: 2.5.0
         version: 2.5.0
       ai:
         specifier: ^7.1.4
         version: 7.1.4(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@changesets/cli':
         specifier: 3.1.0
@@ -337,8 +340,8 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@criptonlabs/agent-apis-core@0.6.1':
-    resolution: {integrity: sha512-cozET0Eh8rgVNUKFT/QZ18im0cy1b/2OTsZjhTgA5IA0GTod+mo0HbR3mE0GiF6KPQblMgChW+P56+3mdtuSjw==}
+  '@criptonlabs/agent-apis-core@0.6.3':
+    resolution: {integrity: sha512-XYS/ArmMh6iSKygyR+kxwwzHWUO1LC8m3gfoUJLqtX+7yio8VILOMU42AuXwoClDZ8E5L/uAJH34s9Pt+yy5nQ==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       '@elizaos/core': ^1.7.2 || ^2.0.5
@@ -355,8 +358,8 @@ packages:
       ai:
         optional: true
 
-  '@criptonlabs/agent-apis-solana@0.6.1':
-    resolution: {integrity: sha512-/QGNrrojOsOFP89gBVfP8qLPm+tleiPx9oZe4oYP4XunXVWhMR7/ix3odoptzHZvYmBM662dldDyILFdARZDgA==}
+  '@criptonlabs/agent-apis-solana@0.6.3':
+    resolution: {integrity: sha512-Qq6UNMUOnmILXd2axTeRE5jObTrAgxFMzHjlDy/BzbCpv7xB8Hh0OkrAZJv3J1d22H9eUMnUAoJCa8UxpoMCoQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -377,8 +380,8 @@ packages:
       ai:
         optional: true
 
-  '@criptonlabs/agent-apis-xrpl@0.6.1':
-    resolution: {integrity: sha512-Im3sRq0LlzISUdNhrO9Zms9ahMqNdcJCgtpqgtMuOtB6ca9CiMeeU2D/IlQ5zwbURa3hSz6K1Tr9waxSDqdATQ==}
+  '@criptonlabs/agent-apis-xrpl@0.6.3':
+    resolution: {integrity: sha512-UvBn0NvxsoOXK+dpOc6DgN4vSjn0iPJluB3C3dC/ETdrS6LZ/LC72vzbZcG/CSz2YZu+EttCk4ENgm27gyk28g==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -2196,7 +2199,7 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@criptonlabs/agent-apis-core@0.6.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))':
+  '@criptonlabs/agent-apis-core@0.6.3(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))':
     dependencies:
       '@x402/core': 2.32.0
       big.js: 7.0.1
@@ -2205,9 +2208,9 @@ snapshots:
       '@modelcontextprotocol/server': 2.5.0
       ai: 7.1.4(zod@4.6.7)
 
-  '@criptonlabs/agent-apis-solana@0.6.1(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.4(zod@4.6.7))(typescript@7.0.2)':
+  '@criptonlabs/agent-apis-solana@0.6.3(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.4(zod@4.6.7))(typescript@7.0.2)':
     dependencies:
-      '@criptonlabs/agent-apis-core': 0.6.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))
+      '@criptonlabs/agent-apis-core': 0.6.3(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))
       '@solana-program/system': 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana-program/token': 0.18.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit': 8.6.0(typescript@7.0.2)
@@ -2225,9 +2228,9 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@criptonlabs/agent-apis-xrpl@0.6.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))':
+  '@criptonlabs/agent-apis-xrpl@0.6.3(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))':
     dependencies:
-      '@criptonlabs/agent-apis-core': 0.6.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))
+      '@criptonlabs/agent-apis-core': 0.6.3(@modelcontextprotocol/server@2.5.0)(ai@7.1.4(zod@4.6.7))
       '@x402/core': 2.32.0
       '@x402/xrpl': 2.32.0
       xrpl: 4.7.0

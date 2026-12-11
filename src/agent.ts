@@ -1,12 +1,30 @@
-import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { balanceAfter } from "./api-cost.ts";
 import type { Balance } from "./api-cost.ts";
+import { bundledCatalog, missingTools } from "./catalog/load.ts";
 import { SOLANA_TYPES } from "./catalog/solana.ts";
 import { DEFAULT_MODES, profileTypes, readProfile } from "./catalog/profiles.ts";
 import type { ProfileId, QuestionInputs, QuestionType } from "./catalog/types.ts";
 import { XRPL_TYPES } from "./catalog/xrpl.ts";
 import { readHistoryTurns } from "./chat-history.ts";
+import { dialogueOf } from "./dialogue/driver.ts";
+import type { Dialogue, Performer } from "./dialogue/driver.ts";
+import { readLanguage } from "./dialogue/language.ts";
+import type { Language } from "./dialogue/language.ts";
+import { classifyLine } from "./dialogue/lines.ts";
+import type { LineKind } from "./dialogue/lines.ts";
+import type {
+  DialogueContext,
+  DialogueEffect,
+  DialogueEvent,
+  DialogueState,
+  Resolution,
+  TurnFacts,
+} from "./dialogue/machine.ts";
+import { messagesFor, outputLanguage } from "./dialogue/messages.ts";
+import type { Messages } from "./dialogue/messages.ts";
+import { suggestionsOf } from "./dialogue/suggestions.ts";
+import { topicLines } from "./dialogue/topics.ts";
 import { parseAgentArgs, USAGE } from "./cli-args.ts";
 import type { AgentArgs } from "./cli-args.ts";
 import { createRouteCost } from "./engine/cost.ts";
@@ -37,44 +55,36 @@ import { xrpl } from "./networks/xrpl.ts";
 import { printableIo, shortened } from "./printable.ts";
 import { assignInputs, checkedInput, findValues, withIssuer } from "./resolve/inputs.ts";
 import { chooseByModel } from "./resolve/model.ts";
-import type { HistoryTurn } from "./resolve/model.ts";
+import type { HistoryTurn, ModelChoice } from "./resolve/model.ts";
+import { NO_CANDIDATE, optionsOf, optionText, optionView } from "./resolve/options.ts";
+import type { OptionView } from "./resolve/options.ts";
 import {
-  chosenOption,
-  listLine,
-  missingInputs,
-  NO_CANDIDATE,
-  optionLine,
-  optionsOf,
-  optionView,
-} from "./resolve/options.ts";
-import { questionRefusal, secretIn, secretNamed, tooLong } from "./resolve/question-check.ts";
+  promptRefusal,
+  questionRefusal,
+  secretIn,
+  secretNamed,
+  tooLong,
+} from "./resolve/question-check.ts";
 import { resolveByRules } from "./resolve/rules.ts";
 import { isInteractive } from "./terminal-mode.ts";
 import { printJsonTurn } from "./ui/json.ts";
 import type { TurnRecord } from "./ui/json.ts";
-import { createInputReader } from "./ui/keys.ts";
-import type { InputReader } from "./ui/keys.ts";
+import { CANCELLED, createInputReader } from "./ui/keys.ts";
+import type { InputReader, LineRead, MenuResult } from "./ui/keys.ts";
+import { lineReader } from "./ui/line-reader.ts";
+import type { LineReader } from "./ui/line-reader.ts";
 import { printPlainTurn } from "./ui/plain.ts";
 import { createStyledView } from "./ui/terminal.ts";
 import type { RunHeader, StyledView, TurnBlock } from "./ui/terminal.ts";
 import { viewOf } from "./ui/view.ts";
 import type { TerminalOutput, View } from "./ui/view.ts";
 
-const CHAT_STARTED = "Chat started. End it with Ctrl+D (Ctrl+Z, then Enter, on Windows).";
-const OPTION_PROMPT = "Option number:";
 const TYPE_HINT = "Run one with `pnpm agent --type <id>`.";
 const ALL_TYPES: readonly QuestionType[] = [...XRPL_TYPES, ...SOLANA_TYPES];
 
 interface AgentIo {
   readonly out: (text: string) => void;
   readonly err: (text: string) => void;
-}
-
-/** The lines of the input, read one at a time; one reader serves every prompt of a run. */
-interface LineReader {
-  /** The styled view's prompt is written first; the plain view prints its prompts itself. */
-  next(prompt?: string): Promise<string | undefined>;
-  close(): void;
 }
 
 /** The styled view with the reader of its keys and lines. */
@@ -84,6 +94,28 @@ interface Styled {
 }
 
 type RawInput = Readable & { setRawMode(mode: boolean): unknown };
+
+/** The entry's Ctrl+C as interrupt events (D2): the entry turns each `SIGINT` into one. */
+export interface Interrupts {
+  /** Calls `listener` on each interrupt; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
+}
+
+/** Where a Ctrl+C goes (D1, D2): the run's own stop, the turn's LLM controller, or the state's read. */
+interface Routing {
+  /** Today's stop, which `stopOf` joins to the entry's signal. */
+  readonly own: AbortController;
+  /** The machine of the run, once it is driven. */
+  dialogue: Dialogue | undefined;
+  /** The turn's LLM controller, while the model is asked. */
+  model: AbortController | undefined;
+  /** The state in which a Ctrl+C came with no read open: the next read in that state is cancelled. */
+  pending: DialogueState | undefined;
+  /** `menu` builds its option views (D-OP6 H3). */
+  building: boolean;
+  /** A Ctrl+C came while `menu` built its views: fed as `interrupt` once they are built. */
+  held: boolean;
+}
 
 type ToolMaps = Readonly<Record<NetworkId, Readonly<Record<string, AiSdkTool>>>>;
 
@@ -102,6 +134,8 @@ interface Agent {
   readonly calls: ApiCall[];
   readonly interactive: boolean;
   readonly reader: LineReader;
+  /** Where a Ctrl+C goes in the machine's state now. */
+  readonly routing: Routing;
   readonly types: readonly QuestionType[];
   readonly settings: LlmSettings;
   readonly llm: boolean;
@@ -111,15 +145,15 @@ interface Agent {
   readonly cost: RouteCost;
   /** What follows the conclusion of an answered question. */
   readonly mode: ResponseMode;
+  /** The message texts in the output language. */
+  readonly messages: Messages;
+  /** The run is a chat: no question on the command line and no `--type`. */
+  readonly chat: boolean;
+  /** `out` is a terminal and `--json` is not given: a greeting is answered in its own language (D4, D9). */
+  readonly localized: boolean;
   /** The prepaid credits left before the current turn; undefined when not known. */
   credits: Balance | undefined;
   creditsRead: boolean;
-}
-
-/** How a turn ended: its exit code, and the options it showed when a number may choose one next. */
-interface TurnEnd {
-  readonly code: number;
-  readonly options?: { readonly types: readonly QuestionType[]; readonly question: string };
 }
 
 /** What the kit's credits status tool returns, which sends no request. */
@@ -141,27 +175,12 @@ interface Begun {
   readonly mode: ResponseMode;
   readonly keep: number;
   readonly profile: ProfileId;
+  /** The language setting; the output language also depends on the output. */
+  readonly language: Language;
   readonly forced: Extract<Forced, { readonly ok: true }> | undefined;
 }
 
-/** The reader of the input's lines; a stop ends the input for the read that waits and for every later one. */
-function lineReader(input: Readable, stop: AbortSignal): LineReader {
-  const rl = createInterface({ input, terminal: false });
-  const lines = rl[Symbol.asyncIterator]();
-  const stopped = new Promise<undefined>((resolve) => {
-    stop.addEventListener("abort", () => resolve(undefined), { once: true });
-  });
-  return {
-    next: async () => {
-      if (stop.aborted) return undefined;
-      const result = await Promise.race([lines.next(), stopped]);
-      return result === undefined || result.done === true ? undefined : result.value;
-    },
-    close: () => rl.close(),
-  };
-}
-
-/** The reader of the styled view: a prompt is written first, and a stop ends the input there. */
+/** The reader of the styled view: a prompt is written first, and a stop ends the input there; a read with no line ends its prompt line. */
 function styledReader(keys: InputReader, view: StyledView, stop: AbortSignal): LineReader {
   const stopped = new Promise<undefined>((resolve) => {
     stop.addEventListener("abort", () => resolve(undefined), { once: true });
@@ -170,9 +189,10 @@ function styledReader(keys: InputReader, view: StyledView, stop: AbortSignal): L
     next: async (prompt = "") => {
       if (stop.aborted) return undefined;
       const line = await Promise.race([keys.line(prompt), stopped]);
-      if (line === undefined) view.endPrompt();
+      if (line === undefined || line === CANCELLED) view.endPrompt();
       return line;
     },
+    cancel: () => keys.cancel(),
     close: () => keys.close(),
   };
 }
@@ -209,12 +229,6 @@ function endTurn(agent: Agent, record: TurnRecord = {}): void {
   } else if (agent.view.kind === "json") printJsonTurn(agent.rawOut, record, turn);
   else printPlainTurn(agent.io.out, record, turn);
   agent.credits = balanceAfter(calls, agent.credits);
-}
-
-/** A turn that sent no request and ended with exit code 2. */
-function stopped(agent: Agent, record: TurnRecord = {}, options?: TurnEnd["options"]): TurnEnd {
-  endTurn(agent, record);
-  return options === undefined ? { code: 2 } : { code: 2, options };
 }
 
 function remember(agent: Agent, question: string, type: QuestionType): void {
@@ -299,197 +313,345 @@ async function planOutcome(
   }
 }
 
+/** Runs the chosen type's plan and ends the turn; resolves to the turn's exit code. */
 async function runChosen(
   agent: Agent,
   question: string,
   type: QuestionType,
   inputs: QuestionInputs,
   chosenBy: ChosenBy,
-): Promise<TurnEnd> {
+): Promise<number> {
   // A stop asked before the plan ends the turn: no plan, no price-index read, no credit summary.
-  if (agent.stop.aborted) return stopped(agent);
+  if (agent.stop.aborted) return ended(agent, 2);
   const view = await planView(type, inputs, chosenBy, agent.cost);
-  if (agent.stop.aborted) return stopped(agent);
+  if (agent.stop.aborted) return ended(agent, 2);
   const watch = await startPlan(agent, type, inputs, chosenBy, view);
   const outcome = await planOutcome(agent, type, inputs, watch);
   endTurn(agent, { type, chosenBy, inputs, plan: view.routes, outcome });
   remember(agent, question, type);
-  return { code: exitCodeOf(outcome) };
+  return exitCodeOf(outcome);
+}
+
+/** Ends a turn that ran no plan, with what it found; resolves to its exit code. */
+function ended(agent: Agent, code: number, record: TurnRecord = {}): number {
+  endTurn(agent, record);
+  return code;
+}
+
+/** Whether a Ctrl+C came in the machine's state now before its read opened; it is used up either way. */
+function cancelledBefore(routing: Routing): boolean {
+  const due = routing.pending !== undefined && routing.pending === routing.dialogue?.state();
+  routing.pending = undefined;
+  return due;
+}
+
+/**
+ * A cancelled read uses up the pending Ctrl+C. The plain view ends the line where the terminal
+ * echoed `^C` with an empty line on `err`, as `endPrompt` does in the styled view. Only a run in a
+ * terminal cancels a read (`routeInterrupt`), so a piped or `--json` run never gets here.
+ */
+function readCancelled(agent: Agent): void {
+  agent.routing.pending = undefined;
+  if (agent.styled === undefined) agent.io.err("");
+}
+
+/** A read of the state's line, cancelled at once by a Ctrl+C that came in this state before it opened (D-OP7). */
+async function readLine(agent: Agent, read: () => Promise<LineRead>): Promise<LineRead> {
+  const line = cancelledBefore(agent.routing) ? CANCELLED : await read();
+  if (line === CANCELLED) readCancelled(agent);
+  return line;
 }
 
 /** Shows the prompt (the plain view prints it on `err`) and reads one line. */
-function readAnswer(agent: Agent, prompt: string): Promise<string | undefined> {
-  if (agent.styled !== undefined) return agent.reader.next(agent.styled.view.inputPrompt(prompt));
-  agent.io.err(prompt);
-  return agent.reader.next();
+function readAnswer(agent: Agent, prompt: string): Promise<LineRead> {
+  return readLine(agent, () => {
+    if (agent.styled !== undefined) return agent.reader.next(agent.styled.view.inputPrompt(prompt));
+    agent.io.err(prompt);
+    return agent.reader.next();
+  });
 }
 
-/** Prints the prompt and reads lines until one is accepted; undefined when the input ends. */
-async function ask<T>(
+const END: DialogueEvent = { kind: "end" };
+const INTERRUPT: DialogueEvent = { kind: "interrupt" };
+const MODEL_ASKED: DialogueEvent = { kind: "modelAsked" };
+
+/** A line as read, the end of the input, or an interrupt for a read ended by `cancel()`. */
+function lineEvent(line: LineRead): DialogueEvent {
+  if (line === CANCELLED) return INTERRUPT;
+  return line === undefined ? END : { kind: "line", text: line };
+}
+
+/** The type of an id, over every type, as `--type` searches. */
+const typeById = (id: string): QuestionType | undefined =>
+  ALL_TYPES.find((candidate) => candidate.id === id);
+
+/** The type of an id that the dialogue already found. */
+function knownType(id: string): QuestionType {
+  const type = typeById(id);
+  if (type === undefined) throw new Error(`No question type ${shortened(id)}.`);
+  return type;
+}
+
+const missingInputsLine = (typeId: string, names: readonly string[]): string =>
+  `Missing inputs for ${typeId}: ${names.join(", ")}.`;
+
+/** The dialogue's context of a run (D1): the run's kind, its texts and the checks of its values. */
+function dialogueContext(agent: Agent): DialogueContext {
+  const { topics } = bundledCatalog();
+  return {
+    chat: agent.chat,
+    styled: agent.styled !== undefined,
+    interactive: agent.interactive,
+    localized: agent.localized,
+    types: agent.types,
+    typeOf: typeById,
+    noCandidate: NO_CANDIDATE,
+    missingInputsLine,
+    messages: agent.messages,
+    messagesOf: messagesFor,
+    check: (input, value) => checkedInput(input, value, NETWORKS),
+    refusal: (name, value) => promptRefusal(name, value, NETWORKS, agent.settings.apiKey),
+    suggestions: (language) => suggestionsOf(agent.types, topics, language),
+    topicLines: () => topicLines(agent.types, topics, agent.messages, false),
+    inputsFor: (typeId, question) =>
+      assignInputs(knownType(typeId), findValues(question, NETWORKS)),
+    withValue: (typeId, inputs, name, value, typed) =>
+      withIssuer(knownType(typeId), { [name]: typed }, { ...inputs, [name]: value }, NETWORKS),
+  };
+}
+
+/** The machine's lines: each on `err` in the plain view, each a muted note in the styled view (D-OP7 C). */
+function say(agent: Agent, lines: readonly string[]): void {
+  if (agent.styled === undefined) for (const line of lines) agent.io.err(line);
+  else agent.styled.view.say(lines);
+}
+
+/** The options as data, every one built before any is shown (D1), with their titles in the language. */
+function optionViews(
   agent: Agent,
-  prompt: string,
-  accept: (line: string) => T | undefined,
-): Promise<T | undefined> {
-  for (;;) {
-    const line = await readAnswer(agent, prompt);
-    if (line === undefined) return undefined;
-    const value = accept(line.trim());
-    if (value !== undefined) return value;
-  }
-}
-
-/** The answers to the questions of the missing inputs, in order; undefined when the input ends. */
-async function askMissing(
-  agent: Agent,
-  type: QuestionType,
-  inputs: QuestionInputs,
-  missing: readonly string[],
-): Promise<QuestionInputs | undefined> {
-  const filled: Record<string, string> = { ...inputs };
-  for (const inputSpec of type.inputs.filter(({ name }) => missing.includes(name))) {
-    const value = await ask(agent, `${inputSpec.description}:`, (line) =>
-      checkedInput(inputSpec, line, NETWORKS),
-    );
-    if (value === undefined) return undefined;
-    filled[inputSpec.name] = value;
-  }
-  return filled;
-}
-
-async function withInputs(
-  agent: Agent,
-  question: string,
-  type: QuestionType,
-  inputs: QuestionInputs,
-  chosenBy: ChosenBy,
-): Promise<TurnEnd> {
-  const missing = missingInputs(type, inputs);
-  if (missing.length === 0) return runChosen(agent, question, type, inputs, chosenBy);
-  if (!agent.interactive) {
-    agent.io.err(`Missing inputs for ${type.id}: ${missing.join(", ")}.`);
-    return stopped(agent, { type, chosenBy, inputs, missing });
-  }
-  const filled = await askMissing(agent, type, inputs, missing);
-  if (filled === undefined) return stopped(agent);
-  return runChosen(agent, question, type, filled, chosenBy);
-}
-
-/** A type that the human chose: the question's values go to its inputs. */
-function chooseType(agent: Agent, question: string, type: QuestionType): Promise<TurnEnd> {
-  const inputs = assignInputs(type, findValues(question, NETWORKS));
-  return withInputs(agent, question, type, inputs, "you");
-}
-
-/** The styled view's menu: a chosen option runs; `None of these`, Esc, Ctrl+C or the end of the input end the turn. */
-async function pickOption(
-  agent: Agent,
-  styled: Styled,
-  question: string,
-  options: readonly QuestionType[],
-): Promise<TurnEnd> {
-  // A stop asked before the menu would open it: the turn ends with nothing run.
-  if (agent.stop.aborted) return stopped(agent);
-  const views = await Promise.all(
-    options.map((type, index) => optionView(index + 1, type, agent.cost)),
+  typeIds: readonly string[],
+  language: Language,
+): Promise<readonly OptionView[]> {
+  return Promise.all(
+    typeIds.map((id, index) => optionView(index + 1, knownType(id), agent.cost, language)),
   );
-  const picked = await styled.keys.menu(views);
-  const chosen = picked === undefined || picked === "none" ? undefined : options[picked.number - 1];
-  return chosen === undefined ? stopped(agent) : chooseType(agent, question, chosen);
 }
 
-async function showOptions(
+/** What the styled menu gave: the picked type, `None of these`, a cancel (Esc or Ctrl+C), or the end (input or stop). */
+function menuEvent(picked: MenuResult): DialogueEvent {
+  if (picked === undefined) return END;
+  return { kind: "menu", picked: typeof picked === "string" ? picked : picked.id };
+}
+
+/**
+ * The option views of `menu`; undefined when a Ctrl+C came while they were built. It is held until
+ * the read in flight completes, and no further request is sent (D-OP6 H3).
+ */
+async function heldViews(
+  agent: Agent,
+  typeIds: readonly string[],
+): Promise<readonly OptionView[] | undefined> {
+  const { routing } = agent;
+  routing.building = true;
+  try {
+    const views = await optionViews(agent, typeIds, agent.messages.language);
+    return routing.held ? undefined : views;
+  } finally {
+    routing.building = false;
+    routing.held = false;
+  }
+}
+
+/** The options of an interactive turn: the styled menu, or the plain view's numbered lines on `err`. */
+async function offerOptions(
+  agent: Agent,
+  typeIds: readonly string[],
+): Promise<DialogueEvent | undefined> {
+  // A stop asked before the options would show them: nothing opens, and the turn ends (D1).
+  if (agent.stop.aborted) return END;
+  const views = await heldViews(agent, typeIds);
+  // A Ctrl+C while the views were built cancels the turn: no menu and no option lines (D-OP6 H3, H3b).
+  if (views === undefined) return INTERRUPT;
+  if (agent.styled !== undefined) return menuEvent(await agent.styled.keys.menu(views));
+  for (const view of views) agent.io.err(optionText(view));
+  return undefined;
+}
+
+/** The options of a turn without an interactive terminal: the numbered lines, then the `--type` hint. */
+async function printOptionLines(
+  agent: Agent,
+  typeIds: readonly string[],
+  hint: boolean,
+): Promise<undefined> {
+  const views = await optionViews(agent, typeIds, agent.messages.language);
+  for (const view of views) agent.io.err(optionText(view));
+  if (hint) agent.io.err(TYPE_HINT);
+  return undefined;
+}
+
+/** The record of what a turn found, for the view: the type by its id, the options as English views. */
+async function recordOf(agent: Agent, facts: TurnFacts): Promise<TurnRecord> {
+  const { typeId, optionIds, ...rest } = facts;
+  const type = typeId === undefined ? {} : { type: knownType(typeId) };
+  const options =
+    optionIds === undefined ? {} : { options: await optionViews(agent, optionIds, "en") };
+  return { ...rest, ...type, ...options };
+}
+
+/** The candidates of a question as a resolution: the first options, or none. */
+function candidatesOf(candidates: readonly QuestionType[]): Resolution {
+  if (candidates.length === 0) return { kind: "none" };
+  return { kind: "options", typeIds: optionsOf(candidates).map(({ id }) => id) };
+}
+
+/**
+ * The model's choice, with the turn's own LLM controller joined to the stop: the machine is told
+ * `modelAsked` as the request is sent, so a Ctrl+C in an interactive chat aborts only it (D2).
+ */
+async function askModel(
   agent: Agent,
   question: string,
-  candidates: readonly QuestionType[],
-): Promise<TurnEnd> {
-  if (candidates.length === 0) {
-    tell(agent, NO_CANDIDATE);
-    return stopped(agent, { error: NO_CANDIDATE });
-  }
-  const options = optionsOf(candidates);
-  if (agent.styled !== undefined) return pickOption(agent, agent.styled, question, options);
-  for (const [index, type] of options.entries()) {
-    agent.io.err(await optionLine(index + 1, type, agent.cost));
-  }
-  if (!agent.interactive) {
-    agent.io.err(TYPE_HINT);
-    const views = await Promise.all(
-      options.map((type, index) => optionView(index + 1, type, agent.cost)),
+  turn: AbortController,
+): Promise<ModelChoice> {
+  const { routing } = agent;
+  routing.model = turn;
+  routing.dialogue?.feedNow(MODEL_ASKED);
+  try {
+    const signal = AbortSignal.any([agent.stop, turn.signal]);
+    return await chooseByModel(
+      question,
+      agent.types,
+      agent.history,
+      agent.settings,
+      NETWORKS,
+      signal,
     );
-    return stopped(agent, { options: views }, { types: options, question });
+  } finally {
+    routing.model = undefined;
   }
-  const chosen = await ask(agent, OPTION_PROMPT, (line) => chosenOption(line, options));
-  return chosen === undefined ? stopped(agent) : chooseType(agent, question, chosen);
 }
 
 /** The model's layer, for a question that the rules left with a tie or with no type. */
-async function runModel(
+async function modelResolution(
   agent: Agent,
   question: string,
   tied: readonly QuestionType[],
-): Promise<TurnEnd> {
-  const choice = await chooseByModel(
-    question,
-    agent.types,
-    agent.history,
-    agent.settings,
-    NETWORKS,
-    agent.stop,
-  );
+): Promise<Resolution> {
+  const turn = new AbortController();
+  const choice = await askModel(agent, question, turn);
   // A stop aborts the model's request: the turn ends with nothing run, not with a failure line.
-  if (agent.stop.aborted) return stopped(agent);
-  if (choice.kind === "failed") {
-    tell(agent, choice.line);
-    endTurn(agent, { error: choice.line });
-    return { code: 1 };
-  }
-  if (choice.kind === "chosen")
-    return withInputs(agent, question, choice.type, choice.inputs, "model");
-  const named = choice.type === undefined ? [] : [choice.type];
-  return showOptions(agent, question, tied.length > 0 ? tied : named);
+  if (agent.stop.aborted) return { kind: "ended", code: ended(agent, 2) };
+  // A model answer that comes after the turn's abort never starts a plan (D1).
+  if (turn.signal.aborted) return { kind: "cancelled" };
+  return choiceResolution(agent, choice, tied);
 }
 
-/** The turn of a question that is refused before the rules and the model; undefined for an acceptable one. */
-function refusedQuestion(agent: Agent, question: string): TurnEnd | undefined {
+/** What the model's answer resolves to: its type, or the options left, or a failure that ends the turn. */
+function choiceResolution(
+  agent: Agent,
+  choice: ModelChoice,
+  tied: readonly QuestionType[],
+): Resolution {
+  if (choice.kind === "failed") {
+    tell(agent, choice.line);
+    return { kind: "ended", code: ended(agent, 1, { error: choice.line }) };
+  }
+  if (choice.kind === "chosen")
+    return { kind: "one", typeId: choice.type.id, chosenBy: "model", inputs: choice.inputs };
+  const named = choice.type === undefined ? [] : [choice.type];
+  return candidatesOf(tied.length > 0 ? tied : named);
+}
+
+/** The exit code of a question refused before the rules and the model, after its turn; undefined for an acceptable one. */
+function refusedQuestion(agent: Agent, question: string): number | undefined {
   const refusal = questionRefusal(question, agent.settings.apiKey, NETWORKS);
   if (refusal === undefined) return undefined;
   tell(agent, refusal);
-  endTurn(agent, { error: refusal });
-  return { code: 1 };
+  return ended(agent, 1, { error: refusal });
 }
 
-async function runTurn(agent: Agent, question: string): Promise<TurnEnd> {
+/** Today's order for a question: its checks, then the rules, then the model (or the no-LLM line). */
+async function resolveQuestion(agent: Agent, question: string): Promise<Resolution> {
   const refused = refusedQuestion(agent, question);
-  if (refused !== undefined) return refused;
+  if (refused !== undefined) return { kind: "ended", code: refused };
   const rules = resolveByRules(question, agent.types, NETWORKS);
-  if (rules.kind === "one") return withInputs(agent, question, rules.type, rules.inputs, "rules");
+  if (rules.kind === "one")
+    return { kind: "one", typeId: rules.type.id, chosenBy: "rules", inputs: rules.inputs };
   const tied = rules.kind === "tie" ? rules.candidates : [];
-  if (agent.llm) return runModel(agent, question, tied);
+  if (agent.llm) return modelResolution(agent, question, tied);
   tell(agent, NO_LLM_LINE, "muted");
-  return showOptions(agent, question, tied);
+  return candidatesOf(tied);
 }
 
-/** The turn of one chat line: a number alone chooses an option of the previous turn when piped. */
-function runLine(agent: Agent, line: string, previous: TurnEnd["options"]): Promise<TurnEnd> {
-  const chosen = agent.interactive ? undefined : chosenOption(line.trim(), previous?.types);
-  return chosen === undefined || previous === undefined
-    ? runTurn(agent, line)
-    : chooseType(agent, previous.question, chosen);
-}
-
-/** Runs one turn for each input line, until the input ends. */
-async function runChat(agent: Agent): Promise<number> {
-  if (agent.styled === undefined) agent.io.err(CHAT_STARTED);
-  const prompt = agent.styled?.view.chatPrompt;
-  let previous: TurnEnd["options"];
-  for (
-    let line = await agent.reader.next(prompt);
-    line !== undefined;
-    line = await agent.reader.next(prompt)
-  ) {
-    if (line.trim() !== "") previous = (await runLine(agent, line, previous)).options;
+/** Performs one effect of the machine; the event it reports, if any (D1). */
+async function perform(agent: Agent, effect: DialogueEffect): Promise<DialogueEvent | undefined> {
+  switch (effect.kind) {
+    case "say":
+      say(agent, effect.lines);
+      return undefined;
+    case "ask":
+      return lineEvent(await readAnswer(agent, effect.prompt));
+    case "menu":
+      return offerOptions(agent, effect.typeIds);
+    case "optionLines":
+      return printOptionLines(agent, effect.typeIds, effect.hint);
+    case "resolve":
+      return { kind: "resolved", outcome: await resolveQuestion(agent, effect.question) };
+    case "run": {
+      const type = knownType(effect.typeId);
+      const code = await runChosen(agent, effect.question, type, effect.inputs, effect.chosenBy);
+      return { kind: "finished", code };
+    }
+    case "endTurn":
+      endTurn(agent, await recordOf(agent, effect.record));
+      return undefined;
+    default:
+      abortFor(agent.routing, effect);
+      return undefined;
   }
-  return 0;
+}
+
+/** The agent as the machine's performer: its effects, and the chat prompt's next line. */
+function performerOf(agent: Agent): Performer {
+  const chatPrompt = (): Promise<LineRead> => agent.reader.next(agent.styled?.view.chatPrompt);
+  return {
+    perform: (effect) => perform(agent, effect),
+    nextLine: async () => lineEvent(await readLine(agent, chatPrompt)),
+  };
+}
+
+/** Today's stop for `stop`; the abort of the turn's LLM request for `abortModel` (D1). */
+function abortFor(routing: Routing, effect: DialogueEffect): void {
+  if (effect.kind === "stop") routing.own.abort();
+  else if (effect.kind === "abortModel") routing.model?.abort();
+}
+
+/** A Ctrl+C in a prompt state: held while `menu` builds its views, else the state's read is cancelled. */
+function cancelRead(agent: Agent, state: DialogueState): void {
+  const { routing } = agent;
+  if (routing.building) {
+    routing.held = true;
+    return;
+  }
+  // Routed by the state, not by an open read: a read that opens later in this state is cancelled too.
+  routing.pending = state;
+  agent.reader.cancel();
+}
+
+/**
+ * Routes a Ctrl+C by the machine's state (D1, D2): without an interactive terminal it is today's
+ * stop (D-OP5, D-OP7 A); while busy it is fed to the machine, which stops or aborts the model's
+ * request; at the chat prompt, in the menu or at an input prompt it cancels the state's read.
+ */
+function routeInterrupt(agent: Agent): void {
+  const { routing } = agent;
+  const { dialogue } = routing;
+  if (!agent.interactive || dialogue === undefined) return routing.own.abort();
+  const state = dialogue.state();
+  if (state.kind === "busy")
+    for (const effect of dialogue.feedNow(INTERRUPT)) abortFor(routing, effect);
+  else if (state.kind === "ended") routing.own.abort();
+  else cancelRead(agent, state);
 }
 
 /** The line that refuses an `--input` value that looks like a secret, naming the kind and the input, never the value. */
@@ -522,12 +684,19 @@ function forcedType(id: string, given: QuestionInputs, llmKey: string | undefine
     if (inputSpec === undefined)
       return { ok: false, message: `${id} has no input ${shortened(name)}.` };
     const checked = checkedInput(inputSpec, value, NETWORKS);
-    if (checked === undefined) {
-      return { ok: false, message: `Invalid value for the input ${name} of ${id}.` };
+    if (!checked.ok) {
+      const format = messagesFor("en").formatLine(checked.kind);
+      return { ok: false, message: `Invalid value for the input ${name} of ${id}: ${format}` };
     }
-    inputs[name] = checked;
+    inputs[name] = checked.value;
   }
   return { ok: true, type, inputs: withIssuer(type, given, inputs, NETWORKS) };
+}
+
+/** The `--list` text: the topic listing in the language, with the routes for `--routes`. */
+function listing(args: ParsedArgs, types: readonly QuestionType[], language: Language): string {
+  const lines = topicLines(types, bundledCatalog().topics, messagesFor(language), args.routes);
+  return lines.join("\n");
 }
 
 /** `--help` and `--list` answer without any kit or request: their exit code, or undefined for neither. */
@@ -535,9 +704,10 @@ function informational(
   args: ParsedArgs,
   types: readonly QuestionType[],
   io: AgentIo,
+  language: Language,
 ): number | undefined {
   if (args.help) io.out(USAGE);
-  else if (args.list) io.out(types.map(listLine).join("\n"));
+  else if (args.list) io.out(listing(args, types, language));
   else return undefined;
   return 0;
 }
@@ -576,21 +746,48 @@ function profileFor(args: ParsedArgs): ReturnType<typeof readProfile> {
     : { ok: true, profile: args.profile };
 }
 
-/** Start-up steps 1 to 4: the flags, `--help` and `--list`, the key and history, the type and inputs. */
-function begin(argv: readonly string[], io: AgentIo): Begun | number {
+/**
+ * The profile and language of a start that nothing refuses, else the line that refuses it:
+ * `--routes` without `--list` first, then the profile's, then the language's.
+ */
+function startRefusal(
+  args: ParsedArgs,
+):
+  | { readonly ok: false; readonly line: string }
+  | { readonly ok: true; readonly profile: ProfileId; readonly language: Language } {
+  if (args.routes && !args.list) return { ok: false, line: "--routes needs --list." };
+  const chosen = profileFor(args);
+  if (!chosen.ok) return { ok: false, line: chosen.message };
+  const language = readLanguage(process.env, readLlmSettings(process.env).apiKey);
+  return language.ok
+    ? { ok: true, profile: chosen.profile, language: language.language }
+    : { ok: false, line: language.message };
+}
+
+/**
+ * Start-up steps 1 to 4: the flags, `--help` and `--list`, the key and history, the type and inputs.
+ * `terminal` says that `out` is a terminal, for the language of `--list`.
+ */
+function begin(
+  argv: readonly string[],
+  io: AgentIo,
+  output: { readonly terminal: boolean },
+): Begun | number {
   const args = parseAgentArgs(argv, readLlmSettings(process.env).apiKey);
   if (!args.ok) return refused(io, args.message);
-  const chosen = profileFor(args);
-  if (!chosen.ok) return refused(io, chosen.message);
-  const types = profileTypes(chosen.profile, ALL_TYPES);
-  const answered = informational(args, types, io);
+  const start = startRefusal(args);
+  if (!start.ok) return refused(io, start.line);
+  const { profile, language } = start;
+  const types = profileTypes(profile, ALL_TYPES);
+  const listed = outputLanguage(language, output.terminal, args.json);
+  const answered = informational(args, types, io, listed);
   if (answered !== undefined) return answered;
   const keep = configuredTurns(io);
   if (keep === undefined) return 1;
   const forced = forcedOf(args);
   if (forced?.ok === false) return refused(io, forced.message);
-  const mode = args.mode ?? DEFAULT_MODES[chosen.profile];
-  return { args, types, mode, keep, profile: chosen.profile, forced };
+  const mode = args.mode ?? DEFAULT_MODES[profile];
+  return { args, types, mode, keep, profile, language, forced };
 }
 
 /** Both kits' tool maps, built once with one observer; undefined, after a line on `err`, when a kit refuses its settings. */
@@ -609,24 +806,92 @@ function buildTools(
   }
 }
 
-/** Shows a command-line question like a chat line, unless it is refused: a refused one is never echoed. */
-function echoQuestion(agent: Agent, question: string): void {
+/** Both kits' tool maps, after a check that every catalog type's tool is in its kit's map; undefined, after a line on `err`, when not. */
+function checkedTools(
+  io: AgentIo,
+  calls: ApiCall[],
+  budget: SharedSessionBudget | undefined,
+): ToolMaps | undefined {
+  const tools = buildTools(io, calls, budget);
+  if (tools === undefined) return undefined;
+  const missing = missingTools(ALL_TYPES, tools);
+  if (missing.length === 0) return tools;
+  return reported(io, missingToolsLine(missing));
+}
+
+/** The start line for the catalog's tools that the kits lack: each once, in catalog order (D10). */
+function missingToolsLine(missing: readonly string[]): string {
+  return missing.length === 1
+    ? `The question catalog names a tool that the kit does not have: ${missing.join("")}.`
+    : `The question catalog names tools that the kit does not have: ${missing.join(", ")}.`;
+}
+
+/** The command-line lines that are echoed: a question or a greeting, never a blank, ESC-only or `/` line. */
+const ECHOED: ReadonlySet<LineKind["kind"]> = new Set(["text", "greeting"]);
+
+/**
+ * Shows a command-line question like a chat line, unless it is refused: a refused one is never
+ * echoed, and without `--type` neither is a blank, ESC-only, command or unknown-command line (D15).
+ */
+function echoQuestion(agent: Agent, question: string, forced: boolean): void {
   if (agent.styled === undefined || question.trim() === "") return;
+  if (!forced && !ECHOED.has(classifyLine(question, "chat").kind)) return;
   if (questionRefusal(question, agent.settings.apiKey, NETWORKS) !== undefined) return;
   agent.styled.view.question(question);
 }
 
+const IDLE: DialogueState = { kind: "idle" };
+
+/** The forced run (`--type`): its question's checks, then the machine fed the type with its inputs (D1). */
+function runForced(
+  agent: Agent,
+  question: string,
+  forced: NonNullable<Begun["forced"]>,
+  performer: Performer,
+): Promise<number> {
+  const refused = refusedQuestion(agent, question);
+  if (refused !== undefined) return Promise.resolve(refused);
+  const inputs = assignInputs(forced.type, findValues(question, NETWORKS), forced.inputs);
+  const state: DialogueState = { kind: "busy", phase: "resolving", question, modelAsked: false };
+  const outcome: Resolution = { kind: "one", typeId: forced.type.id, chosenBy: "--type", inputs };
+  return driven(agent, state, { kind: "resolved", outcome }, performer);
+}
+
+/** Drives the run's machine from `state`, so that a Ctrl+C is routed by its state (D1). */
+function driven(
+  agent: Agent,
+  state: DialogueState,
+  event: DialogueEvent | undefined,
+  performer: Performer,
+): Promise<number> {
+  const dialogue = dialogueOf(state, dialogueContext(agent));
+  agent.routing.dialogue = dialogue;
+  return dialogue.drive(event, performer);
+}
+
 async function runBegun(agent: Agent, { args, forced }: Begun): Promise<number> {
-  echoQuestion(agent, args.question);
-  if (forced !== undefined) {
-    const refused = refusedQuestion(agent, args.question);
-    if (refused !== undefined) return refused.code;
-    const values = findValues(args.question, NETWORKS);
-    const inputs = assignInputs(forced.type, values, forced.inputs);
-    return (await withInputs(agent, args.question, forced.type, inputs, "--type")).code;
-  }
-  if (args.question.trim() === "") return runChat(agent);
-  return (await runTurn(agent, args.question)).code;
+  echoQuestion(agent, args.question, forced !== undefined);
+  const performer = performerOf(agent);
+  if (forced !== undefined) return runForced(agent, args.question, forced, performer);
+  if (!agent.chat) return driven(agent, IDLE, { kind: "line", text: args.question }, performer);
+  if (agent.styled === undefined) agent.io.err(agent.messages.text("chatStarted"));
+  return driven(agent, IDLE, undefined, performer);
+}
+
+/** A blank question without `--type` opens a chat, as the styled view's banner says. */
+const isChat = (begun: Begun): boolean =>
+  begun.forced === undefined && begun.args.question.trim() === "";
+
+/** The texts of the run's output (D9): the output language, and whether a greeting answers in its own. */
+function outputOf(
+  begun: Begun,
+  terminal: boolean,
+): { readonly messages: Messages; readonly localized: boolean } {
+  const json = begun.args.json;
+  return {
+    messages: messagesFor(outputLanguage(begun.language, terminal, json)),
+    localized: terminal && !json,
+  };
 }
 
 function hasRawMode(input: Readable): input is RawInput {
@@ -641,7 +906,7 @@ function headerOf(begun: Begun, tier: "free" | "pro"): RunHeader {
   return { networks, tier, profile: begun.profile, mode: begun.mode };
 }
 
-/** The styled view and its reader of keys and lines, for a styled run; a Ctrl+C in its menu asks for the stop. */
+/** The styled view and its reader of keys and lines, for a styled run. */
 function styledOf(
   view: View,
   begun: Begun,
@@ -649,24 +914,44 @@ function styledOf(
     readonly terminal: TerminalOutput | undefined;
     readonly input: Readable;
     readonly tier: "free" | "pro";
-    readonly menuStop: AbortController;
     readonly stop: AbortSignal;
+    readonly messages: Messages;
   },
 ): Styled | undefined {
   const { terminal, input } = run;
   if (view.kind !== "styled" || terminal === undefined || !hasRawMode(input)) return undefined;
-  const chat = begun.forced === undefined && begun.args.question.trim() === "";
+  const chat = isChat(begun);
   const header = headerOf(begun, run.tier);
   const keys = createInputReader(input, terminal, view.depth, run.stop);
-  const styledView = createStyledView(terminal, view.depth, { header, chat });
+  const styledView = createStyledView(terminal, view.depth, {
+    header,
+    chat,
+    messages: run.messages,
+  });
   keys.onInput(() => styledView.typed());
-  keys.onStop(() => run.menuStop.abort());
   return { view: styledView, keys };
 }
 
-/** The stop of a run: the entry's signal, or a Ctrl+C read inside the styled menu. */
-function stopOf(entry: AbortSignal | undefined, menuStop: AbortController): AbortSignal {
-  return AbortSignal.any(entry === undefined ? [menuStop.signal] : [entry, menuStop.signal]);
+/** The stop of a run: the entry's signal joined to the run's own, which a Ctrl+C routed to today's stop aborts (D2). */
+function stopOf(entry: AbortSignal | undefined, own: AbortSignal): AbortSignal {
+  return AbortSignal.any(entry === undefined ? [own] : [entry, own]);
+}
+
+/** Routes each of the entry's interrupts for the run (D2); the unsubscribe, a no-op without interrupts. */
+function listenTo(interrupts: Interrupts | undefined, agent: Agent): () => void {
+  return interrupts?.subscribe(() => routeInterrupt(agent)) ?? (() => undefined);
+}
+
+/** A run's routing before its machine is driven: a Ctrl+C then is today's stop. */
+function routingOf(): Routing {
+  return {
+    own: new AbortController(),
+    dialogue: undefined,
+    model: undefined,
+    pending: undefined,
+    building: false,
+    held: false,
+  };
 }
 
 /**
@@ -681,15 +966,16 @@ export async function runAgent(
     readonly interactive: boolean;
     readonly terminal?: TerminalOutput;
     readonly stop?: AbortSignal;
+    readonly interrupts?: Interrupts;
   },
 ): Promise<number> {
   const io = printableIo(rawIo);
-  const begun = begin(argv, io);
+  const begun = begin(argv, io, { terminal: options.terminal !== undefined });
   if (typeof begun === "number") return begun;
   const budget = sharedBudget(process.env.CRIPTON_SESSION_BUDGET);
   if (!budget.ok) return refused(io, budget.message);
   const calls: ApiCall[] = [];
-  const tools = buildTools(io, calls, budget.budget);
+  const tools = checkedTools(io, calls, budget.budget);
   if (tools === undefined) return 1;
   const tier = process.env.CRIPTON_TIER === "pro" ? "pro" : "free";
   const apiUrl = process.env.CRIPTON_API_URL;
@@ -701,9 +987,11 @@ export async function runAgent(
     rawMode: hasRawMode(input),
     env: process.env,
   });
-  const menuStop = new AbortController();
-  const stop = stopOf(options.stop, menuStop);
-  const styled = styledOf(view, begun, { terminal: options.terminal, input, tier, menuStop, stop });
+  const routing = routingOf();
+  const stop = stopOf(options.stop, routing.own.signal);
+  const output = outputOf(begun, options.terminal !== undefined);
+  const { messages } = output;
+  const styled = styledOf(view, begun, { terminal: options.terminal, input, tier, stop, messages });
   const reader =
     styled === undefined ? lineReader(input, stop) : styledReader(styled.keys, styled.view, stop);
   const agent: Agent = {
@@ -717,6 +1005,7 @@ export async function runAgent(
     calls,
     interactive: options.interactive && view.kind !== "json",
     reader,
+    routing,
     types: begun.types,
     settings: readLlmSettings(process.env),
     llm: llmUsable(process.env),
@@ -724,23 +1013,42 @@ export async function runAgent(
     keep: begun.keep,
     cost,
     mode: begun.mode,
+    ...output,
+    chat: isChat(begun),
     credits: undefined,
     creditsRead: false,
   };
+  const unsubscribe = listenTo(options.interrupts, agent);
   try {
     styled?.view.banner();
     return await runBegun(agent, begun);
   } finally {
+    unsubscribe();
     reader.close();
   }
+}
+
+/**
+ * The entry's `SIGINT` as interrupts (D2). Its listener is registered once with `process.on`, never
+ * `once`, and stays for the whole run: a second Ctrl+C is routed as the first, so a signed request
+ * always completes and is never sent again.
+ */
+function sigintInterrupts(): Interrupts {
+  const listeners = new Set<() => void>();
+  process.on("SIGINT", () => {
+    for (const listener of [...listeners]) listener();
+  });
+  return {
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+  };
 }
 
 if (import.meta.main) {
   const { isTTY: stdinIsTTY } = process.stdin;
   const { isTTY: stdoutIsTTY } = process.stdout;
-  const interrupt = new AbortController();
-  // Kept for the whole run: a second Ctrl+C asks for the same stop, so a signed request always completes.
-  process.on("SIGINT", () => interrupt.abort());
   process.exitCode = await runAgent(
     process.argv.slice(2),
     { out: console.log, err: console.error },
@@ -748,7 +1056,7 @@ if (import.meta.main) {
     {
       interactive: isInteractive(stdinIsTTY, stdoutIsTTY),
       ...(stdoutIsTTY === true ? { terminal: process.stdout } : {}),
-      stop: interrupt.signal,
+      interrupts: sigintInterrupts(),
     },
   );
 }

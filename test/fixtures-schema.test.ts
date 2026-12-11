@@ -7,7 +7,7 @@ import { XRPL_TYPES } from "../src/catalog/xrpl.ts";
 
 /*
  * Every recorded response must have the shape of its route's 200 answer. The schemas are those
- * of the API's description (version 0.38.0), cut down to the 200 answer of each data route in
+ * of the API's description (version 0.40.1), cut down to the 200 answer of each data route in
  * `fixtures/response-schemas.json`. The checker below knows only the keywords that file uses
  * (the first test fails when it holds another): $ref, type, properties, required, items,
  * enum, pattern, minimum, maximum, exclusiveMinimum, additionalProperties and anyOf.
@@ -360,7 +360,7 @@ function stepIssues(type: QuestionType, index: number, result: unknown): readonl
 
 describe("Response schemas", () => {
   it("come from the API description of the routes in the route list", () => {
-    expect(FILE.source).toBe("openapi 0.38.0");
+    expect(FILE.source).toBe("openapi 0.40.1");
     expect(Object.keys(FILE.routes).toSorted()).toEqual(
       [...ROUTES.xrpl, ...ROUTES.solana].toSorted(),
     );

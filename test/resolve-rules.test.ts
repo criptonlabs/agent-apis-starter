@@ -8,6 +8,7 @@ import type { InputSpec, QuestionInputs, QuestionType } from "../src/catalog/typ
 import { XRPL_TYPES } from "../src/catalog/xrpl.ts";
 import { NETWORKS } from "../src/networks/index.ts";
 import { assignInputs, checkedInput, findValues } from "../src/resolve/inputs.ts";
+import { accepted, refused } from "./helpers/checked.ts";
 import { resolveByRules, type RulesResult } from "../src/resolve/rules.ts";
 import { randomBase58 } from "./helpers/base58.ts";
 
@@ -1066,7 +1067,7 @@ describe("Values checked by their input's kind", () => {
   ])("passes a $kind value as it is", ({ id, name, good }) => {
     const input = inputOf(id, name);
 
-    expect(good.map((value) => checkedInput(input, value, NETWORKS))).toEqual(good);
+    expect(good.map((value) => checkedInput(input, value, NETWORKS))).toEqual(good.map(accepted));
   });
 
   it.each([
@@ -1154,36 +1155,43 @@ describe("Values checked by their input's kind", () => {
     const input = inputOf(id, name);
 
     expect(bad.map((value) => checkedInput(input, value, NETWORKS))).toEqual(
-      bad.map(() => undefined),
+      bad.map(() => refused(input.kind)),
     );
   });
 
   it("maps an asset name to its kit's id before the check", () => {
-    expect(checkedInput(inputOf("xrpl.token", "asset"), "RLUSD", NETWORKS)).toBe(RLUSD);
-    expect(checkedInput(inputOf("xrpl.token", "asset"), "rlusd", NETWORKS)).toBe(RLUSD);
-    expect(checkedInput(inputOf("solana.token", "mint"), "USDC", NETWORKS)).toBe(USDC);
-    expect(checkedInput(inputOf("solana.token", "mint"), "eurc", NETWORKS)).toBe(EURC);
-    expect(checkedInput(inputOf("solana.payment_verify", "mint"), "USDC", NETWORKS)).toBe(USDC);
+    expect(checkedInput(inputOf("xrpl.token", "asset"), "RLUSD", NETWORKS)).toEqual(
+      accepted(RLUSD),
+    );
+    expect(checkedInput(inputOf("xrpl.token", "asset"), "rlusd", NETWORKS)).toEqual(
+      accepted(RLUSD),
+    );
+    expect(checkedInput(inputOf("solana.token", "mint"), "USDC", NETWORKS)).toEqual(accepted(USDC));
+    expect(checkedInput(inputOf("solana.token", "mint"), "eurc", NETWORKS)).toEqual(accepted(EURC));
+    expect(checkedInput(inputOf("solana.payment_verify", "mint"), "USDC", NETWORKS)).toEqual(
+      accepted(USDC),
+    );
   });
 
   it("maps RLUSD to its code alone for an XRPL currency, never passing the name as it is", () => {
     const currency = inputOf("xrpl.x402_preflight", "asset");
 
-    expect(checkedInput(currency, "RLUSD", NETWORKS)).toBe(RLUSD_CURRENCY_HEX);
-    expect(checkedInput(currency, "rlusd", NETWORKS)).toBe(RLUSD_CURRENCY_HEX);
+    expect(checkedInput(currency, "RLUSD", NETWORKS)).toEqual(accepted(RLUSD_CURRENCY_HEX));
+    expect(checkedInput(currency, "rlusd", NETWORKS)).toEqual(accepted(RLUSD_CURRENCY_HEX));
   });
 
   it("refuses SOL for a mint that does not take it and accepts it for one that does", () => {
-    expect(checkedInput(inputOf("solana.token", "mint"), "SOL", NETWORKS)).toBeUndefined();
-    expect(
-      checkedInput(inputOf("solana.x402_preflight", "asset"), "SOL", NETWORKS),
-    ).toBeUndefined();
+    expect(checkedInput(inputOf("solana.token", "mint"), "SOL", NETWORKS)).toEqual(
+      refused("solana-mint"),
+    );
+    const preflight = inputOf("solana.x402_preflight", "asset");
+    expect(checkedInput(preflight, "SOL", NETWORKS)).toEqual(refused(preflight.kind));
     for (const id of [
       "solana.transfer_readiness",
       "solana.prepare_transfer",
       "solana.payment_verify",
     ]) {
-      expect(checkedInput(inputOf(id, "mint"), "SOL", NETWORKS)).toBe("SOL");
+      expect(checkedInput(inputOf(id, "mint"), "SOL", NETWORKS)).toEqual(accepted("SOL"));
     }
   });
 });
@@ -1808,17 +1816,19 @@ describe("MPT id as a payment asset", () => {
       const bad = [H64, `XRP.${A}`, `${H48}0`, H48.slice(1), "USD", ""];
 
       expect(input.kind).toBe("xrpl-asset-or-mpt");
-      expect(good.map((value) => checkedInput(input, value, NETWORKS))).toEqual(good);
+      expect(good.map((value) => checkedInput(input, value, NETWORKS))).toEqual(good.map(accepted));
       expect(bad.map((value) => checkedInput(input, value, NETWORKS))).toEqual(
-        bad.map(() => undefined),
+        bad.map(() => refused("xrpl-asset-or-mpt")),
       );
-      expect(checkedInput(input, "RLUSD", NETWORKS)).toBe(RLUSD);
+      expect(checkedInput(input, "RLUSD", NETWORKS)).toEqual(accepted(RLUSD));
     },
   );
 
   it("keeps the MPT id out of the assets that take none", () => {
-    expect(checkedInput(inputOf("xrpl.token", "asset"), H48, NETWORKS)).toBeUndefined();
-    expect(checkedInput(inputOf("xrpl.prepare_payment", "asset"), H48, NETWORKS)).toBeUndefined();
+    const token = inputOf("xrpl.token", "asset");
+    const payment = inputOf("xrpl.prepare_payment", "asset");
+    expect(checkedInput(token, H48, NETWORKS)).toEqual(refused(token.kind));
+    expect(checkedInput(payment, H48, NETWORKS)).toEqual(refused(payment.kind));
   });
 });
 
@@ -1828,7 +1838,7 @@ describe("Word input that is too long", () => {
   it("accepts up to 128 printable characters without spaces", () => {
     const longest = "w".repeat(128);
 
-    expect(checkedInput(windowInput, longest, NETWORKS)).toBe(longest);
+    expect(checkedInput(windowInput, longest, NETWORKS)).toEqual(accepted(longest));
   });
 
   it.each([
@@ -1839,7 +1849,7 @@ describe("Word input that is too long", () => {
     { name: "a right-to-left mark", value: "7\u200fd" },
     { name: "a line separator", value: "7\u2028d" },
   ])("refuses $name", ({ value }) => {
-    expect(checkedInput(windowInput, value, NETWORKS)).toBeUndefined();
+    expect(checkedInput(windowInput, value, NETWORKS)).toEqual(refused("word"));
   });
 });
 

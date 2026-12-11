@@ -4,6 +4,7 @@ import { optional } from "../src/catalog/types.ts";
 import { NETWORKS } from "../src/networks/index.ts";
 import { checkedInput, findValues, withIssuer } from "../src/resolve/inputs.ts";
 import { typeOf } from "./helpers/agent-run.ts";
+import { accepted } from "./helpers/checked.ts";
 
 // Throwaway addresses generated in memory.
 const SOURCE = Wallet.generate().classicAddress;
@@ -27,7 +28,9 @@ describe("Marks of a question", () => {
 
 describe("Word inputs", () => {
   it.each(["xyz", "next-page-x", "24h"])("accepts %j", (value) => {
-    expect(checkedInput(optional("marker", "word", "A marker"), value, NETWORKS)).toBe(value);
+    expect(checkedInput(optional("marker", "word", "A marker"), value, NETWORKS)).toEqual(
+      accepted(value),
+    );
   });
 });
 

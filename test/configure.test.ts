@@ -7,7 +7,12 @@ import type { EnvFiles } from "../src/env-files.ts";
 import { invalidKeyMessage, llmBaseUrlMessage, missingKeyMessage } from "../src/llm-settings.ts";
 import type { Prompts } from "../src/terminal.ts";
 import { LLM_KEY_NAME } from "./helpers/llm-key.ts";
-import { PROFILE_MENU, profileQuestion } from "./helpers/profiles.ts";
+import {
+  LANGUAGE_MENU,
+  languageQuestion,
+  PROFILE_MENU,
+  profileQuestion,
+} from "./helpers/profiles.ts";
 
 const FAKE_KEY = "sk-or-test-not-a-real-key";
 const OTHER_KEY = "sk-other-test-not-a-real-key";
@@ -116,7 +121,11 @@ function fakeFiles(
 }
 
 // Answers in order, whatever the question; undefined is Ctrl+C or the end of the input.
-function scripted(answers: readonly (string | undefined)[]): { prompts: Prompts; asked: Asked[] } {
+function scripted(answers: readonly (string | undefined)[]): {
+  prompts: Prompts;
+  asked: Asked[];
+  left: readonly (string | undefined)[];
+} {
   const pending = [...answers];
   const asked: Asked[] = [];
   const next = (question: string, hidden: boolean): Promise<string | undefined> => {
@@ -129,6 +138,8 @@ function scripted(answers: readonly (string | undefined)[]): { prompts: Prompts;
       askHidden: (question) => next(question, true),
     },
     asked,
+    // The answers that no question took.
+    left: pending,
   };
 }
 
@@ -213,6 +224,8 @@ interface Outcome {
   readonly out: string;
   readonly err: string;
   readonly asked: Asked[];
+  /** The scripted answers that no question took. */
+  readonly left: readonly (string | undefined)[];
   readonly files: FakeFiles;
 }
 
@@ -229,7 +242,7 @@ async function configure({
   shell = {},
   interactive = true,
 }: Setup): Promise<Outcome> {
-  const { prompts, asked } = scripted(answers);
+  const { prompts, asked, left } = scripted(answers);
   const out: string[] = [];
   const err: string[] = [];
   const code = await runConfigure({
@@ -239,7 +252,7 @@ async function configure({
     shell,
     io: { out: (text) => void out.push(text), err: (text) => void err.push(text) },
   });
-  return { code, out: out.join("\n"), err: err.join("\n"), asked, files };
+  return { code, out: out.join("\n"), err: err.join("\n"), asked, left: [...left], files };
 }
 
 function chatRequests(): Request[] {
@@ -266,6 +279,11 @@ function expectNoKey(outcome: Outcome, keys: readonly string[]): void {
   }
 }
 
+// Every scripted answer was taken by a question: an unused one would pass on its first run.
+function expectNoneLeft(...outcomes: readonly Outcome[]): void {
+  for (const outcome of outcomes) expect(outcome.left).toEqual([]);
+}
+
 function questionsOf(outcome: Outcome): string[] {
   return outcome.asked.map(({ question }) => question);
 }
@@ -283,6 +301,18 @@ function envWith(values: Readonly<Record<string, string>>): string {
     text = text.replace(new RegExp(`^${name}=.*$`, "m"), `${name}=${value}`);
   }
   return text;
+}
+
+/** The text with the line of `name` set, or appended as the last line when it has none. */
+function withLine(text: string, name: string, value: string): string {
+  const line = new RegExp(`^${name}=.*$`, "m");
+  if (line.test(text)) return text.replace(line, `${name}=${value}`);
+  return `${text.endsWith("\n") ? text : `${text}\n`}${name}=${value}\n`;
+}
+
+/** The text with no line of `name`. */
+function withoutLine(text: string, name: string): string {
+  return text.replace(new RegExp(`^${name}=.*\\n`, "m"), "");
 }
 
 /** The agent's own line that refuses this LLM base URL at start. */
@@ -324,8 +354,9 @@ afterEach(() => {
 
 describe("Guided set-up", () => {
   it("Set-up with OpenRouter", async () => {
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", ""] });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", ""] });
 
+    expectNoneLeft(outcome);
     expect(savedText(outcome)).toBe(WITH_KEY);
     expect(outcome.code).toBe(0);
     expect(lines(outcome.out).at(-1)).toBe(READY);
@@ -335,12 +366,15 @@ describe("Guided set-up", () => {
     expect(outcome.out).toContain("Get a free key at https://openrouter.ai/settings/keys");
     expect(outcome.out).toContain("API: ok");
     expect(outcome.out).toContain("LLM: ok");
-    expect(outcome.asked.map(({ hidden }) => hidden)).toEqual([false, true, false, false]);
+    expect(outcome.asked.map(({ hidden }) => hidden)).toEqual([false, true, false, false, false]);
     expect(questionsOf(outcome)[0]).toMatch(/Choose 1, 2 or 3 \[1\]: $/);
     expect(questionsOf(outcome)[1]).toBe("LLM_API_KEY (not shown while you type): ");
     expect(questionsOf(outcome)[2]).toBe(`LLM_MODEL [${DEFAULT_MODEL}]: `);
     expect(questionsOf(outcome)[3]).toBe(profileQuestion(1));
+    expect(questionsOf(outcome)[4]).toBe(languageQuestion(1));
+    expect(outcome.asked).toHaveLength(5);
     expect(EXAMPLE).toMatch(/^AGENT_PROFILE=$/m);
+    expect(EXAMPLE).toMatch(/^AGENT_LANGUAGE=$/m);
     expect(everythingShown(outcome)).toContain("1) OpenRouter (free key)");
     expectNoKey(outcome, [FAKE_KEY]);
     const chats = chatRequests();
@@ -349,8 +383,10 @@ describe("Guided set-up", () => {
   });
 
   it("Set-up with a local model server", async () => {
-    const outcome = await configure({ answers: ["2", "", ""] });
+    const outcome = await configure({ answers: ["2", "", "", ""] });
 
+    expectNoneLeft(outcome);
+    expect(outcome.asked).toHaveLength(4);
     expect(outcome.code).toBe(0);
     expect(outcome.asked.every(({ hidden }) => !hidden)).toBe(true);
     expect(outcome.out).toContain(
@@ -365,8 +401,10 @@ describe("Guided set-up", () => {
   });
 
   it("Set-up with another endpoint", async () => {
-    const outcome = await configure({ answers: ["3", REMOTE_BASE, FAKE_KEY, "my/model", ""] });
+    const outcome = await configure({ answers: ["3", REMOTE_BASE, FAKE_KEY, "my/model", "", ""] });
 
+    expectNoneLeft(outcome);
+    expect(outcome.asked).toHaveLength(6);
     expect(outcome.code).toBe(0);
     expect(questionsOf(outcome)[1]).toBe("LLM_BASE_URL: ");
     expect(questionsOf(outcome)[3]).toBe("LLM_MODEL: ");
@@ -381,8 +419,10 @@ describe("Guided set-up", () => {
     const password = "made-up-password";
     const baseURL = `https://user:${password}@llm.example.com/v1`;
     const text = envWith({ LLM_BASE_URL: baseURL, LLM_API_KEY: FAKE_KEY, LLM_MODEL: "my/model" });
-    const outcome = await configure({ answers: ["3", "", "", "", ""], files: fakeFiles(text) });
+    const outcome = await configure({ answers: ["3", "", "", "", "", ""], files: fakeFiles(text) });
 
+    expectNoneLeft(outcome);
+    expect(outcome.asked).toHaveLength(6);
     expect(questionsOf(outcome)[0]).toMatch(/Choose 1, 2 or 3 \[3\]: $/);
     expect(questionsOf(outcome)[1]).toBe("LLM_BASE_URL [keep the current one]: ");
     expect(outcome.files.saves).toEqual([]);
@@ -397,12 +437,15 @@ describe("Guided set-up", () => {
   it("Endpoint without encryption", async () => {
     const plain = "http://llm.example.com/v1";
     const remote = await configure({
-      answers: ["3", plain, REMOTE_BASE, FAKE_KEY, "my/model", ""],
+      answers: ["3", plain, REMOTE_BASE, FAKE_KEY, "my/model", "", ""],
     });
     const loopback = await configure({
-      answers: ["3", "http://127.0.0.1:8080/v1", FAKE_KEY, "my/model", ""],
+      answers: ["3", "http://127.0.0.1:8080/v1", FAKE_KEY, "my/model", "", ""],
     });
 
+    expectNoneLeft(remote, loopback);
+    expect(remote.asked).toHaveLength(7);
+    expect(loopback.asked).toHaveLength(6);
     expect(lines(remote.err)).toEqual([refusalOf({ LLM_BASE_URL: plain })]);
     expect(questionsOf(remote).slice(1, 3)).toEqual(["LLM_BASE_URL: ", "LLM_BASE_URL: "]);
     expect(savedText(remote)).toContain(`LLM_BASE_URL=${REMOTE_BASE}`);
@@ -458,11 +501,13 @@ describe("Guided set-up", () => {
 
     requests = [];
     const accepted = await configure({
-      answers: ["3", envHost, FAKE_KEY, "my/model", ""],
+      answers: ["3", envHost, FAKE_KEY, "my/model", "", ""],
       files: fakeFiles(text),
       shell,
     });
 
+    expectNoneLeft(accepted);
+    expect(accepted.asked).toHaveLength(6);
     expect(accepted.err).toBe("");
     expect(accepted.code).toBe(0);
     expect(questionsOf(accepted).slice(1, 2)).toEqual(["LLM_BASE_URL: "]);
@@ -492,13 +537,14 @@ describe("Guided set-up", () => {
   it("Answers that are not valid are asked again", async () => {
     const badKey = `${FAKE_KEY} 2`;
     const outcome = await configure({
-      answers: ["9", "3", "ftp://x", REMOTE_BASE, "", badKey, FAKE_KEY, "", "my/model", ""],
+      answers: ["9", "3", "ftp://x", REMOTE_BASE, "", badKey, FAKE_KEY, "", "my/model", "", ""],
     });
     const questions = questionsOf(outcome);
     const shown = everythingShown(outcome);
 
     expect(outcome.code).toBe(0);
-    expect(questions).toHaveLength(10);
+    expectNoneLeft(outcome);
+    expect(questions).toHaveLength(11);
     expect(questions[0]).toBe(questions[1]);
     expect(questions[2]).toBe(questions[3]);
     expect(questions[4]).toBe(questions[5]);
@@ -526,12 +572,14 @@ describe("Guided set-up", () => {
 
   it("Set-up without the example file", async () => {
     const outcome = await configure({
-      answers: ["", FAKE_KEY, "", ""],
+      answers: ["", FAKE_KEY, "", "", ""],
       files: fakeFiles(undefined, null),
     });
 
+    expectNoneLeft(outcome);
     expect(outcome.code).toBe(0);
     expect(savedText(outcome).split("\n").filter(Boolean).toSorted()).toEqual([
+      "AGENT_LANGUAGE=",
       "AGENT_PROFILE=",
       `LLM_API_KEY=${FAKE_KEY}`,
       "LLM_BASE_URL=",
@@ -548,14 +596,16 @@ describe("Profile question", () => {
   }
 
   it("Set-up asks for the profile: market from the menu", async () => {
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", "3"] });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "3", ""] });
     const at = menuLines(outcome);
 
+    expectNoneLeft(outcome);
     expect(outcome.code).toBe(0);
     expect(PROFILE_MENU).toHaveLength(7);
     expect(at.every((index) => index >= 0)).toBe(true);
     expect(at).toEqual(at.toSorted((a, b) => a - b));
     expect(questionsOf(outcome)[3]).toBe(profileQuestion(1));
+    expect(questionsOf(outcome)[4]).toBe(languageQuestion(1));
     expect(outcome.asked[3]?.hidden).toBe(false);
     expect(savedText(outcome)).toMatch(/^AGENT_PROFILE=market$/m);
     expect(parseEnv(savedText(outcome))["AGENT_PROFILE"]).toBe("market");
@@ -563,8 +613,9 @@ describe("Profile question", () => {
   });
 
   it("Set-up asks for the profile: Enter with no AGENT_PROFILE in .env", async () => {
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", ""] });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", ""] });
 
+    expectNoneLeft(outcome);
     expect(outcome.code).toBe(0);
     expect(menuLines(outcome).every((index) => index >= 0)).toBe(true);
     expect(savedText(outcome)).toMatch(/^AGENT_PROFILE=$/m);
@@ -573,8 +624,9 @@ describe("Profile question", () => {
 
   it("Set-up asks for the profile: Enter keeps the current one", async () => {
     const before = envWith({ LLM_API_KEY: FAKE_KEY, AGENT_PROFILE: "operations" });
-    const outcome = await configure({ answers: ["", "", "", ""], files: fakeFiles(before) });
+    const outcome = await configure({ answers: ["", "", "", "", ""], files: fakeFiles(before) });
 
+    expectNoneLeft(outcome);
     expect(questionsOf(outcome)[3]).toBe(profileQuestion(6));
     expect(outcome.files.saves).toEqual([]);
     expect(outcome.files.env).toEqual({ text: before });
@@ -583,23 +635,224 @@ describe("Profile question", () => {
 
   it("Set-up asks for the profile: a profile in .env that is not one is no current choice", async () => {
     const before = envWith({ LLM_API_KEY: FAKE_KEY, AGENT_PROFILE: "trading" });
-    const outcome = await configure({ answers: ["", "", "", "", "y"], files: fakeFiles(before) });
+    const outcome = await configure({
+      answers: ["", "", "", "", "", "y"],
+      files: fakeFiles(before),
+    });
     const questions = questionsOf(outcome);
 
+    expectNoneLeft(outcome);
     expect(before).toMatch(/^AGENT_PROFILE=trading$/m);
     expect(questions[3]).toBe(profileQuestion(1));
-    expect(questions[4]).toBe("Change AGENT_PROFILE in .env? [y/N]: ");
+    expect(questions[4]).toBe(languageQuestion(1));
+    expect(questions[5]).toBe("Change AGENT_PROFILE in .env? [y/N]: ");
     expect(savedText(outcome)).toBe(envWith({ LLM_API_KEY: FAKE_KEY }));
     expect(outcome.code).toBe(0);
   });
 
   it("Set-up asks for the profile: only a listed number is taken", async () => {
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", "8", "market", "7"] });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "8", "market", "7", ""] });
     const questions = questionsOf(outcome);
 
-    expect(questions.slice(3)).toEqual(Array.from({ length: 3 }, () => profileQuestion(1)));
+    expectNoneLeft(outcome);
+    expect(questions.slice(3, 6)).toEqual(Array.from({ length: 3 }, () => profileQuestion(1)));
+    expect(questions[6]).toBe(languageQuestion(1));
+    expect(questions).toHaveLength(7);
     expect(outcome.err).toContain("Type a number from 1 to 7.");
     expect(parseEnv(savedText(outcome))["AGENT_PROFILE"]).toBe("verification");
+  });
+});
+
+describe("Language question", () => {
+  const KEPT = envWith({ LLM_API_KEY: FAKE_KEY });
+  /** A `.env` with no `AGENT_LANGUAGE` line, as one written before the question existed. */
+  const NO_LANGUAGE = withoutLine(KEPT, "AGENT_LANGUAGE");
+  const CHANGE_LANGUAGE = "Change AGENT_LANGUAGE in .env? [y/N]: ";
+
+  it.each([
+    { name: "Español", answer: "3", stored: "es" },
+    { name: "English", answer: "2", stored: "en" },
+    { name: "Enter", answer: "", stored: "" },
+  ])("Set-up asks for the language: $name from the menu", async ({ answer, stored }) => {
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", answer] });
+    const shown = lines(outcome.out);
+    const at = LANGUAGE_MENU.map((line) => shown.indexOf(line));
+
+    expectNoneLeft(outcome);
+    expect(outcome.code).toBe(0);
+    expect(LANGUAGE_MENU).toHaveLength(3);
+    expect(at.every((index) => index >= 0)).toBe(true);
+    expect(at).toEqual(at.toSorted((a, b) => a - b));
+    expect(questionsOf(outcome)[4]).toBe("Choose a language, 1 to 3 [1]: ");
+    expect(questionsOf(outcome)[4]).toBe(languageQuestion(1));
+    expect(outcome.asked[4]?.hidden).toBe(false);
+    expect(savedText(outcome)).toMatch(new RegExp(`^AGENT_LANGUAGE=${stored}$`, "m"));
+    expect(parseEnv(savedText(outcome))["AGENT_LANGUAGE"]).toBe(stored);
+    expectNoKey(outcome, [FAKE_KEY]);
+  });
+
+  it("Set-up asks for the language: Enter with no line in .env leaves the file as it was", async () => {
+    const files = fakeFiles(NO_LANGUAGE);
+    const outcome = await configure({ answers: ["", "", "", "", ""], files });
+
+    expectNoneLeft(outcome);
+    expect(NO_LANGUAGE).not.toMatch(/^AGENT_LANGUAGE=/m);
+    expect(questionsOf(outcome)[4]).toBe(languageQuestion(1));
+    expect(outcome.files.saves).toEqual([]);
+    expect(outcome.files.env).toEqual({ text: NO_LANGUAGE });
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Set-up asks for the language: English appends the line as the last one, with no question", async () => {
+    const outcome = await configure({
+      answers: ["", "", "", "", "2"],
+      files: fakeFiles(NO_LANGUAGE),
+    });
+    const written = lines(savedText(outcome)).filter((line) => line !== "");
+
+    expectNoneLeft(outcome);
+    expect(written.at(-1)).toBe("AGENT_LANGUAGE=en");
+    expect(savedText(outcome).startsWith(NO_LANGUAGE.trimEnd())).toBe(true);
+    expect(written.filter((line) => line.startsWith("AGENT_LANGUAGE"))).toHaveLength(1);
+    expect(questionsOf(outcome).some((question) => question.startsWith("Change "))).toBe(false);
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Set-up asks for the language: the profile line is appended before the language line", async () => {
+    const before = withoutLine(NO_LANGUAGE, "AGENT_PROFILE");
+    const outcome = await configure({
+      answers: ["", "", "", "3", "2"],
+      files: fakeFiles(before),
+    });
+    const written = lines(savedText(outcome)).filter((line) => line !== "");
+
+    expectNoneLeft(outcome);
+    expect(before).not.toMatch(/^AGENT_PROFILE=/m);
+    expect(written.slice(-2)).toEqual(["AGENT_PROFILE=market", "AGENT_LANGUAGE=en"]);
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Set-up asks for the language: AGENT_LANGUAGE=es shows [3] and Enter writes nothing", async () => {
+    const before = withLine(KEPT, "AGENT_LANGUAGE", "es");
+    const outcome = await configure({ answers: ["", "", "", "", ""], files: fakeFiles(before) });
+
+    expectNoneLeft(outcome);
+    expect(questionsOf(outcome)[4]).toBe(languageQuestion(3));
+    expect(outcome.files.saves).toEqual([]);
+    expect(outcome.files.env).toEqual({ text: before });
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Set-up asks for the language: AGENT_LANGUAGE=en shows [2] and Enter writes nothing", async () => {
+    const before = withLine(KEPT, "AGENT_LANGUAGE", "en");
+    const outcome = await configure({ answers: ["", "", "", "", ""], files: fakeFiles(before) });
+
+    expectNoneLeft(outcome);
+    expect(questionsOf(outcome)[4]).toBe(languageQuestion(2));
+    expect(outcome.files.saves).toEqual([]);
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Set-up asks for the language: AGENT_LANGUAGE=EN is no current choice, so a change is asked", async () => {
+    const before = withLine(KEPT, "AGENT_LANGUAGE", "EN");
+    const outcome = await configure({
+      answers: ["", "", "", "", "", "y"],
+      files: fakeFiles(before),
+    });
+    const questions = questionsOf(outcome);
+
+    expectNoneLeft(outcome);
+    expect(questions[4]).toBe(languageQuestion(1));
+    expect(questions[5]).toBe(CHANGE_LANGUAGE);
+    expect(savedText(outcome)).toBe(withLine(KEPT, "AGENT_LANGUAGE", ""));
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Set-up asks for the language: a shell AGENT_LANGUAGE does not seed the default", async () => {
+    const outcome = await configure({
+      answers: ["", FAKE_KEY, "", "", ""],
+      shell: { AGENT_LANGUAGE: "es" },
+    });
+
+    expectNoneLeft(outcome);
+    expect(questionsOf(outcome)[4]).toBe(languageQuestion(1));
+    expect(savedText(outcome)).toMatch(/^AGENT_LANGUAGE=$/m);
+    expect(parseEnv(savedText(outcome))["AGENT_LANGUAGE"]).toBe("");
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Set-up asks for the language: only a listed number is taken", async () => {
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", "4", "es", "0", "3"] });
+    const questions = questionsOf(outcome);
+
+    expectNoneLeft(outcome);
+    expect(questions.slice(4)).toEqual(Array.from({ length: 4 }, () => languageQuestion(1)));
+    expect(lines(outcome.err).filter((line) => line === "Type a number from 1 to 3.")).toHaveLength(
+      3,
+    );
+    expect(parseEnv(savedText(outcome))["AGENT_LANGUAGE"]).toBe("es");
+  });
+
+  it("Language change needs a yes: English over es, declined with the default answer", async () => {
+    const before = withLine(KEPT, "AGENT_LANGUAGE", "es");
+    const files = fakeFiles(before);
+    const outcome = await configure({ answers: ["", "", "", "", "2", ""], files });
+
+    expectNoneLeft(outcome);
+    expect(questionsOf(outcome).at(-1)).toBe(CHANGE_LANGUAGE);
+    expect(files.saves).toEqual([]);
+    expect(files.env).toEqual({ text: before });
+    expect(outcome.err).toContain(DECLINED);
+    expect(outcome.code).not.toBe(0);
+  });
+
+  it("Language change needs a yes: English over es, accepted with y", async () => {
+    const before = withLine(KEPT, "AGENT_LANGUAGE", "es");
+    const outcome = await configure({
+      answers: ["", "", "", "", "2", "y"],
+      files: fakeFiles(before),
+    });
+
+    expectNoneLeft(outcome);
+    expect(questionsOf(outcome).at(-1)).toBe(CHANGE_LANGUAGE);
+    expect(savedText(outcome)).toBe(withLine(before, "AGENT_LANGUAGE", "en"));
+    expect(outcome.code).toBe(0);
+  });
+
+  it("Language change needs a yes: emptying es names it, with no note that it will be emptied", async () => {
+    const before = withLine(KEPT, "AGENT_LANGUAGE", "es");
+    const declined = await configure({
+      answers: ["", "", "", "", "1", ""],
+      files: fakeFiles(before),
+    });
+    const accepted = await configure({
+      answers: ["", "", "", "", "1", "y"],
+      files: fakeFiles(before),
+    });
+
+    expectNoneLeft(declined, accepted);
+    expect(questionsOf(declined).at(-1)).toBe(CHANGE_LANGUAGE);
+    expect(questionsOf(accepted).at(-1)).toBe(CHANGE_LANGUAGE);
+    expect(questionsOf(accepted).join("\n")).not.toContain("emptied");
+    expect(declined.files.saves).toEqual([]);
+    expect(declined.files.env).toEqual({ text: before });
+    expect(savedText(accepted)).toBe(withLine(before, "AGENT_LANGUAGE", ""));
+  });
+
+  it("Language change needs a yes: a changed profile and language are named in that order", async () => {
+    const before = withLine(withLine(KEPT, "AGENT_PROFILE", "operations"), "AGENT_LANGUAGE", "es");
+    const outcome = await configure({
+      answers: ["", "", "", "1", "1", "y"],
+      files: fakeFiles(before),
+    });
+
+    expectNoneLeft(outcome);
+    expect(questionsOf(outcome).at(-1)).toBe(
+      "Change AGENT_PROFILE, AGENT_LANGUAGE in .env? [y/N]: ",
+    );
+    expect(savedText(outcome)).toBe(
+      withLine(withLine(before, "AGENT_PROFILE", ""), "AGENT_LANGUAGE", ""),
+    );
   });
 });
 
@@ -615,23 +868,26 @@ describe("Set-up keeps what is in .env", () => {
       "LAST_SETTING=kept",
     ].join("");
     const files = fakeFiles(before);
-    const outcome = await configure({ answers: ["", "", "new/model", "", "y"], files });
+    const outcome = await configure({ answers: ["", "", "new/model", "", "", "y"], files });
     const questions = questionsOf(outcome);
 
+    expectNoneLeft(outcome);
     expect(savedText(outcome)).toBe(before.replace("LLM_MODEL=old/model", "LLM_MODEL=new/model"));
     expect(files.mode).toBe(0o600);
     expect(outcome.code).toBe(0);
     expect(questions[1]).toBe("LLM_API_KEY (not shown while you type) [keep the current one]: ");
     expect(questions[2]).toBe("LLM_MODEL [old/model]: ");
     expect(questions[3]).toBe(profileQuestion(1));
-    expect(questions[4]).toBe("Change LLM_MODEL in .env? [y/N]: ");
+    expect(questions[4]).toBe(languageQuestion(1));
+    expect(questions[5]).toBe("Change LLM_MODEL in .env? [y/N]: ");
     expectNoKey(outcome, [FAKE_KEY]);
   });
 
   it("Empty values are filled in", async () => {
     const files = fakeFiles(EXAMPLE);
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", ""], files });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", ""], files });
 
+    expectNoneLeft(outcome);
     expect(savedText(outcome)).toBe(WITH_KEY);
     expect(files.mode).toBe(0o600);
     expect(questionsOf(outcome).some((question) => question.startsWith("Change "))).toBe(false);
@@ -641,8 +897,9 @@ describe("Set-up keeps what is in .env", () => {
   it("Change declined", async () => {
     const before = envWith({ LLM_API_KEY: FAKE_KEY, LLM_MODEL: "old/model" });
     const files = fakeFiles(before);
-    const outcome = await configure({ answers: ["", "", "new/model", "", ""], files });
+    const outcome = await configure({ answers: ["", "", "new/model", "", "", ""], files });
 
+    expectNoneLeft(outcome);
     expect(files.saves).toEqual([]);
     expect(files.env).toEqual({ text: before });
     expect(outcome.err).toContain(DECLINED);
@@ -654,11 +911,13 @@ describe("Set-up keeps what is in .env", () => {
   it("Key is not carried to another endpoint", async () => {
     const files = fakeFiles(envWith({ LLM_API_KEY: FAKE_KEY }));
     const outcome = await configure({
-      answers: ["3", REMOTE_BASE, "", OTHER_KEY, "my/model", "", "y"],
+      answers: ["3", REMOTE_BASE, "", OTHER_KEY, "my/model", "", "", "y"],
       files,
     });
     const questions = questionsOf(outcome);
 
+    expectNoneLeft(outcome);
+    expect(questions).toHaveLength(8);
     expect(questions[2]).toBe("LLM_API_KEY (not shown while you type): ");
     expect(questions[3]).toBe(questions[2]);
     expect(questions.at(-1)).toBe("Change LLM_API_KEY in .env? [y/N]: ");
@@ -669,9 +928,11 @@ describe("Set-up keeps what is in .env", () => {
 
   it("Key that will be emptied", async () => {
     const files = fakeFiles(envWith({ LLM_API_KEY: FAKE_KEY }));
-    const outcome = await configure({ answers: ["2", "", "", "y"], files });
+    const outcome = await configure({ answers: ["2", "", "", "", "y"], files });
     const questions = questionsOf(outcome);
 
+    expectNoneLeft(outcome);
+    expect(questions).toHaveLength(5);
     expect(outcome.asked.some(({ hidden }) => hidden)).toBe(false);
     expect(questions.at(-1)).toBe("Change LLM_API_KEY (will be emptied) in .env? [y/N]: ");
     expect(savedText(outcome)).toBe(
@@ -682,8 +943,9 @@ describe("Set-up keeps what is in .env", () => {
 
   it("Value that cannot be stored", async () => {
     const unstorable = "made#up'\"`key";
-    const outcome = await configure({ answers: ["", unstorable, "", ""] });
+    const outcome = await configure({ answers: ["", unstorable, "", "", ""] });
 
+    expectNoneLeft(outcome);
     expect(outcome.err).toContain(".env cannot hold LLM_API_KEY: edit it by hand.");
     expect(outcome.files.saves).toEqual([]);
     expect(outcome.files.calls).toEqual([]);
@@ -708,14 +970,15 @@ describe("Set-up keeps what is in .env", () => {
   it("Write that fails", async () => {
     const before = EXAMPLE;
     const leftover = await configure({
-      answers: ["", FAKE_KEY, "", ""],
+      answers: ["", FAKE_KEY, "", "", ""],
       files: fakeFiles(before, EXAMPLE, async () => "leftover"),
     });
     const failing = await configure({
-      answers: ["", FAKE_KEY, "", ""],
+      answers: ["", FAKE_KEY, "", "", ""],
       files: fakeFiles(before, EXAMPLE, () => Promise.reject(new Error("disk is full"))),
     });
 
+    expectNoneLeft(leftover, failing);
     expect(leftover.err).toContain(LEFTOVER);
     expect(leftover.files.env).toEqual({ text: before });
     expect(leftover.code).not.toBe(0);
@@ -750,11 +1013,12 @@ describe("Set-up keeps what is in .env", () => {
     it("Payment settings are left alone", async () => {
       const before = `${EXAMPLE}${paying.join("\n")}\n`;
       const outcome = await configure({
-        answers: ["", FAKE_KEY, "", ""],
+        answers: ["", FAKE_KEY, "", "", ""],
         files: fakeFiles(before),
       });
       const after = lines(savedText(outcome));
 
+      expectNoneLeft(outcome);
       for (const line of paying) expect(after).toContain(line);
       expect(outcome.code).toBe(0);
       expectNoKey(outcome, [FAKE_KEY, seed, CREDIT_TOKEN]);
@@ -764,11 +1028,12 @@ describe("Set-up keeps what is in .env", () => {
       paidEnvironment();
       const before = `${EXAMPLE}${paying.join("\n")}\n`;
       const outcome = await configure({
-        answers: ["", FAKE_KEY, "", ""],
+        answers: ["", FAKE_KEY, "", "", ""],
         files: fakeFiles(before),
       });
       const api = apiRequests();
 
+      expectNoneLeft(outcome);
       expect(api.map(({ url }) => url)).toEqual([API_FEE]);
       for (const { headers } of api) {
         expect(headers.has("payment-signature")).toBe(false);
@@ -787,9 +1052,10 @@ describe("Set-up secrets and interruption", () => {
     { name: "the key", answers: ["", undefined], env: undefined },
     { name: "the model", answers: ["", FAKE_KEY, undefined], env: undefined },
     { name: "the profile", answers: ["", FAKE_KEY, "", undefined], env: undefined },
+    { name: "the language", answers: ["", FAKE_KEY, "", "", undefined], env: undefined },
     {
       name: "the question before writing",
-      answers: ["", "", "new/model", "", undefined],
+      answers: ["", "", "new/model", "", "", undefined],
       env: envWith({ LLM_API_KEY: FAKE_KEY, LLM_MODEL: "old/model" }),
     },
   ])("Interrupted set-up at $name", async ({ answers, env }) => {
@@ -797,6 +1063,7 @@ describe("Set-up secrets and interruption", () => {
     const before = files.env;
     const outcome = await configure({ answers, files });
 
+    expectNoneLeft(outcome);
     expect(outcome.err).toContain(STOPPED);
     expect(outcome.code).not.toBe(0);
     expect(files.env).toEqual(before);
@@ -816,8 +1083,9 @@ describe("Set-up secrets and interruption", () => {
 describe("Set-up checks", () => {
   it("Model that calls no tool", async () => {
     llmAnswer = answersWithText;
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", ""] });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", ""] });
 
+    expectNoneLeft(outcome);
     expect(outcome.err).toContain(
       `LLM: ${DEFAULT_MODEL} did not call a tool. Set LLM_MODEL to a model that can call tools.`,
     );
@@ -834,9 +1102,10 @@ describe("Set-up checks", () => {
         { error: { message: `Incorrect API key provided: ${FAKE_KEY.slice(0, 12)}` } },
         { status: 401 },
       );
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", ""] });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", ""] });
     const errLines = lines(outcome.err);
 
+    expectNoneLeft(outcome);
     expect(errLines).toHaveLength(4);
     expect(errLines[0]).toContain("rate-limited");
     expect(errLines[1]).toBe(QUOTA_INVITATION);
@@ -850,8 +1119,9 @@ describe("Set-up checks", () => {
 
   it("Busy LLM endpoint", async () => {
     llmAnswer = () => Response.json({ error: { message: "Busy" } }, { status: 429 });
-    const outcome = await configure({ answers: ["", FAKE_KEY, "", ""] });
+    const outcome = await configure({ answers: ["", FAKE_KEY, "", "", ""] });
 
+    expectNoneLeft(outcome);
     expect(chatRequests()).toHaveLength(1);
     expect(lines(outcome.err).at(-1)).toBe(CHECK_FAILED);
     expect(savedText(outcome)).toBe(WITH_KEY);
@@ -860,10 +1130,11 @@ describe("Set-up checks", () => {
 
   it("Shell values that win", async () => {
     const outcome = await configure({
-      answers: ["", FAKE_KEY, "", ""],
+      answers: ["", FAKE_KEY, "", "", ""],
       shell: { LLM_MODEL: "shell/model", LLM_BASE_URL: "" },
     });
 
+    expectNoneLeft(outcome);
     expect(outcome.out).toContain("Set in your shell, so they win over .env: LLM_MODEL.");
     expect(outcome.out).not.toContain("shell/model");
     expect(outcome.out).not.toContain("LLM_BASE_URL.");
@@ -871,17 +1142,35 @@ describe("Set-up checks", () => {
 
   it("Profile set in the shell", async () => {
     const named = await configure({
-      answers: ["", FAKE_KEY, "", ""],
+      answers: ["", FAKE_KEY, "", "", ""],
       shell: { AGENT_PROFILE: "shell-profile" },
     });
     const empty = await configure({
-      answers: ["", FAKE_KEY, "", ""],
+      answers: ["", FAKE_KEY, "", "", ""],
       shell: { AGENT_PROFILE: "" },
     });
 
+    expectNoneLeft(named, empty);
     expect(named.out).toContain("Set in your shell, so they win over .env: AGENT_PROFILE.");
     expect(named.out).not.toContain("shell-profile");
     expect(empty.out).not.toContain("Set in your shell");
     expect(empty.out).not.toContain("AGENT_PROFILE");
+  });
+
+  it("Language set in the shell", async () => {
+    const named = await configure({
+      answers: ["", FAKE_KEY, "", "", ""],
+      shell: { AGENT_LANGUAGE: "shell-language" },
+    });
+    const empty = await configure({
+      answers: ["", FAKE_KEY, "", "", ""],
+      shell: { AGENT_LANGUAGE: "" },
+    });
+
+    expectNoneLeft(named, empty);
+    expect(named.out).toContain("Set in your shell, so they win over .env: AGENT_LANGUAGE.");
+    expect(named.out).not.toContain("shell-language");
+    expect(empty.out).not.toContain("Set in your shell");
+    expect(empty.out).not.toContain("AGENT_LANGUAGE");
   });
 });

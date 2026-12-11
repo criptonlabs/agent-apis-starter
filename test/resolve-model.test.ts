@@ -22,8 +22,10 @@ import {
   installFetch,
   json,
   OPTION_PROMPT,
+  isOptionalPrompt,
   optionLine,
   planOf,
+  promptOf,
   recorded,
   run,
   runInTerminal,
@@ -36,6 +38,7 @@ import {
   XRPL_API,
 } from "./helpers/agent-run.ts";
 import { randomBase58 } from "./helpers/base58.ts";
+import { withBadChecksum } from "./helpers/checked.ts";
 import {
   badRequest,
   choices,
@@ -53,6 +56,7 @@ useAgentTests();
 const ADDRESS = Wallet.generate().classicAddress;
 const OTHER = Wallet.generate().classicAddress;
 const ISSUER = Wallet.generate().classicAddress;
+const BAD_SUM = withBadChecksum(Wallet.generate().classicAddress);
 // The kit's id for RLUSD, from the kit's exports.
 const RLUSD = `${RLUSD_CURRENCY_HEX}.${RLUSD_ISSUER.mainnet}`;
 
@@ -204,6 +208,12 @@ describe("Model choice", () => {
       question: `Tell me about ${ADDRESS}`,
       reply: chooses("xrpl.fee", { address: ADDRESS }),
       id: "xrpl.fee",
+    },
+    {
+      name: "a well-shaped address with a bad checksum",
+      question: `Tell me about ${BAD_SUM}`,
+      reply: chooses("xrpl.account_summary", { address: BAD_SUM }),
+      id: "xrpl.account_summary",
     },
     {
       name: "a value that fails its check",
@@ -627,7 +637,7 @@ describe("Resolution by the model in a run", () => {
     expect(code).toBe(0);
   });
 
-  it("LLM failure ends the turn", async () => {
+  it("[5.2a] LLM failure ends the turn", async () => {
     const received = await useLocalLlm(
       badRequest("Bad request"),
       chooses("xrpl.peg", { asset: "RLUSD" }),
@@ -836,6 +846,14 @@ describe("Prepared payment chosen by the model is not run", () => {
   const DESTINATION = randomBase58(32);
   const MOVE_USDC = `Move 5 USDC from ${SOURCE} to ${DESTINATION} please`;
   const TRANSFER = { source: SOURCE, destination: DESTINATION, mint: "USDC", amount: "5" };
+  /** The optional inputs of `xrpl.prepare_payment`, in the type's order; the question gives none. */
+  const PREPARE_OPTIONAL = [
+    "destinationTag",
+    "sourceAsset",
+    "sendMaxTolerancePct",
+    "feeTier",
+    "maxFeeDrops",
+  ];
   const PREPARE_ROUTES = {
     [`${XRPL_API}/payment-readiness`]: json(
       recorded("xrpl", "prepare_payment").readiness as Readonly<Record<string, unknown>>,
@@ -869,14 +887,19 @@ describe("Prepared payment chosen by the model is not run", () => {
     },
   );
 
-  it("Prepared payment chosen by the model is not run: in a terminal it runs once chosen by you", async () => {
+  it("[5.2b] Prepared payment chosen by the model is not run: in a terminal it runs once chosen by you, after its five optional prompts", async () => {
     await useLocalLlm(chooses("xrpl.prepare_payment", PAYMENT));
     installFetch(PREPARE_ROUTES);
-    const { code } = await runInTerminal([MOVE], ["1"], [OPTION_PROMPT]);
+    // Each optional input that the question did not give is asked, in the type's order; Enter skips it.
+    const optional = PREPARE_OPTIONAL.map((name) => promptOf("xrpl.prepare_payment", name));
+    const script = ["1", ...optional.map(() => "")];
+    const { code } = await runInTerminal([MOVE], script, [OPTION_PROMPT, ...optional]);
 
+    expect(optional.every(isOptionalPrompt)).toBe(true);
     expect(seen.err).toEqual([
       optionLine(1, "xrpl.prepare_payment"),
       OPTION_PROMPT,
+      ...optional,
       ...planOf("xrpl.prepare_payment", "you", PAYMENT),
       "xrpl_prepare_payment: ok",
     ]);

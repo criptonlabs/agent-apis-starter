@@ -1,0 +1,5179 @@
+[
+  {
+    "id": "xrpl.fee",
+    "network": "xrpl",
+    "title": "XRPL fee tiers and congestion",
+    "keywords": {
+      "en": ["fee", "fees", "cost to send", "transaction cost"],
+      "es": ["comisión", "comisiones", "cuesta enviar"]
+    },
+    "inputs": [],
+    "tool": "xrpl_fee",
+    "routes": ["/v1/xrpl/fee"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "fee.economy_drops"
+      },
+      {
+        "step": 0,
+        "path": "fee.standard_drops"
+      },
+      {
+        "step": 0,
+        "path": "fee.priority_drops"
+      },
+      {
+        "step": 0,
+        "path": "congestion.band"
+      },
+      {
+        "step": 0,
+        "path": "queue_full"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "xrpl.network_health",
+    "network": "xrpl",
+    "title": "XRPL network health",
+    "keywords": {
+      "en": ["network health", "health", "healthy", "up and running"],
+      "es": ["salud", "sano", "sana"]
+    },
+    "inputs": [],
+    "tool": "xrpl_network_health",
+    "routes": ["/v1/xrpl/network/health"],
+    "aliases": ["/v1/xrpl/health"],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "status"
+      },
+      {
+        "step": 0,
+        "path": "ledger_index"
+      },
+      {
+        "step": 0,
+        "path": "median_latency_ms"
+      },
+      {
+        "step": 0,
+        "path": "nodes[].member"
+      },
+      {
+        "step": 0,
+        "path": "nodes[].state"
+      }
+    ],
+    "profiles": ["general", "analyst", "operations"]
+  },
+  {
+    "id": "xrpl.health_history",
+    "network": "xrpl",
+    "title": "XRPL network health history",
+    "keywords": {
+      "en": ["health history", "network health history", "health", "uptime", "outages", "outage"],
+      "es": ["historial de salud", "de salud", "disponibilidad", "caídas"]
+    },
+    "inputs": [
+      {
+        "name": "window",
+        "kind": "word",
+        "required": false,
+        "description": "The period to read: 1h, 24h or 7d",
+        "probes": {
+          "7": {
+            "value": {
+              "window": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "window": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "window": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "window": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_health_history",
+    "routes": ["/v1/xrpl/health/history"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "window"
+      },
+      {
+        "step": 0,
+        "path": "nodes[].member"
+      },
+      {
+        "step": 0,
+        "path": "nodes[].uptime_pct"
+      },
+      {
+        "step": 0,
+        "path": "nodes[].median_latency_ms"
+      }
+    ],
+    "profiles": ["general", "operations"]
+  },
+  {
+    "id": "xrpl.latest_ledger",
+    "network": "xrpl",
+    "title": "Latest validated XRPL ledger",
+    "keywords": {
+      "en": ["latest ledger", "last ledger", "current ledger", "ledger index"],
+      "es": ["último ledger", "ledger más reciente", "ledger actual", "índice del ledger"]
+    },
+    "inputs": [],
+    "tool": "xrpl_latest_ledger",
+    "routes": ["/v1/xrpl/ledger/latest"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "ledger_index"
+      },
+      {
+        "step": 0,
+        "path": "close_time"
+      },
+      {
+        "step": 0,
+        "path": "close_age_seconds"
+      }
+    ],
+    "profiles": ["general", "analyst", "operations"]
+  },
+  {
+    "id": "xrpl.orderbook",
+    "network": "xrpl",
+    "title": "XRPL order book of a currency pair",
+    "keywords": {
+      "en": ["order book", "orderbook", "bids and asks", "bids", "asks"],
+      "es": ["libro de órdenes", "compra y venta"]
+    },
+    "inputs": [
+      {
+        "name": "base",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The base asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "base": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "base": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "base": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "base": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "quote",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The quote asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "quote": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "quote": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "quote": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "quote": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "depth",
+        "kind": "integer",
+        "required": false,
+        "description": "How many price levels to read per side; the API serves buckets of 10, 50 or 100 levels",
+        "probes": {
+          "7": {
+            "value": {
+              "depth": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for depth"
+          },
+          "true": {
+            "throws": "Invalid value for depth"
+          },
+          "x": {
+            "throws": "Invalid value for depth"
+          }
+        }
+      },
+      {
+        "name": "domain",
+        "kind": "hex64",
+        "required": false,
+        "description": "The permissioned domain id, 64 hexadecimal characters",
+        "probes": {
+          "7": {
+            "value": {
+              "domain": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "domain": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "domain": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "domain": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_orderbook",
+    "routes": ["/v1/xrpl/orderbook"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "best_bid"
+      },
+      {
+        "step": 0,
+        "path": "best_ask"
+      },
+      {
+        "step": 0,
+        "path": "mid"
+      },
+      {
+        "step": 0,
+        "path": "spread_bps"
+      },
+      {
+        "step": 0,
+        "path": "crossed"
+      },
+      {
+        "step": 0,
+        "path": "funded_total.bid_depth"
+      },
+      {
+        "step": 0,
+        "path": "funded_total.ask_depth"
+      }
+    ],
+    "profiles": ["general", "market"]
+  },
+  {
+    "id": "xrpl.slippage",
+    "network": "xrpl",
+    "title": "XRPL slippage of a trade",
+    "keywords": {
+      "en": ["slippage", "price impact"],
+      "es": ["deslizamiento", "impacto en el precio"]
+    },
+    "inputs": [
+      {
+        "name": "base",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The base asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "base": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "base": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "base": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "base": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "quote",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The quote asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "quote": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "quote": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "quote": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "quote": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "side",
+        "kind": "word",
+        "required": false,
+        "description": "The side of the trade: buy or sell",
+        "probes": {
+          "7": {
+            "value": {
+              "side": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "side": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "side": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "side": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "depth",
+        "kind": "integer",
+        "required": false,
+        "description": "How many price levels to read per side; the API serves buckets of 10, 50 or 100 levels",
+        "probes": {
+          "7": {
+            "value": {
+              "depth": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for depth"
+          },
+          "true": {
+            "throws": "Invalid value for depth"
+          },
+          "x": {
+            "throws": "Invalid value for depth"
+          }
+        }
+      },
+      {
+        "name": "domain",
+        "kind": "hex64",
+        "required": false,
+        "description": "The permissioned domain id, 64 hexadecimal characters",
+        "probes": {
+          "7": {
+            "value": {
+              "domain": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "domain": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "domain": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "domain": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_slippage",
+    "routes": ["/v1/xrpl/slippage"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "side"
+      },
+      {
+        "step": 0,
+        "path": "filled"
+      },
+      {
+        "step": 0,
+        "path": "partial"
+      },
+      {
+        "step": 0,
+        "path": "insufficient_liquidity"
+      },
+      {
+        "step": 0,
+        "path": "avg_price"
+      },
+      {
+        "step": 0,
+        "path": "avg_price_after_fees"
+      },
+      {
+        "step": 0,
+        "path": "slippage_pct"
+      },
+      {
+        "step": 0,
+        "path": "venues.best"
+      }
+    ],
+    "profiles": ["general", "market"]
+  },
+  {
+    "id": "xrpl.dex_quote",
+    "network": "xrpl",
+    "title": "XRPL DEX quote across the order book and AMM pools",
+    "keywords": {
+      "en": ["dex quote"],
+      "es": ["cotización dex", "cotización"]
+    },
+    "inputs": [
+      {
+        "name": "base",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The base asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "base": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "base": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "base": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "base": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "quote",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The quote asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "quote": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "quote": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "quote": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "quote": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "maxSlippagePct",
+        "kind": "decimal",
+        "required": false,
+        "description": "The most slippage to accept, in percent",
+        "probes": {
+          "7": {
+            "value": {
+              "maxSlippagePct": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "maxSlippagePct": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "maxSlippagePct": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "maxSlippagePct": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "depth",
+        "kind": "integer",
+        "required": false,
+        "description": "How many price levels to read per side; the API serves buckets of 10, 50 or 100 levels",
+        "probes": {
+          "7": {
+            "value": {
+              "depth": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for depth"
+          },
+          "true": {
+            "throws": "Invalid value for depth"
+          },
+          "x": {
+            "throws": "Invalid value for depth"
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_dex_quote",
+    "routes": ["/v1/xrpl/slippage"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "filled"
+      },
+      {
+        "step": 0,
+        "path": "partial"
+      },
+      {
+        "step": 0,
+        "path": "avgPrice"
+      },
+      {
+        "step": 0,
+        "path": "slippagePct"
+      },
+      {
+        "step": 0,
+        "path": "bestVenue"
+      },
+      {
+        "step": 0,
+        "path": "ammStatus"
+      }
+    ],
+    "profiles": ["general", "market"]
+  },
+  {
+    "id": "xrpl.amm",
+    "network": "xrpl",
+    "title": "XRPL AMM pool of two assets",
+    "keywords": {
+      "en": ["amm", "pool", "reserves", "automated market maker"],
+      "es": ["pool", "reservas", "creador de mercado automatizado"]
+    },
+    "inputs": [
+      {
+        "name": "a",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The first asset",
+        "probes": {
+          "7": {
+            "value": {
+              "a": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "a": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "a": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "a": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "b",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The second asset",
+        "probes": {
+          "7": {
+            "value": {
+              "b": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "b": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "b": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "b": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_amm",
+    "routes": ["/v1/xrpl/amm/{a}/{b}"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "reserve_a"
+      },
+      {
+        "step": 0,
+        "path": "reserve_b"
+      },
+      {
+        "step": 0,
+        "path": "trading_fee_pct"
+      },
+      {
+        "step": 0,
+        "path": "spot_a_per_b"
+      },
+      {
+        "step": 0,
+        "path": "spot_b_per_a"
+      },
+      {
+        "step": 0,
+        "path": "a_frozen"
+      },
+      {
+        "step": 0,
+        "path": "b_frozen"
+      }
+    ],
+    "profiles": ["general", "analyst", "market"]
+  },
+  {
+    "id": "xrpl.account_summary",
+    "network": "xrpl",
+    "title": "XRPL account summary",
+    "keywords": {
+      "en": ["account summary", "summary", "balance", "overview"],
+      "es": ["resumen de la cuenta", "resumen", "saldo", "panorama"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL account address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_account_summary",
+    "routes": ["/v1/xrpl/account/{address}/summary"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "balance_xrp"
+      },
+      {
+        "step": 0,
+        "path": "owner_count"
+      },
+      {
+        "step": 0,
+        "path": "transfer_fee_pct"
+      },
+      {
+        "step": 0,
+        "path": "flags.require_dest_tag"
+      },
+      {
+        "step": 0,
+        "path": "flags.deposit_auth"
+      },
+      {
+        "step": 0,
+        "path": "flags.disable_master"
+      },
+      {
+        "step": 0,
+        "path": "is_issuer"
+      },
+      {
+        "step": 0,
+        "path": "trust_lines[].currency"
+      },
+      {
+        "step": 0,
+        "path": "trust_lines[].currency_ascii"
+      },
+      {
+        "step": 0,
+        "path": "trust_lines[].balance"
+      },
+      {
+        "step": 0,
+        "path": "lines_truncated"
+      }
+    ],
+    "profiles": ["general", "analyst"]
+  },
+  {
+    "id": "xrpl.account_lines",
+    "network": "xrpl",
+    "title": "XRPL trust lines of an account",
+    "keywords": {
+      "en": ["trust lines", "trustlines", "lines", "trust"],
+      "es": ["líneas de confianza", "líneas", "confía"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL account address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "peer",
+        "kind": "xrpl-address",
+        "required": false,
+        "description": "Only the lines with this counterparty",
+        "probes": {
+          "7": {
+            "value": {
+              "peer": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "peer": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "peer": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "peer": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "The most rows to return",
+        "probes": {
+          "7": {
+            "value": {
+              "limit": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for limit"
+          },
+          "true": {
+            "throws": "Invalid value for limit"
+          },
+          "x": {
+            "throws": "Invalid value for limit"
+          }
+        }
+      },
+      {
+        "name": "marker",
+        "kind": "word",
+        "required": false,
+        "description": "The marker of the next page of results",
+        "probes": {
+          "7": {
+            "value": {
+              "marker": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "marker": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "marker": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "marker": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_account_lines",
+    "routes": ["/v1/xrpl/account/{address}/lines"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "lines[].peer"
+      },
+      {
+        "step": 0,
+        "path": "lines[].currency"
+      },
+      {
+        "step": 0,
+        "path": "lines[].currency_ascii"
+      },
+      {
+        "step": 0,
+        "path": "lines[].balance"
+      },
+      {
+        "step": 0,
+        "path": "lines[].line_limit"
+      },
+      {
+        "step": 0,
+        "path": "lines[].freeze"
+      },
+      {
+        "step": 0,
+        "path": "marker"
+      }
+    ],
+    "profiles": ["general", "analyst"]
+  },
+  {
+    "id": "xrpl.account_transactions",
+    "network": "xrpl",
+    "title": "Recent XRPL transactions of an account",
+    "keywords": {
+      "en": ["transactions", "recent transactions", "activity", "transaction history"],
+      "es": ["transacciones", "actividad", "historial de transacciones"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL account address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "The most rows to return",
+        "probes": {
+          "7": {
+            "value": {
+              "limit": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for limit"
+          },
+          "true": {
+            "throws": "Invalid value for limit"
+          },
+          "x": {
+            "throws": "Invalid value for limit"
+          }
+        }
+      },
+      {
+        "name": "marker",
+        "kind": "word",
+        "required": false,
+        "description": "The marker of the next page of results",
+        "probes": {
+          "7": {
+            "value": {
+              "marker": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "marker": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "marker": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "marker": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_account_transactions",
+    "routes": ["/v1/xrpl/account/{address}/transactions"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "transactions[].hash"
+      },
+      {
+        "step": 0,
+        "path": "transactions[].type"
+      },
+      {
+        "step": 0,
+        "path": "transactions[].result"
+      },
+      {
+        "step": 0,
+        "path": "transactions[].direction"
+      },
+      {
+        "step": 0,
+        "path": "transactions[].delivered"
+      },
+      {
+        "step": 0,
+        "path": "transactions[].close_time"
+      },
+      {
+        "step": 0,
+        "path": "marker"
+      }
+    ],
+    "profiles": ["general", "analyst"]
+  },
+  {
+    "id": "xrpl.token",
+    "network": "xrpl",
+    "title": "XRPL token posture",
+    "keywords": {
+      "en": ["token posture", "posture", "token"],
+      "es": ["token", "postura"]
+    },
+    "inputs": [
+      {
+        "name": "asset",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The token, as CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_token",
+    "routes": ["/v1/xrpl/token/{asset}"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "issuer"
+      },
+      {
+        "step": 0,
+        "path": "currency"
+      },
+      {
+        "step": 0,
+        "path": "currency_ascii"
+      },
+      {
+        "step": 0,
+        "path": "transfer_fee_pct"
+      },
+      {
+        "step": 0,
+        "path": "flags.global_freeze"
+      },
+      {
+        "step": 0,
+        "path": "flags.allow_clawback"
+      },
+      {
+        "step": 0,
+        "path": "flags.require_auth"
+      },
+      {
+        "step": 0,
+        "path": "blackholed"
+      },
+      {
+        "step": 0,
+        "path": "obligations"
+      },
+      {
+        "step": 0,
+        "path": "obligations_status"
+      }
+    ],
+    "profiles": ["general", "analyst"]
+  },
+  {
+    "id": "xrpl.payment_readiness",
+    "network": "xrpl",
+    "title": "XRPL payment readiness",
+    "keywords": {
+      "en": ["ready", "readiness", "pay", "can pay", "able to pay"],
+      "es": ["está lista", "listo", "pagar", "puede pagar"]
+    },
+    "inputs": [
+      {
+        "name": "source",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The sending XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "source": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "source": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "source": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "source": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destination",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The receiving XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "destination": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "destination": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "destination": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "destination": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "asset",
+        "kind": "xrpl-asset-or-mpt",
+        "required": false,
+        "description": "The asset to send, XRP, CODE.issuer or an MPT id",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": false,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destinationTag",
+        "kind": "integer",
+        "required": false,
+        "description": "The destination tag",
+        "probes": {
+          "7": {
+            "value": {
+              "destinationTag": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "true": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "x": {
+            "throws": "Invalid value for destinationTag"
+          }
+        }
+      },
+      {
+        "name": "credentials",
+        "kind": "word",
+        "required": false,
+        "description": "Credential ids, separated by commas",
+        "probes": {
+          "7": {
+            "value": {
+              "credentials": ["7"]
+            }
+          },
+          "a,b": {
+            "value": {
+              "credentials": ["a", "b"]
+            }
+          },
+          "true": {
+            "value": {
+              "credentials": ["true"]
+            }
+          },
+          "x": {
+            "value": {
+              "credentials": ["x"]
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_payment_readiness",
+    "routes": ["/v1/xrpl/payment-readiness"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      },
+      {
+        "step": 0,
+        "path": "warnings"
+      },
+      {
+        "step": 0,
+        "path": "checks_failed"
+      },
+      {
+        "step": 0,
+        "path": "fee_drops"
+      },
+      {
+        "step": 0,
+        "path": "max_sendable.value"
+      },
+      {
+        "step": 0,
+        "path": "max_sendable.asset"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "xrpl.paths",
+    "network": "xrpl",
+    "title": "XRPL payment paths and source amounts",
+    "keywords": {
+      "en": ["paths", "payment paths", "deliver", "route", "routes"],
+      "es": ["rutas", "rutas de pago", "entregar", "ruta"]
+    },
+    "inputs": [
+      {
+        "name": "source",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The sending XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "source": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "source": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "source": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "source": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destination",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The receiving XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "destination": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "destination": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "destination": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "destination": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "asset",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The asset to deliver, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "sendMaxAsset",
+        "kind": "xrpl-asset",
+        "required": false,
+        "description": "The asset of the send limit",
+        "probes": {
+          "7": {
+            "value": {
+              "sendMaxAsset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "sendMaxAsset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "sendMaxAsset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "sendMaxAsset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "sendMax",
+        "kind": "decimal",
+        "required": false,
+        "description": "The most to send, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "sendMax": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "sendMax": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "sendMax": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "sendMax": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "sourceAssets",
+        "kind": "word",
+        "required": false,
+        "description": "Assets that may be spent, separated by commas",
+        "probes": {
+          "7": {
+            "value": {
+              "sourceAssets": ["7"]
+            }
+          },
+          "a,b": {
+            "value": {
+              "sourceAssets": ["a", "b"]
+            }
+          },
+          "true": {
+            "value": {
+              "sourceAssets": ["true"]
+            }
+          },
+          "x": {
+            "value": {
+              "sourceAssets": ["x"]
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_paths",
+    "routes": ["/v1/xrpl/paths"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "alternatives[].source_amount"
+      },
+      {
+        "step": 0,
+        "path": "alternatives[].effective_price"
+      },
+      {
+        "step": 0,
+        "path": "alternatives[].cheapest"
+      },
+      {
+        "step": 0,
+        "path": "alternatives[].suggested_send_max"
+      },
+      {
+        "step": 0,
+        "path": "paths_may_be_non_optimal"
+      },
+      {
+        "step": 0,
+        "path": "warnings"
+      }
+    ],
+    "profiles": ["general", "market"]
+  },
+  {
+    "id": "xrpl.prepare_payment",
+    "network": "xrpl",
+    "title": "Unsigned XRPL payment, prepared",
+    "keywords": {
+      "en": ["prepare", "unsigned", "create", "build", "draft"],
+      "es": ["prepara", "preparar", "sin firmar", "crea", "crear"]
+    },
+    "inputs": [
+      {
+        "name": "source",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The sending XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "source": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "source": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "source": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "source": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destination",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The receiving XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "destination": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "destination": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "destination": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "destination": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "asset",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The asset to deliver, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destinationTag",
+        "kind": "integer",
+        "required": false,
+        "description": "The destination tag",
+        "probes": {
+          "7": {
+            "value": {
+              "destinationTag": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "true": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "x": {
+            "throws": "Invalid value for destinationTag"
+          }
+        }
+      },
+      {
+        "name": "sourceAsset",
+        "kind": "xrpl-asset",
+        "required": false,
+        "description": "The asset to spend, when it differs",
+        "probes": {
+          "7": {
+            "value": {
+              "sourceAsset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "sourceAsset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "sourceAsset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "sourceAsset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "sendMaxTolerancePct",
+        "kind": "decimal",
+        "required": false,
+        "description": "The margin over the quoted source amount, in percent",
+        "probes": {
+          "7": {
+            "value": {
+              "sendMaxTolerancePct": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "sendMaxTolerancePct": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "sendMaxTolerancePct": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "sendMaxTolerancePct": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "feeTier",
+        "kind": "word",
+        "required": false,
+        "description": "The fee tier: economy, standard or priority",
+        "probes": {
+          "7": {
+            "value": {
+              "feeTier": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "feeTier": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "feeTier": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "feeTier": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "maxFeeDrops",
+        "kind": "integer",
+        "required": false,
+        "description": "The most to pay as a fee, in drops",
+        "probes": {
+          "7": {
+            "value": {
+              "maxFeeDrops": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "maxFeeDrops": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "maxFeeDrops": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "maxFeeDrops": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_prepare_payment",
+    "routes": ["/v1/xrpl/payment-readiness", "/v1/xrpl/paths", "/v1/xrpl/fee"],
+    "aliases": [],
+    "prepares": true,
+    "fields": [
+      {
+        "step": 0,
+        "path": "readiness.verdict"
+      },
+      {
+        "step": 0,
+        "path": "fee.tier"
+      },
+      {
+        "step": 0,
+        "path": "fee.drops"
+      },
+      {
+        "step": 0,
+        "path": "fee.congestionBand"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "xrpl.address_kind",
+    "network": "xrpl",
+    "title": "Kind of an XRPL address",
+    "keywords": {
+      "en": ["kind", "address kind", "type of account", "type of address"],
+      "es": ["tipo", "tipo de dirección", "clase de cuenta", "clase de dirección"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_address_kind",
+    "routes": ["/v1/xrpl/address/{address}/kind"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "kind"
+      },
+      {
+        "step": 0,
+        "path": "payment_hints"
+      },
+      {
+        "step": 0,
+        "path": "flags.require_dest_tag"
+      },
+      {
+        "step": 0,
+        "path": "flags.deposit_auth"
+      },
+      {
+        "step": 0,
+        "path": "blackholed"
+      }
+    ],
+    "profiles": ["general", "verification"]
+  },
+  {
+    "id": "xrpl.stablecoin",
+    "network": "xrpl",
+    "title": "XRPL stablecoin check against the registry",
+    "keywords": {
+      "en": ["stablecoin", "registry"],
+      "es": ["stablecoin", "registro"]
+    },
+    "inputs": [
+      {
+        "name": "asset",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The stablecoin, as CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_stablecoin",
+    "routes": ["/v1/xrpl/stablecoin/{asset}"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "canonical"
+      },
+      {
+        "step": 0,
+        "path": "impersonation_risk"
+      },
+      {
+        "step": 0,
+        "path": "canonical_issuer"
+      },
+      {
+        "step": 0,
+        "path": "registry_entry.symbol"
+      },
+      {
+        "step": 0,
+        "path": "registry_entry.issuer_name"
+      },
+      {
+        "step": 0,
+        "path": "posture_matches_registry"
+      },
+      {
+        "step": 0,
+        "path": "posture_differences"
+      }
+    ],
+    "profiles": ["general", "stablecoins"]
+  },
+  {
+    "id": "xrpl.mpt",
+    "network": "xrpl",
+    "title": "XRPL multi-purpose token",
+    "keywords": {
+      "en": ["mpt", "issuance", "multi purpose token", "multi purpose"],
+      "es": ["mpt", "emisión", "token multipropósito", "multipropósito"]
+    },
+    "inputs": [
+      {
+        "name": "mptIssuanceId",
+        "kind": "hex48",
+        "required": true,
+        "description": "The MPT issuance id, 48 hexadecimal characters",
+        "probes": {
+          "7": {
+            "value": {
+              "mptIssuanceId": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "mptIssuanceId": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "mptIssuanceId": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "mptIssuanceId": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_mpt",
+    "routes": ["/v1/xrpl/mpt/{mpt_issuance_id}"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "issuer"
+      },
+      {
+        "step": 0,
+        "path": "transferable"
+      },
+      {
+        "step": 0,
+        "path": "transfer_fee_pct"
+      },
+      {
+        "step": 0,
+        "path": "outstanding_amount"
+      },
+      {
+        "step": 0,
+        "path": "maximum_amount"
+      },
+      {
+        "step": 0,
+        "path": "headroom"
+      },
+      {
+        "step": 0,
+        "path": "flags.locked"
+      },
+      {
+        "step": 0,
+        "path": "flags.can_clawback"
+      }
+    ],
+    "profiles": ["general", "analyst"]
+  },
+  {
+    "id": "xrpl.payment_verify",
+    "network": "xrpl",
+    "title": "XRPL payment verification",
+    "keywords": {
+      "en": [
+        "verify",
+        "verification",
+        "delivered",
+        "actually receive",
+        "receive",
+        "received",
+        "confirm"
+      ],
+      "es": ["verifica", "verificar", "comprobar", "comprueba", "recibió", "confirma"]
+    },
+    "inputs": [
+      {
+        "name": "hash",
+        "kind": "hex64",
+        "required": true,
+        "description": "The transaction hash, 64 hexadecimal characters",
+        "probes": {
+          "7": {
+            "value": {
+              "hash": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "hash": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "hash": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "hash": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destination",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The receiving XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "destination": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "destination": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "destination": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "destination": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "asset",
+        "kind": "xrpl-asset-or-mpt",
+        "required": true,
+        "description": "The asset that was paid, XRP, CODE.issuer or an MPT id",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destinationTag",
+        "kind": "integer",
+        "required": false,
+        "description": "The destination tag",
+        "probes": {
+          "7": {
+            "value": {
+              "destinationTag": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "true": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "x": {
+            "throws": "Invalid value for destinationTag"
+          }
+        }
+      },
+      {
+        "name": "source",
+        "kind": "xrpl-address",
+        "required": false,
+        "description": "The sending XRPL address",
+        "probes": {
+          "7": {
+            "value": {
+              "source": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "source": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "source": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "source": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "lastLedgerSequence",
+        "kind": "integer",
+        "required": false,
+        "description": "The last ledger sequence of the transaction",
+        "probes": {
+          "7": {
+            "value": {
+              "lastLedgerSequence": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for lastLedgerSequence"
+          },
+          "true": {
+            "throws": "Invalid value for lastLedgerSequence"
+          },
+          "x": {
+            "throws": "Invalid value for lastLedgerSequence"
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_payment_verify",
+    "routes": ["/v1/xrpl/payment/verify"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "failure_code"
+      },
+      {
+        "step": 0,
+        "path": "delivered.value"
+      },
+      {
+        "step": 0,
+        "path": "excess.value"
+      },
+      {
+        "step": 0,
+        "path": "ledger_index"
+      },
+      {
+        "step": 0,
+        "path": "settled_at"
+      }
+    ],
+    "profiles": ["general", "payments", "verification"]
+  },
+  {
+    "id": "xrpl.x402_preflight",
+    "network": "xrpl",
+    "title": "XRPL x402 payment preflight",
+    "keywords": {
+      "en": ["x402", "preflight"],
+      "es": ["x402", "preflight"]
+    },
+    "inputs": [
+      {
+        "name": "asset",
+        "kind": "xrpl-currency",
+        "required": true,
+        "description": "The currency code of the payment: XRP, 3 characters or 40 hex",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount the requirement asks for, in drops for XRP and in token units for an issued asset",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "payTo",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL address that receives the payment",
+        "probes": {
+          "7": {
+            "value": {
+              "payTo": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "payTo": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "payTo": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "payTo": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "payer",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL address that pays",
+        "probes": {
+          "7": {
+            "value": {
+              "payer": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "payer": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "payer": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "payer": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "issuer",
+        "kind": "xrpl-address",
+        "required": false,
+        "description": "The issuer of the asset",
+        "probes": {
+          "7": {
+            "value": {
+              "issuer": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "issuer": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "issuer": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "issuer": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destinationTag",
+        "kind": "integer",
+        "required": false,
+        "description": "The destination tag",
+        "probes": {
+          "7": {
+            "value": {
+              "destinationTag": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "true": {
+            "throws": "Invalid value for destinationTag"
+          },
+          "x": {
+            "throws": "Invalid value for destinationTag"
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_x402_preflight",
+    "routes": ["/v1/xrpl/x402/preflight"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "blockers"
+      },
+      {
+        "step": 0,
+        "path": "warnings"
+      },
+      {
+        "step": 0,
+        "path": "readiness.verdict"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "xrpl.domain_eligibility",
+    "network": "xrpl",
+    "title": "XRPL permissioned domain eligibility",
+    "keywords": {
+      "en": ["eligible", "eligibility", "permissioned domain", "domain", "qualify", "qualifies"],
+      "es": ["elegible", "dominio", "califica", "calificar"]
+    },
+    "inputs": [
+      {
+        "name": "domainId",
+        "kind": "hex64",
+        "required": true,
+        "description": "The domain id, 64 hexadecimal characters",
+        "probes": {
+          "7": {
+            "value": {
+              "domainId": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "domainId": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "domainId": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "domainId": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "account",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL account to check",
+        "probes": {
+          "7": {
+            "value": {
+              "account": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "account": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "account": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "account": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_domain_eligibility",
+    "routes": ["/v1/xrpl/domain/{domain_id}/eligibility"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "dex_verdict"
+      },
+      {
+        "step": 0,
+        "path": "credential_verdict"
+      },
+      {
+        "step": 0,
+        "path": "matched_credential.credential_type_ascii"
+      },
+      {
+        "step": 0,
+        "path": "matched_credential.expires_at"
+      },
+      {
+        "step": 0,
+        "path": "checks_failed"
+      }
+    ],
+    "profiles": ["general", "verification"]
+  },
+  {
+    "id": "xrpl.account_offers",
+    "network": "xrpl",
+    "title": "Open XRPL offers of an account",
+    "keywords": {
+      "en": ["open offers", "offers"],
+      "es": ["ofertas abiertas", "ofertas"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL account address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "The most rows to return",
+        "probes": {
+          "7": {
+            "value": {
+              "limit": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for limit"
+          },
+          "true": {
+            "throws": "Invalid value for limit"
+          },
+          "x": {
+            "throws": "Invalid value for limit"
+          }
+        }
+      },
+      {
+        "name": "marker",
+        "kind": "word",
+        "required": false,
+        "description": "The marker of the next page of results",
+        "probes": {
+          "7": {
+            "value": {
+              "marker": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "marker": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "marker": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "marker": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_account_offers",
+    "routes": ["/v1/xrpl/account/{address}/offers"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "offers[].seq"
+      },
+      {
+        "step": 0,
+        "path": "offers[].sells"
+      },
+      {
+        "step": 0,
+        "path": "offers[].buys"
+      },
+      {
+        "step": 0,
+        "path": "offers[].funded_ratio"
+      },
+      {
+        "step": 0,
+        "path": "offers[].expired"
+      },
+      {
+        "step": 0,
+        "path": "totals.offer_count"
+      },
+      {
+        "step": 0,
+        "path": "totals.unfunded"
+      },
+      {
+        "step": 0,
+        "path": "marker"
+      }
+    ],
+    "profiles": ["general", "analyst", "market"]
+  },
+  {
+    "id": "xrpl.account_commitments",
+    "network": "xrpl",
+    "title": "XRPL account commitments and deletion blockers",
+    "keywords": {
+      "en": ["commitments", "deletion", "blockers", "deleted", "delete", "blocking"],
+      "es": ["compromisos", "eliminar", "eliminada", "borrar", "impide"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "xrpl-address",
+        "required": true,
+        "description": "The XRPL account address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_account_commitments",
+    "routes": ["/v1/xrpl/account/{address}/commitments"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "deletion_blockers.total"
+      },
+      {
+        "step": 0,
+        "path": "deletion_blockers.lower_bound"
+      },
+      {
+        "step": 0,
+        "path": "owner_reserve_xrp"
+      },
+      {
+        "step": 0,
+        "path": "escrows"
+      },
+      {
+        "step": 0,
+        "path": "payment_channels"
+      },
+      {
+        "step": 0,
+        "path": "checks"
+      },
+      {
+        "step": 0,
+        "path": "tickets"
+      },
+      {
+        "step": 0,
+        "path": "truncated"
+      }
+    ],
+    "profiles": ["general", "analyst"]
+  },
+  {
+    "id": "xrpl.market_pressure",
+    "network": "xrpl",
+    "title": "XRPL market pressure of a currency pair",
+    "keywords": {
+      "en": ["market pressure", "pressure", "buyers or sellers"],
+      "es": ["presión de mercado", "presión", "compradores o vendedores"]
+    },
+    "inputs": [
+      {
+        "name": "base",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The base asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "base": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "base": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "base": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "base": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "quote",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The quote asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "quote": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "quote": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "quote": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "quote": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_pressure",
+    "routes": ["/v1/xrpl/metrics/pressure"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "score"
+      },
+      {
+        "step": 0,
+        "path": "band"
+      },
+      {
+        "step": 0,
+        "path": "spread_bps"
+      },
+      {
+        "step": 0,
+        "path": "mid"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "market"]
+  },
+  {
+    "id": "xrpl.peg",
+    "network": "xrpl",
+    "title": "XRPL stablecoin peg status",
+    "keywords": {
+      "en": ["peg", "depeg", "depegged", "parity"],
+      "es": ["paridad", "desanclado", "desanclar"]
+    },
+    "inputs": [
+      {
+        "name": "asset",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The stablecoin, as CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "against",
+        "kind": "xrpl-asset",
+        "required": false,
+        "description": "The asset to measure the peg against",
+        "probes": {
+          "7": {
+            "value": {
+              "against": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "against": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "against": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "against": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_peg",
+    "routes": ["/v1/xrpl/metrics/peg"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "status"
+      },
+      {
+        "step": 0,
+        "path": "deviation_bps"
+      },
+      {
+        "step": 0,
+        "path": "expected_price"
+      },
+      {
+        "step": 0,
+        "path": "depth_at_peg_50"
+      },
+      {
+        "step": 0,
+        "path": "time_in_band.on_peg_ratio"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "stablecoins"]
+  },
+  {
+    "id": "xrpl.fx_basis",
+    "network": "xrpl",
+    "title": "XRPL stablecoin FX basis",
+    "keywords": {
+      "en": ["fx basis", "basis", "fx", "forex"],
+      "es": ["base fx", "fx", "forex"]
+    },
+    "inputs": [],
+    "tool": "xrpl_metrics_fx_basis",
+    "routes": ["/v1/xrpl/metrics/fx-basis"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "legs[].usd_asset"
+      },
+      {
+        "step": 0,
+        "path": "legs[].usd_asset_currency_ascii"
+      },
+      {
+        "step": 0,
+        "path": "legs[].implied_usd_per_eur"
+      },
+      {
+        "step": 0,
+        "path": "legs[].basis_bps"
+      },
+      {
+        "step": 0,
+        "path": "reference_rate.usd_per_eur"
+      },
+      {
+        "step": 0,
+        "path": "reference_rate.rate_date"
+      },
+      {
+        "step": 0,
+        "path": "warnings"
+      }
+    ],
+    "profiles": ["general", "stablecoins"]
+  },
+  {
+    "id": "xrpl.arbitrage",
+    "network": "xrpl",
+    "title": "XRPL arbitrage gaps between the AMM and the order book",
+    "keywords": {
+      "en": ["arbitrage", "price discrepancies", "discrepancies"],
+      "es": ["arbitraje", "discrepancias de precio", "discrepancias"]
+    },
+    "inputs": [
+      {
+        "name": "base",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The base asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "base": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "base": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "base": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "base": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "quote",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The quote asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "quote": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "quote": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "quote": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "quote": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "includeTriangles",
+        "kind": "boolean",
+        "required": false,
+        "description": "true to include triangular paths",
+        "probes": {
+          "7": {
+            "throws": "Invalid value for includeTriangles"
+          },
+          "a,b": {
+            "throws": "Invalid value for includeTriangles"
+          },
+          "true": {
+            "value": {
+              "includeTriangles": true
+            }
+          },
+          "x": {
+            "throws": "Invalid value for includeTriangles"
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_arbitrage",
+    "routes": ["/v1/xrpl/metrics/arbitrage"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "amm_to_clob.status"
+      },
+      {
+        "step": 0,
+        "path": "amm_to_clob.gap_bps"
+      },
+      {
+        "step": 0,
+        "path": "amm_to_clob.net_quote_profit"
+      },
+      {
+        "step": 0,
+        "path": "clob_to_amm.status"
+      },
+      {
+        "step": 0,
+        "path": "clob_to_amm.gap_bps"
+      },
+      {
+        "step": 0,
+        "path": "clob_to_amm.net_quote_profit"
+      },
+      {
+        "step": 0,
+        "path": "triangles[].path"
+      },
+      {
+        "step": 0,
+        "path": "triangles[].gap_bps"
+      }
+    ],
+    "profiles": ["general", "market"]
+  },
+  {
+    "id": "xrpl.liquidity_stress",
+    "network": "xrpl",
+    "title": "XRPL liquidity stress of a registry stablecoin",
+    "keywords": {
+      "en": ["liquidity stress", "stress"],
+      "es": ["estrés de liquidez", "estrés"]
+    },
+    "inputs": [
+      {
+        "name": "asset",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_liquidity_stress",
+    "routes": ["/v1/xrpl/metrics/liquidity-stress"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "score"
+      },
+      {
+        "step": 0,
+        "path": "band"
+      },
+      {
+        "step": 0,
+        "path": "components[].name"
+      },
+      {
+        "step": 0,
+        "path": "components[].contribution"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "market", "stablecoins"]
+  },
+  {
+    "id": "xrpl.network_metrics",
+    "network": "xrpl",
+    "title": "XRPL network metrics: fees and burn",
+    "keywords": {
+      "en": ["network metrics", "metrics", "burn", "burned", "statistics"],
+      "es": ["métricas de red", "métricas", "quema", "quemado", "estadísticas"]
+    },
+    "inputs": [
+      {
+        "name": "window",
+        "kind": "word",
+        "required": false,
+        "description": "The period to read: 1h, 24h, 7d or 30d",
+        "probes": {
+          "7": {
+            "value": {
+              "window": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "window": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "window": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "window": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_network",
+    "routes": ["/v1/xrpl/metrics/network"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "fee_regime"
+      },
+      {
+        "step": 0,
+        "path": "fee.escalated"
+      },
+      {
+        "step": 0,
+        "path": "fee.open_ledger_fee_drops"
+      },
+      {
+        "step": 0,
+        "path": "fee.ledger_fill_ratio"
+      },
+      {
+        "step": 0,
+        "path": "burn.burned_xrp"
+      },
+      {
+        "step": 0,
+        "path": "window_range.seconds"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "operations"]
+  },
+  {
+    "id": "xrpl.network_history",
+    "network": "xrpl",
+    "title": "XRPL network metrics by day",
+    "keywords": {
+      "en": ["network history", "by day", "daily", "day by day"],
+      "es": ["historial de la red", "por día", "día a día"]
+    },
+    "inputs": [
+      {
+        "name": "window",
+        "kind": "word",
+        "required": false,
+        "description": "The period to read: 30d or 1y",
+        "probes": {
+          "7": {
+            "value": {
+              "window": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "window": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "window": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "window": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_network_history",
+    "routes": ["/v1/xrpl/metrics/network-history"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "window"
+      },
+      {
+        "step": 0,
+        "path": "day_columns"
+      },
+      {
+        "step": 0,
+        "path": "days"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "operations"]
+  },
+  {
+    "id": "xrpl.amm_flow",
+    "network": "xrpl",
+    "title": "XRPL AMM liquidity flow and yield",
+    "keywords": {
+      "en": ["amm flow", "impermanent loss", "flow", "yield", "liquidity providers"],
+      "es": ["flujo amm", "pérdida impermanente", "flujo", "rendimiento", "proveedores de liquidez"]
+    },
+    "inputs": [
+      {
+        "name": "a",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The first asset",
+        "probes": {
+          "7": {
+            "value": {
+              "a": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "a": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "a": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "a": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "b",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The second asset",
+        "probes": {
+          "7": {
+            "value": {
+              "b": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "b": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "b": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "b": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "window",
+        "kind": "word",
+        "required": false,
+        "description": "The period to read: 1h, 24h, 7d or 30d",
+        "probes": {
+          "7": {
+            "value": {
+              "window": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "window": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "window": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "window": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_amm_flow",
+    "routes": ["/v1/xrpl/metrics/amm-flow"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "drain.band"
+      },
+      {
+        "step": 0,
+        "path": "lp_supply.change_pct"
+      },
+      {
+        "step": 0,
+        "path": "yield.lp_vs_hold_pct"
+      },
+      {
+        "step": 0,
+        "path": "yield.impermanent_loss_pct"
+      },
+      {
+        "step": 0,
+        "path": "trading_fee_pct"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "analyst", "market"]
+  },
+  {
+    "id": "xrpl.book_trend",
+    "network": "xrpl",
+    "title": "XRPL order book trend by hour",
+    "keywords": {
+      "en": ["book trend", "hourly", "trend", "evolving", "evolution"],
+      "es": ["tendencia", "por hora", "evoluciona", "evolución"]
+    },
+    "inputs": [
+      {
+        "name": "base",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The base asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "base": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "base": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "base": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "base": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "quote",
+        "kind": "xrpl-asset",
+        "required": true,
+        "description": "The quote asset, XRP or CODE.issuer",
+        "probes": {
+          "7": {
+            "value": {
+              "quote": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "quote": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "quote": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "quote": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "window",
+        "kind": "word",
+        "required": false,
+        "description": "The period to read: 7d, 30d or 1y",
+        "probes": {
+          "7": {
+            "value": {
+              "window": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "window": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "window": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "window": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "figures",
+        "kind": "word",
+        "required": false,
+        "description": "The figures to read, separated by commas",
+        "probes": {
+          "7": {
+            "value": {
+              "figures": ["7"]
+            }
+          },
+          "a,b": {
+            "value": {
+              "figures": ["a", "b"]
+            }
+          },
+          "true": {
+            "value": {
+              "figures": ["true"]
+            }
+          },
+          "x": {
+            "value": {
+              "figures": ["x"]
+            }
+          }
+        }
+      }
+    ],
+    "tool": "xrpl_metrics_book_trend",
+    "routes": ["/v1/xrpl/metrics/book-trend"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "window"
+      },
+      {
+        "step": 0,
+        "path": "profile_columns"
+      },
+      {
+        "step": 0,
+        "path": "hourly_profile"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "market"]
+  },
+  {
+    "id": "solana.latest_slot",
+    "network": "solana",
+    "title": "Latest Solana slot",
+    "keywords": {
+      "en": ["latest slot", "slot", "current slot"],
+      "es": ["último slot", "slot"]
+    },
+    "inputs": [],
+    "tool": "solana_latest_slot",
+    "routes": ["/v1/solana/slot/latest"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "slot"
+      },
+      {
+        "step": 0,
+        "path": "block_time"
+      }
+    ],
+    "profiles": ["general", "analyst", "operations"]
+  },
+  {
+    "id": "solana.network_health",
+    "network": "solana",
+    "title": "Solana network health",
+    "keywords": {
+      "en": ["network health", "health", "healthy", "working properly", "up and running"],
+      "es": ["salud", "sano", "funciona bien"]
+    },
+    "inputs": [],
+    "tool": "solana_network_health",
+    "routes": ["/v1/solana/health"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "status"
+      },
+      {
+        "step": 0,
+        "path": "slot"
+      },
+      {
+        "step": 0,
+        "path": "latency_ms"
+      },
+      {
+        "step": 0,
+        "path": "last_probe_at"
+      }
+    ],
+    "profiles": ["general", "analyst", "operations"]
+  },
+  {
+    "id": "solana.health_history",
+    "network": "solana",
+    "title": "Solana network health history",
+    "keywords": {
+      "en": ["health history", "network health history", "health", "uptime", "downtime", "outages"],
+      "es": ["historial de salud", "de salud", "disponibilidad", "caídas"]
+    },
+    "inputs": [
+      {
+        "name": "window",
+        "kind": "word",
+        "required": false,
+        "description": "The period to read: 1h, 24h or 7d",
+        "probes": {
+          "7": {
+            "value": {
+              "window": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "window": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "window": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "window": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_health_history",
+    "routes": ["/v1/solana/health/history"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "window"
+      },
+      {
+        "step": 0,
+        "path": "buckets[].start"
+      },
+      {
+        "step": 0,
+        "path": "buckets[].uptime_pct"
+      },
+      {
+        "step": 0,
+        "path": "buckets[].avg_latency_ms"
+      }
+    ],
+    "profiles": ["general", "operations"]
+  },
+  {
+    "id": "solana.token",
+    "network": "solana",
+    "title": "Solana token posture",
+    "keywords": {
+      "en": ["token posture", "posture", "token", "risk profile", "mint"],
+      "es": ["token", "postura", "perfil de riesgo", "mint"]
+    },
+    "inputs": [
+      {
+        "name": "mint",
+        "kind": "solana-mint",
+        "required": true,
+        "description": "The token mint address",
+        "probes": {
+          "7": {
+            "value": {
+              "mint": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "mint": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "mint": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "mint": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_token",
+    "routes": ["/v1/solana/token/{mint}"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      },
+      {
+        "step": 0,
+        "path": "decimals"
+      },
+      {
+        "step": 0,
+        "path": "supply"
+      },
+      {
+        "step": 0,
+        "path": "mint_authority"
+      },
+      {
+        "step": 0,
+        "path": "freeze_authority"
+      },
+      {
+        "step": 0,
+        "path": "transfer_fee_pct"
+      },
+      {
+        "step": 0,
+        "path": "permanent_delegate"
+      },
+      {
+        "step": 0,
+        "path": "paused"
+      }
+    ],
+    "profiles": ["general", "analyst"]
+  },
+  {
+    "id": "solana.transfer_readiness",
+    "network": "solana",
+    "title": "Solana SOL or token transfer readiness",
+    "keywords": {
+      "en": ["ready", "readiness", "send", "can send"],
+      "es": ["está lista", "listo", "enviar", "puede enviar"]
+    },
+    "inputs": [
+      {
+        "name": "source",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The sending Solana address",
+        "probes": {
+          "7": {
+            "value": {
+              "source": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "source": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "source": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "source": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destination",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The receiving Solana address",
+        "probes": {
+          "7": {
+            "value": {
+              "destination": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "destination": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "destination": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "destination": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "mint",
+        "kind": "solana-mint-or-sol",
+        "required": true,
+        "description": "The token mint address, or SOL",
+        "probes": {
+          "7": {
+            "value": {
+              "mint": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "mint": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "mint": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "mint": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_transfer_readiness",
+    "routes": ["/v1/solana/transfer-readiness"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      },
+      {
+        "step": 0,
+        "path": "warnings"
+      },
+      {
+        "step": 0,
+        "path": "checks_failed"
+      },
+      {
+        "step": 0,
+        "path": "requires_ata_creation"
+      },
+      {
+        "step": 0,
+        "path": "ata_creation_lamports"
+      },
+      {
+        "step": 0,
+        "path": "net_amount_atomic"
+      },
+      {
+        "step": 0,
+        "path": "destination_kind"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "solana.prepare_transfer",
+    "network": "solana",
+    "title": "Unsigned Solana SOL or token transfer, prepared",
+    "keywords": {
+      "en": ["prepare", "unsigned", "create", "build", "draft"],
+      "es": ["prepara", "preparar", "sin firmar", "crea", "crear"]
+    },
+    "inputs": [
+      {
+        "name": "source",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The sending Solana address",
+        "probes": {
+          "7": {
+            "value": {
+              "source": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "source": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "source": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "source": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "destination",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The receiving Solana address",
+        "probes": {
+          "7": {
+            "value": {
+              "destination": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "destination": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "destination": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "destination": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "mint",
+        "kind": "solana-mint-or-sol",
+        "required": true,
+        "description": "The token mint address, or SOL",
+        "probes": {
+          "7": {
+            "value": {
+              "mint": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "mint": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "mint": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "mint": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_prepare_transfer",
+    "routes": ["/v1/solana/transfer-readiness"],
+    "aliases": [],
+    "prepares": true,
+    "fields": [
+      {
+        "step": 0,
+        "path": "ataCreation.required"
+      },
+      {
+        "step": 0,
+        "path": "ataCreation.lamports"
+      },
+      {
+        "step": 0,
+        "path": "readiness.verdict"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "solana.address_kind",
+    "network": "solana",
+    "title": "Kind of a Solana address",
+    "keywords": {
+      "en": ["kind", "address kind", "type of account", "type of address"],
+      "es": ["tipo", "tipo de dirección", "clase de cuenta", "clase de dirección"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The Solana address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_address_kind",
+    "routes": ["/v1/solana/address/{address}/kind"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "kind"
+      },
+      {
+        "step": 0,
+        "path": "payment_hints"
+      },
+      {
+        "step": 0,
+        "path": "token_owner"
+      },
+      {
+        "step": 0,
+        "path": "is_ata"
+      },
+      {
+        "step": 0,
+        "path": "frozen"
+      }
+    ],
+    "profiles": ["general", "verification"]
+  },
+  {
+    "id": "solana.stablecoin",
+    "network": "solana",
+    "title": "Solana stablecoin check against the registry",
+    "keywords": {
+      "en": ["stablecoin", "registry"],
+      "es": ["stablecoin", "registro"]
+    },
+    "inputs": [
+      {
+        "name": "mint",
+        "kind": "solana-mint",
+        "required": true,
+        "description": "The token mint address",
+        "probes": {
+          "7": {
+            "value": {
+              "mint": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "mint": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "mint": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "mint": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_stablecoin",
+    "routes": ["/v1/solana/stablecoin/{mint}"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "canonical"
+      },
+      {
+        "step": 0,
+        "path": "registry_entry.symbol"
+      },
+      {
+        "step": 0,
+        "path": "registry_entry.issuer_name"
+      },
+      {
+        "step": 0,
+        "path": "posture_matches_registry"
+      },
+      {
+        "step": 0,
+        "path": "posture_differences"
+      }
+    ],
+    "profiles": ["general", "stablecoins"]
+  },
+  {
+    "id": "solana.payment_verify",
+    "network": "solana",
+    "title": "Solana payment verification",
+    "keywords": {
+      "en": [
+        "verify",
+        "verification",
+        "delivered",
+        "actually receive",
+        "receive",
+        "received",
+        "confirm"
+      ],
+      "es": ["verifica", "verificar", "comprobar", "comprueba", "recibió", "confirma"]
+    },
+    "inputs": [
+      {
+        "name": "signature",
+        "kind": "base58-signature",
+        "required": true,
+        "description": "The transaction signature",
+        "probes": {
+          "7": {
+            "value": {
+              "signature": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "signature": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "signature": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "signature": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "recipient",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The Solana address that received the payment",
+        "probes": {
+          "7": {
+            "value": {
+              "recipient": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "recipient": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "recipient": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "recipient": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "mint",
+        "kind": "solana-mint-or-sol",
+        "required": true,
+        "description": "The token mint address, or SOL",
+        "probes": {
+          "7": {
+            "value": {
+              "mint": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "mint": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "mint": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "mint": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "decimal",
+        "required": true,
+        "description": "The amount, as a decimal number",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "reference",
+        "kind": "solana-address",
+        "required": false,
+        "description": "The reference key of the payment",
+        "probes": {
+          "7": {
+            "value": {
+              "reference": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "reference": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "reference": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "reference": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "source",
+        "kind": "solana-address",
+        "required": false,
+        "description": "The sending Solana address",
+        "probes": {
+          "7": {
+            "value": {
+              "source": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "source": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "source": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "source": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_payment_verify",
+    "routes": ["/v1/solana/payment/verify"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "failure_code"
+      },
+      {
+        "step": 0,
+        "path": "delivered.value"
+      },
+      {
+        "step": 0,
+        "path": "excess.value"
+      },
+      {
+        "step": 0,
+        "path": "slot"
+      },
+      {
+        "step": 0,
+        "path": "settled_at"
+      }
+    ],
+    "profiles": ["general", "payments", "verification"]
+  },
+  {
+    "id": "solana.fee_readiness",
+    "network": "solana",
+    "title": "Solana fee readiness of an account",
+    "keywords": {
+      "en": ["fee readiness", "readiness", "afford", "cover fees"],
+      "es": ["pagar las comisiones", "le alcanza"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The Solana address that pays the fees",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "transactionCount",
+        "kind": "integer",
+        "required": false,
+        "description": "How many transactions to cover",
+        "probes": {
+          "7": {
+            "value": {
+              "transactionCount": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for transactionCount"
+          },
+          "true": {
+            "throws": "Invalid value for transactionCount"
+          },
+          "x": {
+            "throws": "Invalid value for transactionCount"
+          }
+        }
+      },
+      {
+        "name": "signatures",
+        "kind": "integer",
+        "required": false,
+        "description": "How many signatures each transaction needs",
+        "probes": {
+          "7": {
+            "value": {
+              "signatures": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for signatures"
+          },
+          "true": {
+            "throws": "Invalid value for signatures"
+          },
+          "x": {
+            "throws": "Invalid value for signatures"
+          }
+        }
+      }
+    ],
+    "tool": "solana_fee_readiness",
+    "routes": ["/v1/solana/account/{address}/fee-readiness"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "account_kind"
+      },
+      {
+        "step": 0,
+        "path": "required_fee_sol"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      },
+      {
+        "step": 0,
+        "path": "warnings"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "solana.token_hygiene",
+    "network": "solana",
+    "title": "Solana token account hygiene",
+    "keywords": {
+      "en": ["token hygiene", "hygiene", "junk", "empty token accounts", "empty accounts"],
+      "es": ["higiene", "basura", "vacías", "cuentas de token"]
+    },
+    "inputs": [
+      {
+        "name": "address",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The Solana wallet address",
+        "probes": {
+          "7": {
+            "value": {
+              "address": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "address": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "address": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "address": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_token_hygiene",
+    "routes": ["/v1/solana/account/{address}/token-hygiene"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      },
+      {
+        "step": 0,
+        "path": "closable_accounts"
+      },
+      {
+        "step": 0,
+        "path": "reclaimable_rent_sol"
+      },
+      {
+        "step": 0,
+        "path": "delegated_accounts"
+      },
+      {
+        "step": 0,
+        "path": "frozen_accounts"
+      },
+      {
+        "step": 0,
+        "path": "truncated"
+      }
+    ],
+    "profiles": ["general", "verification"]
+  },
+  {
+    "id": "solana.x402_preflight",
+    "network": "solana",
+    "title": "Solana x402 payment preflight",
+    "keywords": {
+      "en": ["x402", "preflight"],
+      "es": ["x402", "preflight"]
+    },
+    "inputs": [
+      {
+        "name": "asset",
+        "kind": "solana-mint",
+        "required": true,
+        "description": "The token mint of the payment",
+        "probes": {
+          "7": {
+            "value": {
+              "asset": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "asset": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "asset": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "asset": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "amount",
+        "kind": "digits",
+        "required": true,
+        "description": "The amount in base units, digits only",
+        "probes": {
+          "7": {
+            "value": {
+              "amount": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "amount": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "amount": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "amount": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "payTo",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The Solana address that receives the payment",
+        "probes": {
+          "7": {
+            "value": {
+              "payTo": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "payTo": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "payTo": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "payTo": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "payer",
+        "kind": "solana-address",
+        "required": true,
+        "description": "The Solana address that pays",
+        "probes": {
+          "7": {
+            "value": {
+              "payer": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "payer": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "payer": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "payer": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_x402_preflight",
+    "routes": ["/v1/solana/x402/preflight"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "blockers"
+      },
+      {
+        "step": 0,
+        "path": "warnings"
+      },
+      {
+        "step": 0,
+        "path": "readiness.verdict"
+      }
+    ],
+    "profiles": ["general", "payments"]
+  },
+  {
+    "id": "solana.transaction_expiry",
+    "network": "solana",
+    "title": "Solana transaction expiry",
+    "keywords": {
+      "en": ["expired", "expiry", "blockhash", "still valid"],
+      "es": ["caducó", "caducidad", "blockhash", "vigente"]
+    },
+    "inputs": [
+      {
+        "name": "signature",
+        "kind": "base58-signature",
+        "required": true,
+        "description": "The transaction signature",
+        "probes": {
+          "7": {
+            "value": {
+              "signature": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "signature": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "signature": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "signature": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "blockhash",
+        "kind": "base58-32",
+        "required": true,
+        "description": "The recent blockhash of the transaction",
+        "probes": {
+          "7": {
+            "throws": "Invalid value for blockhash"
+          },
+          "a,b": {
+            "throws": "Invalid value for blockhash"
+          },
+          "true": {
+            "throws": "Invalid value for blockhash"
+          },
+          "x": {
+            "throws": "Invalid value for blockhash"
+          }
+        }
+      },
+      {
+        "name": "lastValidBlockHeight",
+        "kind": "integer",
+        "required": false,
+        "description": "The last valid block height",
+        "probes": {
+          "7": {
+            "value": {
+              "lastValidBlockHeight": 7
+            }
+          },
+          "a,b": {
+            "throws": "Invalid value for lastValidBlockHeight"
+          },
+          "true": {
+            "throws": "Invalid value for lastValidBlockHeight"
+          },
+          "x": {
+            "throws": "Invalid value for lastValidBlockHeight"
+          }
+        }
+      }
+    ],
+    "tool": "solana_transaction_expiry",
+    "routes": ["/v1/solana/transaction/expiry"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "verdict"
+      },
+      {
+        "step": 0,
+        "path": "blockhash_valid"
+      }
+    ],
+    "profiles": ["general", "verification"]
+  },
+  {
+    "id": "solana.fee_regime",
+    "network": "solana",
+    "title": "Solana fee regime",
+    "keywords": {
+      "en": ["fee regime", "regime", "congested", "congestion"],
+      "es": ["régimen de comisiones", "régimen", "congestionada", "congestión"]
+    },
+    "inputs": [],
+    "tool": "solana_metrics_fee_regime",
+    "routes": ["/v1/solana/metrics/fee-regime"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "fee_regime"
+      },
+      {
+        "step": 0,
+        "path": "load_regime"
+      },
+      {
+        "step": 0,
+        "path": "slot_rate_regime"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "operations"]
+  },
+  {
+    "id": "solana.stablecoin_supply",
+    "network": "solana",
+    "title": "Solana stablecoin supply change",
+    "keywords": {
+      "en": ["stablecoin supply change", "supply change", "net change", "minted", "burned"],
+      "es": ["cambio del suministro", "cambio neto", "emitido", "quemado"]
+    },
+    "inputs": [
+      {
+        "name": "mint",
+        "kind": "solana-mint",
+        "required": true,
+        "description": "The token mint address",
+        "probes": {
+          "7": {
+            "value": {
+              "mint": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "mint": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "mint": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "mint": "x"
+            }
+          }
+        }
+      },
+      {
+        "name": "window",
+        "kind": "word",
+        "required": false,
+        "description": "The period to read: 1h, 24h, 7d or 30d",
+        "probes": {
+          "7": {
+            "value": {
+              "window": "7"
+            }
+          },
+          "a,b": {
+            "value": {
+              "window": "a,b"
+            }
+          },
+          "true": {
+            "value": {
+              "window": "true"
+            }
+          },
+          "x": {
+            "value": {
+              "window": "x"
+            }
+          }
+        }
+      }
+    ],
+    "tool": "solana_metrics_stablecoin_supply",
+    "routes": ["/v1/solana/metrics/stablecoin-supply"],
+    "aliases": [],
+    "prepares": false,
+    "fields": [
+      {
+        "step": 0,
+        "path": "net_change.value"
+      },
+      {
+        "step": 0,
+        "path": "window_range.from_time"
+      },
+      {
+        "step": 0,
+        "path": "window_range.to_time"
+      },
+      {
+        "step": 0,
+        "path": "reasons"
+      }
+    ],
+    "profiles": ["general", "stablecoins"]
+  }
+]

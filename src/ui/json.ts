@@ -22,6 +22,8 @@ export interface TurnRecord {
   readonly missing?: readonly string[];
   /** The refusal, failure or no-candidate line of a turn that did not run a plan. */
   readonly error?: string;
+  /** The three suggestions of a turn with no candidate or a greeting, in English. */
+  readonly suggestions?: readonly string[];
 }
 
 /** What surrounds the turn: the response mode, the requests that ended during it and the credits before it. */
@@ -96,6 +98,7 @@ function endMembers(record: TurnRecord): Members {
     missing_inputs: record.missing ?? null,
     error: record.error ?? failureCode(record.outcome),
     disclaimer: DISCLAIMER,
+    suggestions: record.suggestions ?? null,
   };
 }
 

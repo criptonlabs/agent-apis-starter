@@ -32,13 +32,27 @@ export type InputKind =
   | "base58-32"
   | "word";
 
+/** A text in both languages of the interface. */
+export interface Localized {
+  readonly en: string;
+  readonly es: string;
+}
+
+/** A list of texts in both languages of the interface. */
+export interface LocalizedList {
+  readonly en: readonly string[];
+  readonly es: readonly string[];
+}
+
 export interface InputSpec {
   /** The kit tool's input name, such as `address` or `destinationTag`. */
   readonly name: string;
   readonly required: boolean;
   readonly kind: InputKind;
-  /** Shown in a missing-input question and in the model's list. */
+  /** Shown in a missing-input question and in the model's list; the English text. */
   readonly description: string;
+  /** The description in both languages; `description` is its English text. */
+  readonly descriptions: Localized;
 }
 
 export type QuestionInputs = Readonly<Record<string, string>>;
@@ -65,9 +79,15 @@ export interface QuestionType {
   /** `<network>.<name>`, such as `xrpl.fee`. */
   readonly id: string;
   readonly network: NetworkId;
-  /** One line, such as "XRPL fee tiers and congestion". */
+  /** The id of the topic that holds the type. */
+  readonly topic: string;
+  /** One line, such as "XRPL fee tiers and congestion"; the English title. */
   readonly title: string;
-  readonly keywords: { readonly en: readonly string[]; readonly es: readonly string[] };
+  /** The title in both languages; `title` is its English text. */
+  readonly titles: Localized;
+  /** Sample questions in both languages. */
+  readonly examples: LocalizedList;
+  readonly keywords: LocalizedList;
   readonly inputs: readonly InputSpec[];
   readonly plan: readonly PlanStep[];
   /** Routes with the same body as a planned one, covered without a call. */
@@ -89,6 +109,7 @@ export const required = (name: string, kind: InputKind, description: string): In
   required: true,
   kind,
   description,
+  descriptions: { en: description, es: description },
 });
 
 /** An optional input. */
@@ -97,6 +118,7 @@ export const optional = (name: string, kind: InputKind, description: string): In
   required: false,
   kind,
   description,
+  descriptions: { en: description, es: description },
 });
 
 /** Field references to the first plan step, one per path. */
@@ -105,10 +127,10 @@ export const fieldsOf = (...paths: readonly string[]): readonly FieldRef[] =>
 
 /** The inputs whose tool schema expects a number, a text list or a boolean, and the ones that are checked as they are. */
 export interface Conversions {
-  readonly numbers?: readonly string[];
-  readonly lists?: readonly string[];
-  readonly booleans?: readonly string[];
-  readonly blockhashes?: readonly string[];
+  readonly numbers?: readonly string[] | undefined;
+  readonly lists?: readonly string[] | undefined;
+  readonly booleans?: readonly string[] | undefined;
+  readonly blockhashes?: readonly string[] | undefined;
 }
 
 /** A question input that the starter refuses before any request; the code is the one the runner reports. */

@@ -16,7 +16,7 @@ import {
   fakeCreditToken,
   installFetch,
   json,
-  listLine,
+  listingOf,
   llmRoute,
   OPENROUTER_CHAT,
   FAKE_KEY,
@@ -258,11 +258,11 @@ describe("Profiles", () => {
       env: { AGENT_PROFILE: "trading" },
       types: OPERATIONS,
     },
-  ])("Profile from the environment: $name", async ({ argv, env, types }) => {
+  ])("[5.2a] Profile from the environment: $name", async ({ argv, env, types }) => {
     Object.assign(process.env, env);
     const { code, out, err } = await run(argv);
 
-    expect(out).toBe(types.map(listLine).join("\n"));
+    expect(out).toBe(listingOf(types));
     expect(err).toBe("");
     expect(seen.requests).toEqual([]);
     expect(code).toBe(0);

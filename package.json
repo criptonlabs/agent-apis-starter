@@ -10,6 +10,7 @@
     "configure": "node src/configure.ts",
     "terminal-image": "node scripts/terminal-svg.ts",
     "orbi-image": "node scripts/orbi-svg.ts",
+    "evaluate": "node scripts/evaluate.ts",
     "version-packages": "changeset version && vp fmt CHANGELOG.md package.json",
     "agent": "node --env-file-if-exists=.env src/agent.ts",
     "typecheck": "tsc --noEmit",
@@ -19,10 +20,11 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.103",
-    "@criptonlabs/agent-apis-solana": "^0.6.1",
-    "@criptonlabs/agent-apis-xrpl": "^0.6.1",
+    "@criptonlabs/agent-apis-solana": "^0.6.3",
+    "@criptonlabs/agent-apis-xrpl": "^0.6.3",
     "@modelcontextprotocol/server": "2.5.0",
-    "ai": "^7.1.4"
+    "ai": "^7.1.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0",

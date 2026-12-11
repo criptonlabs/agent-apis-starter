@@ -1,7 +1,9 @@
 import { PassThrough } from "node:stream";
+import { setTimeout as delay } from "node:timers/promises";
+import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vite-plus/test";
 import type { OptionView } from "../src/resolve/options.ts";
-import { createInputReader } from "../src/ui/keys.ts";
+import { CANCELLED, createInputReader } from "../src/ui/keys.ts";
 import type { TerminalOutput } from "../src/ui/view.ts";
 import { HIDE_CURSOR, SHOW_CURSOR } from "./helpers/palette-sequences.ts";
 
@@ -128,7 +130,7 @@ describe("Line reader stays linear", () => {
     const elapsed = performance.now() - started;
     reader.close();
 
-    expect(read?.length).toBe(4096 * 1024);
+    expect(typeof read === "string" ? read.length : undefined).toBe(4096 * 1024);
     // One second: a slow or busy runner passes, a quadratic pass does not.
     expect(elapsed).toBeLessThan(1_000);
   });
@@ -190,4 +192,101 @@ describe("Menu with a character other than the view's own glyphs is appended", (
       expect(moved.endsWith("\n")).toBe(true);
     },
   );
+});
+
+/** What a read gave within `ms`, or `TIMED_OUT`, so a missing behavior fails instead of hanging. */
+const TIMED_OUT = "timed out" as const;
+async function within<T>(read: Promise<T>, ms = 1_500): Promise<T | typeof TIMED_OUT> {
+  return Promise.race([read, delay<typeof TIMED_OUT>(ms, TIMED_OUT)]);
+}
+
+/** A reader on a recorded input and a terminal that keeps every write. */
+function readerOf(): {
+  readonly input: ReturnType<typeof inputOf>;
+  readonly written: string[];
+  readonly reader: ReturnType<typeof createInputReader>;
+} {
+  const input = inputOf();
+  const { terminal, written } = terminalOf(() => false);
+  return { input, written, reader: createInputReader(input, terminal, "truecolor") };
+}
+
+describe("[5.4a] Menu left with Ctrl+C or Esc gives cancel", () => {
+  const NONE_CLOSING = "Pick a question type › none";
+
+  it.each([
+    { name: "Ctrl+C", key: "\u0003" },
+    { name: "Esc", key: "\u001b" },
+  ])(
+    "[5.4a] Menu left with $name gives cancel, leaves raw mode and closes with none",
+    async ({ key }) => {
+      const { input, written, reader } = readerOf();
+      const result = reader.menu(OPTIONS);
+      input.write(key);
+
+      expect(await within(result)).toBe("cancel");
+      expectRestored(input, written);
+      expect(stripVTControlCharacters(written.join(""))).toContain(NONE_CLOSING);
+      reader.close();
+    },
+  );
+
+  it("[5.4a] Menu left with None of these gives none", async () => {
+    const { input, written, reader } = readerOf();
+    const result = reader.menu(OPTIONS);
+    input.write(`${String.fromCodePoint(0x1b)}[A`);
+    await new Promise((resolve) => setImmediate(resolve));
+    input.write("\r");
+
+    expect(await within(result)).toBe("none");
+    expectRestored(input, written);
+    reader.close();
+  });
+
+  it("[5.4a] The reader has no onStop: the menu's Ctrl+C is not wired to the run's stop", () => {
+    const { reader } = readerOf();
+
+    expect(reader).not.toHaveProperty("onStop");
+    reader.close();
+  });
+});
+
+describe("[5.4a] cancel() resolves an open line read with the cancel marker", () => {
+  it("[5.4a] cancel() resolves the open read with CANCELLED", async () => {
+    const { input, reader } = readerOf();
+    expect(reader).toHaveProperty("cancel");
+    const read = reader.line("ask  ");
+    reader.cancel();
+    const got = await within(read);
+
+    expect(got).toBe(CANCELLED);
+    // A line prompt is read in cooked mode: raw mode is never set.
+    expect(input.modes).toEqual([]);
+    reader.close();
+  });
+
+  it("[5.4a] after cancel(), the next read gets the next typed line", async () => {
+    const { input, reader } = readerOf();
+    expect(reader).toHaveProperty("cancel");
+    const first = reader.line("ask  ");
+    reader.cancel();
+    expect(await within(first)).toBe(CANCELLED);
+    const second = reader.line("ask  ");
+    input.write("hello\n");
+
+    expect(await within(second)).toBe("hello");
+    expect(input.modes).toEqual([]);
+    reader.close();
+  });
+
+  it("[5.4a] cancel() with no open read leaves the next read as it is", async () => {
+    const { input, reader } = readerOf();
+    expect(reader).toHaveProperty("cancel");
+    reader.cancel();
+    const read = reader.line("ask  ");
+    input.write("hello\n");
+
+    expect(await within(read)).toBe("hello");
+    reader.close();
+  });
 });

@@ -81,7 +81,7 @@ describe("Piped output is plain", () => {
 });
 
 describe("The mascot in a pipe", () => {
-  it("The mascot in a pipe: a chat of three turns", async () => {
+  it("[5.2a] The mascot in a pipe: a chat of three turns", async () => {
     installFetch({ ...FEE_ROUTE, ...SOLANA_HEALTH_ROUTE });
     const written: string[] = [];
     const { code, out, err } = await runWith(["  "], ["xrpl fee now", TIE, "2"], {
@@ -165,7 +165,7 @@ describe("Plain view in a terminal without colors", () => {
 });
 
 describe("Interrupt without a terminal", () => {
-  it("Interrupt without a terminal: the turn ends whole and the next line is not read", async () => {
+  it("[5.2a] Interrupt without a terminal: the turn ends whole and the next line is not read", async () => {
     const controller = new AbortController();
     installFetch(stoppingFee(controller));
     const { code, out } = await runWith([], ["xrpl fee now", "xrpl fee now"], {

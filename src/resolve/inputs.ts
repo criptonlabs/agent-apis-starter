@@ -1,5 +1,5 @@
 import { DIGITS } from "../catalog/types.ts";
-import type { InputSpec, QuestionInputs, QuestionType } from "../catalog/types.ts";
+import type { InputKind, InputSpec, QuestionInputs, QuestionType } from "../catalog/types.ts";
 import type { NetworkAdapter, NetworkId } from "../networks/types.ts";
 import { plainWord, withoutNetworkPhrases } from "./network-phrases.ts";
 
@@ -369,17 +369,25 @@ function mapped(kind: string, value: string, adapters: readonly NetworkAdapter[]
   return kind === "xrpl-currency" ? splitAsset(id).code : id;
 }
 
+/** The result of a kind's check: the value as the input takes it, or the kind that it failed. */
+export type CheckResult =
+  | { readonly ok: true; readonly value: string }
+  | { readonly ok: false; readonly reason: "format"; readonly kind: InputKind };
+
 /**
- * The value as the input takes it, or undefined when it fails the check of the input's kind. An
- * asset name of the input's network is replaced by its id first.
+ * The value as the input takes it, or the format reason when it fails the check of the input's
+ * kind. An asset name of the input's network is replaced by its id first.
  */
 export function checkedInput(
   input: InputSpec,
   value: string,
   adapters: readonly NetworkAdapter[],
-): string | undefined {
+): CheckResult {
   const text = mapped(input.kind, value, adapters);
-  return passes(input.kind, text, adapters) ? text : undefined;
+  if (!passes(input.kind, text, adapters)) {
+    return { ok: false, reason: "format", kind: input.kind };
+  }
+  return { ok: true, value: text };
 }
 
 /**

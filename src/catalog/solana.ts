@@ -14,32 +14,8 @@ import {
   onOneLine,
   refusalsOnOneLine,
 } from "./format.ts";
-import {
-  fieldsOf,
-  forward,
-  optional,
-  required,
-  type Conversions,
-  type InputSpec,
-  type ProfileId,
-  type QuestionType,
-} from "./types.ts";
-
-interface Entry {
-  readonly name: string;
-  readonly keywords: QuestionType["keywords"];
-  readonly title: string;
-  readonly tool: string;
-  readonly routes: readonly string[];
-  readonly inputs?: readonly InputSpec[];
-  readonly conversions?: Conversions;
-  /** The tool returns an unsigned transaction. */
-  readonly prepares?: true;
-  readonly fields: readonly string[];
-  readonly conclude: QuestionType["conclude"];
-  readonly refusals?: QuestionType["refusals"];
-  readonly profiles?: readonly ProfileId[];
-}
+import { bundledCatalog, catalogTypes, type CodeEntry, type ToolEntry } from "./load.ts";
+import type { QuestionType } from "./types.ts";
 
 const first = (results: readonly unknown[]): unknown => results[0];
 const lines = (...parts: readonly (string | readonly string[])[]): string =>
@@ -141,304 +117,48 @@ const concludeStablecoinSupply = (results: readonly unknown[]): string => {
   return `Solana stablecoin supply change: net change ${text(r, "net_change.value")}, from ${text(r, "window_range.from_time")} to ${text(r, "window_range.to_time")}. Reasons: ${list(r, "reasons")}.`;
 };
 
-function solanaType(entry: Entry): QuestionType {
-  const id = `solana.${entry.name}`;
-  return {
-    id,
-    network: "solana",
-    title: entry.title,
-    keywords: entry.keywords,
-    inputs: entry.inputs ?? [],
-    plan: [
-      {
-        tool: entry.tool,
-        routes: entry.routes.map((route) => `/v1/solana/${route}`),
-        input: forward(entry.conversions),
-        ...(entry.prepares === true ? { prepares: true } : {}),
-      },
-    ],
-    fields: fieldsOf(...entry.fields),
-    conclude: onOneLine(entry.conclude),
-    ...(entry.refusals === undefined ? {} : { refusals: refusalsOnOneLine(entry.refusals) }),
-    profiles: ["general", ...(entry.profiles ?? [])],
-  };
-}
+export const SOLANA_CODE: Readonly<Record<string, CodeEntry>> = {
+  "solana.latest_slot": { conclude: onOneLine(concludeLatestSlot) },
+  "solana.network_health": { conclude: onOneLine(concludeNetworkHealth) },
+  "solana.health_history": { conclude: onOneLine(concludeHealthHistory) },
+  "solana.token": { conclude: onOneLine(concludeToken) },
+  "solana.transfer_readiness": { conclude: onOneLine(concludeTransferReadiness) },
+  "solana.prepare_transfer": {
+    conclude: onOneLine(concludePrepareTransfer),
+    refusals: refusalsOnOneLine(prepareTransferRefusals),
+  },
+  "solana.address_kind": { conclude: onOneLine(concludeAddressKind) },
+  "solana.stablecoin": { conclude: onOneLine(concludeStablecoin) },
+  "solana.payment_verify": { conclude: onOneLine(concludePaymentVerify) },
+  "solana.fee_readiness": { conclude: onOneLine(concludeFeeReadiness) },
+  "solana.token_hygiene": { conclude: onOneLine(concludeTokenHygiene) },
+  "solana.x402_preflight": { conclude: onOneLine(concludeX402Preflight) },
+  "solana.transaction_expiry": { conclude: onOneLine(concludeTransactionExpiry) },
+  "solana.fee_regime": { conclude: onOneLine(concludeFeeRegime) },
+  "solana.stablecoin_supply": { conclude: onOneLine(concludeStablecoinSupply) },
+};
 
-const address = (name: string, description: string): InputSpec =>
-  required(name, "solana-address", description);
-const mint = required("mint", "solana-mint", "The token mint address");
-const mintOrSol = required("mint", "solana-mint-or-sol", "The token mint address, or SOL");
-const amount = required("amount", "decimal", "The amount, as a decimal number");
-const window = (description: string): InputSpec => optional("window", "word", description);
-const transfer: readonly InputSpec[] = [
-  address("source", "The sending Solana address"),
-  address("destination", "The receiving Solana address"),
-  mintOrSol,
-  amount,
-];
+export const SOLANA_TOOLS: Readonly<Record<string, ToolEntry>> = {
+  solana_latest_slot: { routes: ["slot/latest"] },
+  solana_network_health: { routes: ["health"] },
+  solana_health_history: { routes: ["health/history"] },
+  solana_token: { routes: ["token/{mint}"] },
+  solana_transfer_readiness: { routes: ["transfer-readiness"] },
+  solana_prepare_transfer: { routes: ["transfer-readiness"], prepares: true },
+  solana_address_kind: { routes: ["address/{address}/kind"] },
+  solana_stablecoin: { routes: ["stablecoin/{mint}"] },
+  solana_payment_verify: { routes: ["payment/verify"] },
+  solana_fee_readiness: { routes: ["account/{address}/fee-readiness"] },
+  solana_token_hygiene: { routes: ["account/{address}/token-hygiene"] },
+  solana_x402_preflight: { routes: ["x402/preflight"] },
+  solana_transaction_expiry: { routes: ["transaction/expiry"] },
+  solana_metrics_fee_regime: { routes: ["metrics/fee-regime"] },
+  solana_metrics_stablecoin_supply: { routes: ["metrics/stablecoin-supply"] },
+};
 
-export const SOLANA_TYPES: readonly QuestionType[] = [
-  solanaType({
-    name: "latest_slot",
-    keywords: { en: ["latest slot", "slot", "current slot"], es: ["último slot", "slot"] },
-    conclude: concludeLatestSlot,
-    title: "Latest Solana slot",
-    tool: "solana_latest_slot",
-    routes: ["slot/latest"],
-    fields: ["slot", "block_time"],
-    profiles: ["analyst", "operations"],
-  }),
-  solanaType({
-    name: "network_health",
-    keywords: {
-      en: ["network health", "health", "healthy", "working properly", "up and running"],
-      es: ["salud", "sano", "funciona bien"],
-    },
-    conclude: concludeNetworkHealth,
-    title: "Solana network health",
-    tool: "solana_network_health",
-    routes: ["health"],
-    fields: ["status", "slot", "latency_ms", "last_probe_at"],
-    profiles: ["analyst", "operations"],
-  }),
-  solanaType({
-    name: "health_history",
-    keywords: {
-      en: ["health history", "network health history", "health", "uptime", "downtime", "outages"],
-      es: ["historial de salud", "de salud", "disponibilidad", "caídas"],
-    },
-    conclude: concludeHealthHistory,
-    title: "Solana network health history",
-    tool: "solana_health_history",
-    routes: ["health/history"],
-    inputs: [window("The period to read: 1h, 24h or 7d")],
-    fields: ["window", "buckets[].start", "buckets[].uptime_pct", "buckets[].avg_latency_ms"],
-    profiles: ["operations"],
-  }),
-  solanaType({
-    name: "token",
-    keywords: {
-      en: ["token posture", "posture", "token", "risk profile", "mint"],
-      es: ["token", "postura", "perfil de riesgo", "mint"],
-    },
-    conclude: concludeToken,
-    title: "Solana token posture",
-    tool: "solana_token",
-    routes: ["token/{mint}"],
-    inputs: [mint],
-    fields: [
-      "verdict",
-      "reasons",
-      "decimals",
-      "supply",
-      "mint_authority",
-      "freeze_authority",
-      "transfer_fee_pct",
-      "permanent_delegate",
-      "paused",
-    ],
-    profiles: ["analyst"],
-  }),
-  solanaType({
-    name: "transfer_readiness",
-    keywords: {
-      en: ["ready", "readiness", "send", "can send"],
-      es: ["está lista", "listo", "enviar", "puede enviar"],
-    },
-    conclude: concludeTransferReadiness,
-    title: "Solana SOL or token transfer readiness",
-    tool: "solana_transfer_readiness",
-    routes: ["transfer-readiness"],
-    inputs: transfer,
-    fields: [
-      "verdict",
-      "reasons",
-      "warnings",
-      "checks_failed",
-      "requires_ata_creation",
-      "ata_creation_lamports",
-      "net_amount_atomic",
-      "destination_kind",
-    ],
-    profiles: ["payments"],
-  }),
-  solanaType({
-    name: "prepare_transfer",
-    keywords: {
-      en: ["prepare", "unsigned", "create", "build", "draft"],
-      es: ["prepara", "preparar", "sin firmar", "crea", "crear"],
-    },
-    conclude: concludePrepareTransfer,
-    refusals: prepareTransferRefusals,
-    title: "Unsigned Solana SOL or token transfer, prepared",
-    tool: "solana_prepare_transfer",
-    routes: ["transfer-readiness"],
-    inputs: transfer,
-    prepares: true,
-    fields: ["ataCreation.required", "ataCreation.lamports", "readiness.verdict"],
-    profiles: ["payments"],
-  }),
-  solanaType({
-    name: "address_kind",
-    keywords: {
-      en: ["kind", "address kind", "type of account", "type of address"],
-      es: ["tipo", "tipo de dirección", "clase de cuenta", "clase de dirección"],
-    },
-    conclude: concludeAddressKind,
-    title: "Kind of a Solana address",
-    tool: "solana_address_kind",
-    routes: ["address/{address}/kind"],
-    inputs: [address("address", "The Solana address")],
-    fields: ["kind", "payment_hints", "token_owner", "is_ata", "frozen"],
-    profiles: ["verification"],
-  }),
-  solanaType({
-    name: "stablecoin",
-    keywords: { en: ["stablecoin", "registry"], es: ["stablecoin", "registro"] },
-    conclude: concludeStablecoin,
-    title: "Solana stablecoin check against the registry",
-    tool: "solana_stablecoin",
-    routes: ["stablecoin/{mint}"],
-    inputs: [mint],
-    fields: [
-      "canonical",
-      "registry_entry.symbol",
-      "registry_entry.issuer_name",
-      "posture_matches_registry",
-      "posture_differences",
-    ],
-    profiles: ["stablecoins"],
-  }),
-  solanaType({
-    name: "payment_verify",
-    keywords: {
-      en: [
-        "verify",
-        "verification",
-        "delivered",
-        "actually receive",
-        "receive",
-        "received",
-        "confirm",
-      ],
-      es: ["verifica", "verificar", "comprobar", "comprueba", "recibió", "confirma"],
-    },
-    conclude: concludePaymentVerify,
-    title: "Solana payment verification",
-    tool: "solana_payment_verify",
-    routes: ["payment/verify"],
-    inputs: [
-      required("signature", "base58-signature", "The transaction signature"),
-      address("recipient", "The Solana address that received the payment"),
-      mintOrSol,
-      amount,
-      optional("reference", "solana-address", "The reference key of the payment"),
-      optional("source", "solana-address", "The sending Solana address"),
-    ],
-    fields: ["verdict", "failure_code", "delivered.value", "excess.value", "slot", "settled_at"],
-    profiles: ["payments", "verification"],
-  }),
-  solanaType({
-    name: "fee_readiness",
-    keywords: {
-      en: ["fee readiness", "readiness", "afford", "cover fees"],
-      es: ["pagar las comisiones", "le alcanza"],
-    },
-    conclude: concludeFeeReadiness,
-    title: "Solana fee readiness of an account",
-    tool: "solana_fee_readiness",
-    routes: ["account/{address}/fee-readiness"],
-    inputs: [
-      address("address", "The Solana address that pays the fees"),
-      optional("transactionCount", "integer", "How many transactions to cover"),
-      optional("signatures", "integer", "How many signatures each transaction needs"),
-    ],
-    conversions: { numbers: ["transactionCount", "signatures"] },
-    fields: ["verdict", "account_kind", "required_fee_sol", "reasons", "warnings"],
-    profiles: ["payments"],
-  }),
-  solanaType({
-    name: "token_hygiene",
-    keywords: {
-      en: ["token hygiene", "hygiene", "junk", "empty token accounts", "empty accounts"],
-      es: ["higiene", "basura", "vacías", "cuentas de token"],
-    },
-    conclude: concludeTokenHygiene,
-    title: "Solana token account hygiene",
-    tool: "solana_token_hygiene",
-    routes: ["account/{address}/token-hygiene"],
-    inputs: [address("address", "The Solana wallet address")],
-    fields: [
-      "verdict",
-      "reasons",
-      "closable_accounts",
-      "reclaimable_rent_sol",
-      "delegated_accounts",
-      "frozen_accounts",
-      "truncated",
-    ],
-    profiles: ["verification"],
-  }),
-  solanaType({
-    name: "x402_preflight",
-    keywords: { en: ["x402", "preflight"], es: ["x402", "preflight"] },
-    conclude: concludeX402Preflight,
-    title: "Solana x402 payment preflight",
-    tool: "solana_x402_preflight",
-    routes: ["x402/preflight"],
-    inputs: [
-      required("asset", "solana-mint", "The token mint of the payment"),
-      required("amount", "digits", "The amount in base units, digits only"),
-      address("payTo", "The Solana address that receives the payment"),
-      address("payer", "The Solana address that pays"),
-    ],
-    fields: ["verdict", "blockers", "warnings", "readiness.verdict"],
-    profiles: ["payments"],
-  }),
-  solanaType({
-    name: "transaction_expiry",
-    keywords: {
-      en: ["expired", "expiry", "blockhash", "still valid"],
-      es: ["caducó", "caducidad", "blockhash", "vigente"],
-    },
-    conclude: concludeTransactionExpiry,
-    title: "Solana transaction expiry",
-    tool: "solana_transaction_expiry",
-    routes: ["transaction/expiry"],
-    inputs: [
-      required("signature", "base58-signature", "The transaction signature"),
-      required("blockhash", "base58-32", "The recent blockhash of the transaction"),
-      optional("lastValidBlockHeight", "integer", "The last valid block height"),
-    ],
-    conversions: { numbers: ["lastValidBlockHeight"], blockhashes: ["blockhash"] },
-    fields: ["verdict", "blockhash_valid"],
-    profiles: ["verification"],
-  }),
-  solanaType({
-    name: "fee_regime",
-    keywords: {
-      en: ["fee regime", "regime", "congested", "congestion"],
-      es: ["régimen de comisiones", "régimen", "congestionada", "congestión"],
-    },
-    conclude: concludeFeeRegime,
-    title: "Solana fee regime",
-    tool: "solana_metrics_fee_regime",
-    routes: ["metrics/fee-regime"],
-    fields: ["fee_regime", "load_regime", "slot_rate_regime", "reasons"],
-    profiles: ["operations"],
-  }),
-  solanaType({
-    name: "stablecoin_supply",
-    keywords: {
-      en: ["stablecoin supply change", "supply change", "net change", "minted", "burned"],
-      es: ["cambio del suministro", "cambio neto", "emitido", "quemado"],
-    },
-    conclude: concludeStablecoinSupply,
-    title: "Solana stablecoin supply change",
-    tool: "solana_metrics_stablecoin_supply",
-    routes: ["metrics/stablecoin-supply"],
-    inputs: [mint, window("The period to read: 1h, 24h, 7d or 30d")],
-    fields: ["net_change.value", "window_range.from_time", "window_range.to_time", "reasons"],
-    profiles: ["stablecoins"],
-  }),
-];
+export const SOLANA_TYPES: readonly QuestionType[] = catalogTypes(
+  bundledCatalog(),
+  "solana",
+  SOLANA_CODE,
+  SOLANA_TOOLS,
+);

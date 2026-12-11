@@ -3,6 +3,7 @@ import { generateText, jsonSchema } from "ai";
 import type { ToolSet } from "ai";
 import { PROFILE_DESCRIPTIONS, PROFILES, profileOf } from "./catalog/profiles.ts";
 import type { ProfileId } from "./catalog/types.ts";
+import type { Language } from "./dialogue/language.ts";
 import { envFiles } from "./env-files.ts";
 import type { EnvFiles } from "./env-files.ts";
 import { setEnvValues } from "./env-text.ts";
@@ -182,11 +183,23 @@ function chooseModel(
   });
 }
 
-/** What the set-up asks for: the LLM and the profile. */
+/** What `AGENT_LANGUAGE` holds: empty follows the system, else a language. */
+type LanguageText = "" | Language;
+
+/** What the set-up asks for: the LLM, the profile and the language. */
 interface Answers {
   readonly llm: LlmSettings;
   readonly profile: ProfileId;
+  readonly language: LanguageText;
 }
+
+/** The choices of the language question, in menu order. */
+const LANGUAGE_CHOICES: readonly LanguageText[] = ["", "en", "es"];
+const LANGUAGE_MENU: readonly string[] = [
+  "1) From the system (LC_ALL, LANG)",
+  "2) English",
+  "3) Español",
+];
 
 /** The menu of profiles, one line each, numbered from 1. */
 function profileMenu(): readonly string[] {
@@ -210,6 +223,29 @@ async function askProfile(setup: Setup, current: ProfileId): Promise<ProfileId> 
   });
 }
 
+/** The choice that `AGENT_LANGUAGE` holds now; a value that is none of them is no current choice. */
+function currentLanguage(stored: string): LanguageText {
+  return LANGUAGE_CHOICES.find((choice) => choice === stored) ?? "";
+}
+
+/** The language whose menu number is the answer; only the listed numbers count. */
+function languageAt(answer: string): LanguageText | undefined {
+  return LANGUAGE_CHOICES.find((_, index) => String(index + 1) === answer);
+}
+
+async function askLanguage(setup: Setup, stored: string): Promise<LanguageText> {
+  for (const line of LANGUAGE_MENU) setup.io.out(line);
+  const current = currentLanguage(stored);
+  const fallback = LANGUAGE_CHOICES.indexOf(current) + 1;
+  const question = `Choose a language, 1 to ${LANGUAGE_CHOICES.length} [${fallback}]: `;
+  return askUntilValid(setup, question, false, (answer): Check<LanguageText> => {
+    const language = answer === "" ? current : languageAt(answer);
+    return language === undefined
+      ? { problem: `Type a number from 1 to ${LANGUAGE_CHOICES.length}.` }
+      : { value: language };
+  });
+}
+
 async function askSettings(
   setup: Setup,
   current: LlmSettings,
@@ -223,20 +259,22 @@ async function askSettings(
 }
 
 /** What each setting line holds: a value that equals the default is empty, so that it follows the default. */
-function fileValues({ llm, profile }: Answers): Record<string, string> {
+function fileValues({ llm, profile, language }: Answers): Record<string, string> {
   return {
     LLM_BASE_URL: llm.baseURL === DEFAULT_LLM_BASE_URL ? "" : llm.baseURL,
     LLM_API_KEY: llm.apiKey ?? "",
     LLM_MODEL: llm.model === DEFAULT_LLM_MODEL ? "" : llm.model,
     AGENT_PROFILE: profile === "general" ? "" : profile,
+    AGENT_LANGUAGE: language,
   };
 }
 
 /** The values to write: every one for a new file, else those whose effective setting changes. */
 function valuesToWrite(before: Before, after: Answers, hadEnv: boolean): Record<string, string> {
   const old: Record<string, string> = {
-    ...fileValues({ llm: before.llm, profile: "general" }),
+    ...fileValues({ llm: before.llm, profile: "general", language: "" }),
     AGENT_PROFILE: before.profileText,
+    AGENT_LANGUAGE: before.languageText,
   };
   const entries = Object.entries(fileValues(after));
   return Object.fromEntries(entries.filter(([name, value]) => !hadEnv || old[name] !== value));
@@ -338,7 +376,9 @@ async function checkLlm(io: Io, settings: LlmSettings): Promise<boolean> {
 
 function shellOverrides(shell: Setup["shell"]): string[] {
   return Object.keys(shell).filter(
-    (name) => (name.startsWith("LLM_") || name === "AGENT_PROFILE") && (shell[name] ?? "") !== "",
+    (name) =>
+      (name.startsWith("LLM_") || name === "AGENT_PROFILE" || name === "AGENT_LANGUAGE") &&
+      (shell[name] ?? "") !== "",
   );
 }
 
@@ -362,6 +402,8 @@ interface Before {
   readonly llm: LlmSettings;
   /** The text of `AGENT_PROFILE`, empty for unset or `general`. */
   readonly profileText: string;
+  /** The text of `AGENT_LANGUAGE` as `.env` holds it, empty for unset. */
+  readonly languageText: string;
 }
 
 interface EnvState {
@@ -376,6 +418,15 @@ interface EnvState {
 /** The profile text of `.env`, where `general` and unset are the same empty value. */
 function profileTextOf(value: string | undefined): string {
   return value === undefined || value === "general" ? "" : value;
+}
+
+/** The settings that the stored values of `.env` give. */
+function beforeOf(stored: Readonly<Record<string, string | undefined>>): Before {
+  return {
+    llm: readLlmSettings(stored),
+    profileText: profileTextOf(stored.AGENT_PROFILE),
+    languageText: stored.AGENT_LANGUAGE ?? "",
+  };
 }
 
 /** `CRIPTON_API_URL` as the agent reads it: the shell's value when set, else the one in `.env`. */
@@ -399,13 +450,9 @@ async function loadEnv({ interactive, files, io, shell }: Setup): Promise<number
   }
   const text = env?.text ?? (await files.readExample()) ?? "";
   const stored = parseEnv(env?.text ?? "");
-  const current = {
-    llm: readLlmSettings(stored),
-    profileText: profileTextOf(stored.AGENT_PROFILE),
-  };
   return {
     text,
-    current,
+    current: beforeOf(stored),
     exists: env !== undefined,
     apiUrl: apiUrlOf(shell, stored),
   };
@@ -417,7 +464,8 @@ async function configure(setup: Setup): Promise<number> {
   setup.io.out(INTRO);
   const asked = await askSettings(setup, state.current.llm, state.apiUrl);
   const profile = await askProfile(setup, profileOf(state.current.profileText) ?? "general");
-  const values = valuesToWrite(state.current, { llm: asked, profile }, state.exists);
+  const language = await askLanguage(setup, state.current.languageText);
+  const values = valuesToWrite(state.current, { llm: asked, profile, language }, state.exists);
   const saved = await saveChanges(setup, state.text, values);
   if (typeof saved === "number") return saved;
   // Both checks run, even when the first fails.
@@ -426,7 +474,7 @@ async function configure(setup: Setup): Promise<number> {
   return finish(setup, api && llm);
 }
 
-/** Asks about the LLM and the profile, writes `.env`, checks the API and the LLM, and resolves to the exit code. */
+/** Asks about the LLM, the profile and the language, writes `.env`, checks the API and the LLM, and resolves to the exit code. */
 export async function runConfigure(setup: Setup): Promise<number> {
   const io = printableIo(setup.io);
   try {

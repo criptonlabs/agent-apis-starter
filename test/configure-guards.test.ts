@@ -122,12 +122,14 @@ async function configure(
     shell,
     io: { out: (text) => void out.push(text), err: (text) => void err.push(text) },
   });
+  // Every scripted answer was taken by a question.
+  expect(pending).toEqual([]);
   return { code, out, err, asked };
 }
 
 describe("What configure prints is escaped", () => {
   it("escapes a shell variable name on out", async () => {
-    const { out, code } = await configure(["", fakeOpenRouterKey(), "", ""], undefined, {
+    const { out, code } = await configure(["", fakeOpenRouterKey(), "", "", ""], undefined, {
       [`LLM_X${ESC}[2J`]: "1",
     });
 
@@ -137,7 +139,7 @@ describe("What configure prints is escaped", () => {
 
   it("escapes a typed model name on err", async () => {
     llmAnswer = answersWithText;
-    const { err, code } = await configure(["", fakeOpenRouterKey(), `m${ESC}[31m`, ""]);
+    const { err, code } = await configure(["", fakeOpenRouterKey(), `m${ESC}[31m`, "", ""]);
 
     expect(err).toEqual([
       "LLM: m\\u001b[31m did not call a tool. Set LLM_MODEL to a model that can call tools.",
@@ -148,15 +150,15 @@ describe("What configure prints is escaped", () => {
 
   it("escapes a model name of .env in a question, on one line", async () => {
     const env = `LLM_MODEL="m${ESC}[31m\\nnext"\n`;
-    const { asked } = await configure(["", fakeOpenRouterKey(), "", ""], env);
+    const { asked } = await configure(["", fakeOpenRouterKey(), "", "", ""], env);
 
-    expect(asked.at(-2)).toBe("LLM_MODEL [m\\u001b[31m next]: ");
+    expect(asked.at(-3)).toBe("LLM_MODEL [m\\u001b[31m next]: ");
   });
 });
 
 describe("Shell overrides", () => {
   it("names none when the shell sets no LLM value", async () => {
-    const { out } = await configure(["", fakeOpenRouterKey(), "", ""], undefined, {
+    const { out } = await configure(["", fakeOpenRouterKey(), "", "", ""], undefined, {
       LLM_MODEL: undefined,
       LLM_BASE_URL: "",
     });
@@ -171,7 +173,7 @@ describe("Accepted base URL", () => {
     { name: "a localhost http URL", url: "http://localhost:8080/v1" },
     { name: "an https URL that holds http: in its path", url: "https://llm.example.com/http:/v1" },
   ])("accepts $name with no warning", async ({ url }) => {
-    const { err, code } = await configure(["3", url, fakeOpenRouterKey(), "test-model", ""]);
+    const { err, code } = await configure(["3", url, fakeOpenRouterKey(), "test-model", "", ""]);
 
     expect(err).toEqual([]);
     expect(urls).toContain(`${url}/chat/completions`);
@@ -184,7 +186,7 @@ describe("Confirmation of a change", () => {
 
   it.each(["yesterday", "nay", "no yes", "y es"])("declines on %j", async (answer) => {
     const { err, code } = await configure(
-      ["", fakeOpenRouterKey(), "new-model", "", answer],
+      ["", fakeOpenRouterKey(), "new-model", "", "", answer],
       ENV_WITH_MODEL,
     );
 
@@ -195,7 +197,7 @@ describe("Confirmation of a change", () => {
 
 describe("Refusals end with exit code 1", () => {
   it("a value that .env cannot hold", async () => {
-    const { err, code } = await configure(["", "made#up'\"`key", "", ""]);
+    const { err, code } = await configure(["", "made#up'\"`key", "", "", ""]);
 
     expect(err).toEqual([".env cannot hold LLM_API_KEY: edit it by hand."]);
     expect(code).toBe(1);
@@ -203,7 +205,7 @@ describe("Refusals end with exit code 1", () => {
 
   it("an API refusal with no invitation prints only its line", async () => {
     apiAnswer = rateLimited;
-    const { err, code } = await configure(["", fakeOpenRouterKey(), "", ""]);
+    const { err, code } = await configure(["", fakeOpenRouterKey(), "", "", ""]);
 
     expect(err).toHaveLength(2);
     expect(err[0]).toMatch(/^rate-limited: /);

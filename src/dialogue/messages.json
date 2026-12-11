@@ -1,0 +1,194 @@
+{
+  "en": {
+    "ready": "Ready. Ask me about {networks}.",
+    "chatStarted": "Chat started. Type /help for the commands. End it with /exit or Ctrl+D (Ctrl+Z, then Enter, on Windows).",
+    "readyHint": "/help for commands · Ctrl+D to quit",
+    "nextHint": "Ask another question, /help, or Ctrl+D to quit",
+    "optionPrompt": "Option number:",
+    "optionFormat": "Type the number of an option, from 1 to {count}.",
+    "requiredPrompt": "{description}:",
+    "optionalPrompt": "{description} (optional, Enter to skip):",
+    "formatWithExample": "{format} Example: {example}",
+    "attemptsUsed": "Three values were not valid, so this question was left.",
+    "cancelled": "Cancelled.",
+    "nothingToCancel": "Nothing to cancel.",
+    "nothingToGoBack": "Nothing to go back to.",
+    "unknownCommand": "Unknown command. Commands: {commands}.",
+    "noCandidate": "I found no question type for that. Try one of these:",
+    "noCandidateChat": "Type /topics to see every question, or /help.",
+    "noCandidateCommandLine": "List the question types with `pnpm agent --list` and run one with `pnpm agent --type <id>`.",
+    "greeting": "Hi. I answer questions about {networks} with the Criptonlabs Agent APIs. Try one of these:",
+    "networksBoth": "XRPL and Solana",
+    "commands": "Commands: {commands}.",
+    "helpIntro": "Ask in your own words. These commands also work:",
+    "helpHelp": "this help",
+    "helpTopics": "the questions I can answer, by topic",
+    "helpCancel": "leave the current question (also Esc then Enter, or Ctrl+C)",
+    "helpBack": "go back to the previous input",
+    "helpExit": "end the chat (also Ctrl+D)",
+    "listHeading": "{topic} ({count})",
+    "listExample": "Example: {example}",
+    "listRoutes": "Routes: {routes}",
+    "format": {
+      "xrpl-address": {
+        "format": "An XRPL classic address: it starts with r, has 25 to 35 characters and a valid checksum.",
+        "example": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+      },
+      "solana-address": {
+        "format": "A Solana address: base58 characters that decode to 32 bytes.",
+        "example": "11111111111111111111111111111111"
+      },
+      "xrpl-asset": {
+        "format": "XRP in capitals, RLUSD in any case, or CODE.issuer: a 3-character or 40-hexadecimal code other than XRP, a dot, and an XRPL classic address with a valid checksum.",
+        "example": "RLUSD"
+      },
+      "xrpl-asset-or-mpt": {
+        "format": "XRP in capitals, RLUSD in any case, CODE.issuer (a 3-character or 40-hexadecimal code other than XRP, a dot, and an XRPL classic address), or an MPT issuance id (48 hexadecimal characters).",
+        "example": "XRP"
+      },
+      "solana-mint": {
+        "format": "USDC or EURC in any case, or a token mint address: base58 characters that decode to 32 bytes.",
+        "example": "USDC"
+      },
+      "solana-mint-or-sol": {
+        "format": "SOL in capitals, USDC or EURC in any case, or a token mint address: base58 characters that decode to 32 bytes.",
+        "example": "SOL"
+      },
+      "xrpl-currency": {
+        "format": "XRP, RLUSD, a 3-character code (letters, digits or ?!@#$%^&*<>(){}[]|), or 40 hexadecimal characters other than XRP's.",
+        "example": "RLUSD"
+      },
+      "decimal": {
+        "format": "A number: digits, and for decimals a dot with digits on both sides, with no sign, exponent or thousands separator.",
+        "example": "12.5"
+      },
+      "digits": {
+        "format": "A whole number in the token's smallest unit: digits only.",
+        "example": "1000000"
+      },
+      "integer": {
+        "format": "A whole number: digits only, up to 9007199254740991.",
+        "example": "10"
+      },
+      "boolean": {
+        "format": "true or false.",
+        "example": "true"
+      },
+      "hex64": {
+        "format": "64 hexadecimal characters.",
+        "example": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+      },
+      "hex48": {
+        "format": "48 hexadecimal characters.",
+        "example": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+      },
+      "base58-signature": {
+        "format": "A Solana transaction signature: 64 bytes in base58.",
+        "example": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "base58-32": {
+        "format": "A Solana blockhash: base58 characters that decode to 32 bytes.",
+        "example": "11111111111111111111111111111111"
+      },
+      "word": {
+        "format": "One word with no spaces, at most 128 characters."
+      }
+    }
+  },
+  "es": {
+    "ready": "Listo. Pregúntame sobre {networks}.",
+    "chatStarted": "Chat iniciado. Escribe /help para ver los comandos. Termínalo con /exit o Ctrl+D (Ctrl+Z y luego Enter en Windows).",
+    "readyHint": "/help para los comandos · Ctrl+D para salir",
+    "nextHint": "Haz otra pregunta, /help, o Ctrl+D para salir",
+    "optionPrompt": "Número de opción:",
+    "optionFormat": "Escribe el número de una opción, del 1 al {count}.",
+    "requiredPrompt": "{description}:",
+    "optionalPrompt": "{description} (opcional, Enter para omitir):",
+    "formatWithExample": "{format} Ejemplo: {example}",
+    "attemptsUsed": "Tres valores no eran válidos, así que se dejó esta pregunta.",
+    "cancelled": "Cancelado.",
+    "nothingToCancel": "No hay nada que cancelar.",
+    "nothingToGoBack": "No hay nada a lo que volver.",
+    "unknownCommand": "Comando desconocido. Comandos: {commands}.",
+    "noCandidate": "No encontré un tipo de pregunta para eso. Prueba una de estas:",
+    "noCandidateChat": "Escribe /topics para ver todas las preguntas, o /help.",
+    "noCandidateCommandLine": "Lista los tipos de pregunta con `pnpm agent --list` y ejecuta uno con `pnpm agent --type <id>`.",
+    "greeting": "Hola. Respondo preguntas sobre {networks} con las Agent APIs de Criptonlabs. Prueba una de estas:",
+    "networksBoth": "XRPL y Solana",
+    "commands": "Comandos: {commands}.",
+    "helpIntro": "Pregunta con tus palabras. También funcionan estos comandos:",
+    "helpHelp": "esta ayuda",
+    "helpTopics": "las preguntas que puedo responder, por tema",
+    "helpCancel": "deja la pregunta actual (también Esc y luego Enter, o Ctrl+C)",
+    "helpBack": "vuelve a la entrada anterior",
+    "helpExit": "termina el chat (también Ctrl+D)",
+    "listHeading": "{topic} ({count})",
+    "listExample": "Ejemplo: {example}",
+    "listRoutes": "Rutas: {routes}",
+    "format": {
+      "xrpl-address": {
+        "format": "Una dirección clásica de XRPL: empieza por r, tiene de 25 a 35 caracteres y una suma de control válida.",
+        "example": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+      },
+      "solana-address": {
+        "format": "Una dirección de Solana: caracteres base58 que decodifican a 32 bytes.",
+        "example": "11111111111111111111111111111111"
+      },
+      "xrpl-asset": {
+        "format": "XRP en mayúsculas, RLUSD en mayúsculas o minúsculas, o CODIGO.emisor: un código de 3 caracteres o de 40 hexadecimales que no sea XRP, un punto y una dirección clásica de XRPL con suma de control válida.",
+        "example": "RLUSD"
+      },
+      "xrpl-asset-or-mpt": {
+        "format": "XRP en mayúsculas, RLUSD en mayúsculas o minúsculas, CODIGO.emisor (un código de 3 caracteres o de 40 hexadecimales que no sea XRP, un punto y una dirección clásica de XRPL), o un id de emisión MPT (48 caracteres hexadecimales).",
+        "example": "XRP"
+      },
+      "solana-mint": {
+        "format": "USDC o EURC en mayúsculas o minúsculas, o la dirección del mint de un token: caracteres base58 que decodifican a 32 bytes.",
+        "example": "USDC"
+      },
+      "solana-mint-or-sol": {
+        "format": "SOL en mayúsculas, USDC o EURC en mayúsculas o minúsculas, o la dirección del mint de un token: caracteres base58 que decodifican a 32 bytes.",
+        "example": "SOL"
+      },
+      "xrpl-currency": {
+        "format": "XRP, RLUSD, un código de 3 caracteres (letras, dígitos o ?!@#$%^&*<>(){}[]|), o 40 caracteres hexadecimales que no sean los de XRP.",
+        "example": "RLUSD"
+      },
+      "decimal": {
+        "format": "Un número: dígitos y, para decimales, un punto con dígitos a ambos lados, sin signo, exponente ni separador de miles.",
+        "example": "12.5"
+      },
+      "digits": {
+        "format": "Un número entero en la unidad mínima del token: solo dígitos.",
+        "example": "1000000"
+      },
+      "integer": {
+        "format": "Un número entero: solo dígitos, hasta 9007199254740991.",
+        "example": "10"
+      },
+      "boolean": {
+        "format": "true o false.",
+        "example": "true"
+      },
+      "hex64": {
+        "format": "64 caracteres hexadecimales.",
+        "example": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+      },
+      "hex48": {
+        "format": "48 caracteres hexadecimales.",
+        "example": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+      },
+      "base58-signature": {
+        "format": "Una firma de transacción de Solana: 64 bytes en base58.",
+        "example": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "base58-32": {
+        "format": "Un blockhash de Solana: caracteres base58 que decodifican a 32 bytes.",
+        "example": "11111111111111111111111111111111"
+      },
+      "word": {
+        "format": "Una palabra sin espacios, de 128 caracteres como máximo."
+      }
+    }
+  }
+}

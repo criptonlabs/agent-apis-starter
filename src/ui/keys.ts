@@ -17,24 +17,30 @@ import {
 } from "./render.ts";
 import type { Depth, TerminalOutput } from "./view.ts";
 
+/** The cancel marker: what a line read gives when `cancel()` ends it (D2, D-OP7). */
+export const CANCELLED: unique symbol = Symbol("cancelled");
+
+/** A line, the end of the input (undefined), or a read ended by `cancel()`. */
+export type LineRead = string | undefined | typeof CANCELLED;
+
 /** The styled view's only reader of `input`: cooked mode, but while an option menu is open. */
 export interface InputReader {
   /** Writes the prompt, then reads one line in cooked mode; undefined when the input ends. */
-  line(prompt: string): Promise<string | undefined>;
+  line(prompt: string): Promise<LineRead>;
   /**
-   * Raw mode is on while the menu is open and off when it closes, on every path. `"none"` is Esc or
-   * `None of these`; undefined is the end of the input or a Ctrl+C.
+   * Raw mode is on while the menu is open and off when it closes, on every path. `"none"` is the
+   * `None of these` row; `"cancel"` is Esc or Ctrl+C; undefined is the end of the input or the run's stop.
    */
-  menu(options: readonly OptionView[]): Promise<OptionView | "none" | undefined>;
+  menu(options: readonly OptionView[]): Promise<MenuResult>;
+  /** Ends the open line read with `CANCELLED`; nothing when no read is open. */
+  cancel(): void;
   /** Any chunk that arrives while no prompt is open. */
   onInput(listener: () => void): void;
-  /** Ctrl+C read as a key inside the menu. */
-  onStop(listener: () => void): void;
   /** Removes the listeners, leaves raw mode and the cursor as they were, and pauses the input. */
   close(): void;
 }
 
-type MenuResult = OptionView | "none" | undefined;
+export type MenuResult = OptionView | "none" | "cancel" | undefined;
 
 const ESC = String.fromCodePoint(0x1b);
 const HIDE_CURSOR = `${ESC}[?25l`;
@@ -45,7 +51,7 @@ const DIGIT = /^[1-9]$/u;
 
 type Move =
   | { readonly kind: "highlight"; readonly index: number }
-  | { readonly kind: "choose" | "leave" | "stop" };
+  | { readonly kind: "choose" | "cancel" };
 
 /** The move of a digit key: the option it names, or undefined when the menu has none. */
 function digitMove(count: number, str: string | undefined): Move | undefined {
@@ -62,13 +68,13 @@ function keyMove(
   key: Key | undefined,
 ): Move | undefined {
   const rows = count + 1;
-  if (key?.ctrl === true) return key.name === "c" ? { kind: "stop" } : undefined;
+  if (key?.ctrl === true) return key.name === "c" ? { kind: "cancel" } : undefined;
   const named = new Map<string | undefined, Move>([
     ["up", { kind: "highlight", index: (highlighted + rows - 1) % rows }],
     ["down", { kind: "highlight", index: (highlighted + 1) % rows }],
     ["return", { kind: "choose" }],
     ["enter", { kind: "choose" }],
-    ["escape", { kind: "leave" }],
+    ["escape", { kind: "cancel" }],
   ]);
   return named.get(key?.name) ?? digitMove(count, str);
 }
@@ -88,10 +94,9 @@ interface State {
   readonly depth: Depth;
   readonly decoder: StringDecoder;
   readonly inputListeners: (() => void)[];
-  readonly stopListeners: (() => void)[];
   /** The run's stop: an open menu closes when it is aborted. */
   readonly stop: AbortSignal | undefined;
-  waiting: ((line: string | undefined) => void) | undefined;
+  waiting: ((line: LineRead) => void) | undefined;
   menu: OpenMenu | undefined;
   finishMenu: ((result: MenuResult) => void) | undefined;
   pending: string;
@@ -158,7 +163,7 @@ function closeMenu(state: State, menu: OpenMenu, result: MenuResult): void {
   const finish = state.finishMenu;
   state.menu = undefined;
   state.finishMenu = undefined;
-  const chosen = result === undefined || result === "none" ? undefined : result;
+  const chosen = typeof result === "object" ? result : undefined;
   try {
     state.terminal.write(closingText(state, menu, chosen));
   } finally {
@@ -175,10 +180,7 @@ function onKey(state: State, menu: OpenMenu, str: string | undefined, key: Key |
   const move = keyMove(menu.options.length, menu.highlighted, str, key);
   if (move === undefined) return;
   if (move.kind === "highlight") return highlight(state, menu, move.index);
-  if (move.kind === "choose") return closeMenu(state, menu, chosenOf(menu));
-  if (move.kind === "leave") return closeMenu(state, menu, "none");
-  closeMenu(state, menu, undefined);
-  for (const listener of state.stopListeners) listener();
+  closeMenu(state, menu, move.kind === "choose" ? chosenOf(menu) : "cancel");
 }
 
 function openMenu(
@@ -213,13 +215,22 @@ function readMenu(state: State, options: readonly OptionView[]): Promise<MenuRes
   return new Promise((resolve) => openMenu(state, options, resolve));
 }
 
-function readLine(state: State, prompt: string): Promise<string | undefined> {
+function readLine(state: State, prompt: string): Promise<LineRead> {
   if (state.ended || state.closed) return Promise.resolve(undefined);
   return new Promise((resolve) => {
     state.pending = "";
     state.waiting = resolve;
     state.terminal.write(prompt);
   });
+}
+
+/** Ends the open line read with the cancel marker; what was typed of it is dropped. */
+function cancelLine(state: State): void {
+  const waiting = state.waiting;
+  if (waiting === undefined) return;
+  state.waiting = undefined;
+  state.pending = "";
+  waiting(CANCELLED);
 }
 
 /** Gives the first complete line of the pending text to the waiting prompt; the rest is dropped. */
@@ -287,7 +298,6 @@ export function createInputReader(
     depth,
     decoder: new StringDecoder("utf8"),
     inputListeners: [],
-    stopListeners: [],
     stop,
     waiting: undefined,
     menu: undefined,
@@ -309,8 +319,8 @@ export function createInputReader(
   return {
     line: (prompt) => readLine(state, prompt),
     menu: (options) => readMenu(state, options),
+    cancel: () => cancelLine(state),
     onInput: (listener) => void state.inputListeners.push(listener),
-    onStop: (listener) => void state.stopListeners.push(listener),
     close: () => {
       if (state.closed) return;
       try {

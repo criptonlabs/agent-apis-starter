@@ -1,6 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { Wallet } from "xrpl";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { messagesFor } from "../src/dialogue/messages.ts";
+import type { InputKind } from "../src/catalog/types.ts";
 import { NO_LLM_LINE } from "../src/llm-settings.ts";
 import { solana } from "../src/networks/solana.ts";
 import { xrpl } from "../src/networks/xrpl.ts";
@@ -12,6 +14,7 @@ import {
   apiPaths,
   apiRequests,
   CHAT_STARTED,
+  CHAT_STARTED_ES,
   chatRequests,
   answerOf,
   DEFAULT_MODEL,
@@ -28,8 +31,10 @@ import {
   optionLine,
   planOf,
   recorded,
+  quietTerminal,
   run,
   runInTerminal,
+  runWith,
   seen,
   sentBodies,
   SOLANA_API,
@@ -42,6 +47,7 @@ import {
 } from "./helpers/agent-run.ts";
 import type { Answer, Json, Routes } from "./helpers/agent-run.ts";
 import { randomBase58 } from "./helpers/base58.ts";
+import { withBadChecksum } from "./helpers/checked.ts";
 import { startNode } from "./helpers/fake-node.ts";
 import {
   settled,
@@ -381,7 +387,7 @@ describe("Agent run", () => {
     expect(code).toBe(0);
   });
 
-  it("Questions on both networks in one chat", async () => {
+  it("[5.2a] Questions on both networks in one chat", async () => {
     const xrplAddress = "rnCTVAkZhHvvDFC6UQwHyih9Zy4ikDGBaA";
     const solanaAddress = fixtureAddress("<address-2>");
     installFetch({
@@ -468,7 +474,7 @@ describe("Printed text", () => {
 });
 
 describe("Agent chat", () => {
-  it("Starts without a question and ends with the input", async () => {
+  it("[5.2a] Starts without a question and ends with the input", async () => {
     const { code, out, err } = await run([]);
 
     expect(err).toBe(CHAT_STARTED);
@@ -477,7 +483,29 @@ describe("Agent chat", () => {
     expect(seen.requests).toHaveLength(0);
   });
 
-  it("Starts with a blank question", async () => {
+  it("[5.2a] Spanish chat keeps the plan in English: the first err line is the Spanish chat line", async () => {
+    Object.assign(process.env, { AGENT_LANGUAGE: "es", NO_COLOR: "1" });
+    installFetch({ [`${XRPL_API}/fee`]: json(recorded("xrpl", "fee")) });
+    const { code } = await runWith([], ["xrpl fee now"], {
+      interactive: true,
+      terminal: quietTerminal(),
+    });
+
+    expect(seen.err[0]).toBe(CHAT_STARTED_ES);
+    expect(seen.err[0]).toContain("/help");
+    expect(seen.err[0]).toContain("/exit");
+    expect(code).toBe(0);
+  });
+
+  it("[5.2a] A piped chat under AGENT_LANGUAGE=es starts with the English chat line", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    const { code, err } = await run([]);
+
+    expect(err).toBe(CHAT_STARTED);
+    expect(code).toBe(0);
+  });
+
+  it("[5.2a] Starts with a blank question", async () => {
     installFetch(modelAnswers(choosesNone));
     const { code, out } = await run(["  "], [QUESTION]);
 
@@ -486,7 +514,7 @@ describe("Agent chat", () => {
     expect(code).toBe(0);
   });
 
-  it("Answers each line and skips the blank ones", async () => {
+  it("[5.2a] Answers each line and skips the blank ones", async () => {
     installFetch(modelAnswers(choosesNone, choosesNone));
     const { code, out } = await run([], ["", "Question 1", "   ", "Question 2", ""]);
 
@@ -547,7 +575,7 @@ describe("Agent chat", () => {
     expect(sent).toEqual(expected);
   });
 
-  it("reads every answer from the chat's one line reader", async () => {
+  it("[5.2a] reads every answer from the chat's one line reader", async () => {
     installFetch({
       ...modelAnswers(choosesNone),
       ...FEE_ROUTE,
@@ -962,7 +990,7 @@ describe("Word input that is too long", () => {
     "--input",
     `marker=${marker}`,
   ];
-  const REFUSED = "Invalid value for the input marker of xrpl.account_lines.";
+  const REFUSED = `Invalid value for the input marker of xrpl.account_lines: ${messagesFor("en").formatLine("word")}`;
 
   it.each([
     { name: "129 characters", marker: "m".repeat(129) },
@@ -1115,7 +1143,7 @@ function secretsIn(text: string, secrets: Readonly<Record<string, readonly strin
 }
 
 describe("Cost of each planned route in a run", () => {
-  it("Price index read once", async () => {
+  it("[5.2a] Price index read once", async () => {
     enablePayments();
     enableCredits();
     // A throwaway key generated in memory; never written, logged or funded.
@@ -1607,6 +1635,73 @@ describe("Routes and cost of each turn of a plan", () => {
   });
 });
 
+describe("Input value refused with its format", () => {
+  const SUMMARY_ID = "xrpl.account_summary";
+  const lineFor = (name: string, id: string, kind: InputKind): string =>
+    `Invalid value for the input ${name} of ${id}: ${messagesFor("en").formatLine(kind)}`;
+  const summaryWith = (address: string): string[] => [
+    "--type",
+    SUMMARY_ID,
+    "--input",
+    `address=${address}`,
+  ];
+  const BAD_SUM = withBadChecksum(Wallet.generate().classicAddress);
+
+  it.each([
+    { name: "a value of the wrong shape", language: "en", address: "nope" },
+    { name: "a value of the wrong shape, in Spanish", language: "es", address: "nope" },
+    { name: "a well-shaped address with a bad checksum", language: "en", address: BAD_SUM },
+    { name: "the same, in Spanish", language: "es", address: BAD_SUM },
+  ])("refuses $name with the English format line and no value", async ({ language, address }) => {
+    process.env.AGENT_LANGUAGE = language;
+    installFetch({});
+    const { code, out } = await run(summaryWith(address));
+
+    expect(seen.err).toEqual([lineFor("address", SUMMARY_ID, "xrpl-address")]);
+    expect(seen.err.join("\n")).not.toContain(address);
+    expect(seen.err.join("\n")).toContain("rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh");
+    expect(out).toBe("");
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(1);
+  });
+
+  it.each(["en", "es"])(
+    "gives the secret line, not the format line, to a seed given as the address, under %s",
+    async (language) => {
+      process.env.AGENT_LANGUAGE = language;
+      const seed = xrplSeed("secp256k1");
+      const { code, out } = await run(summaryWith(seed));
+
+      expect(seen.err).toEqual([
+        "--input address holds what looks like an XRPL family seed. Never paste a secret into an input.",
+      ]);
+      expect(seen.err.join("\n")).not.toContain("Invalid value");
+      expect(seen.err.join("\n")).not.toContain(seed);
+      expect(out).toBe("");
+      expect(seen.requests).toEqual([]);
+      expect(code).toBe(1);
+    },
+  );
+
+  it("refuses a word input with the format of a word and no example, never the value", async () => {
+    const marker = "has a space";
+    const { code } = await run([
+      "--type",
+      "xrpl.account_lines",
+      "--input",
+      `address=${PAYMENT.source}`,
+      "--input",
+      `marker=${marker}`,
+    ]);
+
+    expect(seen.err).toEqual([lineFor("marker", "xrpl.account_lines", "word")]);
+    expect(seen.err.join("\n")).not.toContain(marker);
+    expect(seen.err.join("\n")).not.toContain("Example:");
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(1);
+  });
+});
+
 describe("Asset code that the kit refuses", () => {
   /** The asset input of `xrpl.token`, as the catalog names it. */
   const assetInput = (): string => {
@@ -1629,7 +1724,9 @@ describe("Asset code that the kit refuses", () => {
       `${name}=${code}.${issuer}`,
     ]);
 
-    expect(seen.err).toEqual([`Invalid value for the input ${name} of xrpl.token.`]);
+    expect(seen.err).toEqual([
+      `Invalid value for the input ${name} of xrpl.token: ${messagesFor("en").formatLine("xrpl-asset")}`,
+    ]);
     expect(out).toBe("");
     expect(seen.requests).toEqual([]);
     expect(exit).toBe(1);

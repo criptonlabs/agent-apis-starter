@@ -16,6 +16,7 @@ export type AgentArgs =
       readonly mode?: ResponseMode;
       readonly json: boolean;
       readonly list: boolean;
+      readonly routes: boolean;
       readonly help: boolean;
     }
   | { readonly ok: false; readonly message: string };
@@ -30,6 +31,7 @@ export const USAGE = [
   "  --mode <mode>           what follows the answer: minimal, balanced or extended",
   "  --json                  print one JSON document per question and never ask",
   "  --list                  list the question types",
+  "  --routes                with --list, also print each type's routes",
   "  --help                  show this help",
 ].join("\n");
 
@@ -70,6 +72,7 @@ function flagsOf(argv: readonly string[]) {
       mode: { type: "string", multiple: true },
       json: { type: "boolean" },
       list: { type: "boolean" },
+      routes: { type: "boolean" },
       help: { type: "boolean" },
     },
     allowPositionals: true,
@@ -173,6 +176,7 @@ export function parseAgentArgs(argv: readonly string[], llmKey?: string): AgentA
     ...choicesOf(values),
     json: values.json === true,
     list: values.list === true,
+    routes: values.routes === true,
     help: values.help === true,
   };
 }

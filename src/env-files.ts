@@ -16,7 +16,7 @@ const OWNER_ONLY = 0o600;
 // Never through a link, whose target is another file; O_NONBLOCK keeps a named pipe from waiting.
 const NO_LINK = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 
-function hasCode(error: unknown, code: string): boolean {
+export function hasCode(error: unknown, code: string): boolean {
   return error instanceof Error && "code" in error && error.code === code;
 }
 

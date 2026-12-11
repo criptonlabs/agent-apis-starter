@@ -130,6 +130,24 @@ export function secretNamed(
 }
 
 /**
+ * The line that refuses a value typed at a prompt (D3 step 4): more than 2,000 characters, then a
+ * secret kind. It names the input, or the option when `name` is undefined, and never the value.
+ */
+export function promptRefusal(
+  name: string | undefined,
+  value: string,
+  adapters: readonly NetworkAdapter[],
+  llmKey: string | undefined,
+): string | undefined {
+  const subject = name === undefined ? "The option" : `The value for ${name}`;
+  if (tooLong(value)) return `${subject} has more than 2,000 characters.`;
+  const kind = secretIn(value, llmKey, adapters);
+  return kind === undefined
+    ? undefined
+    : `${subject} holds what looks like ${kind}. Never paste a secret into an input.`;
+}
+
+/**
  * The line that refuses a question before the rules and the model: one of more than 2,000
  * characters, or one that holds a value shaped like a secret. Nothing of the question is in it.
  */

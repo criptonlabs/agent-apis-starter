@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vite-plus/test";
 import { Wallet } from "xrpl";
 import { NETWORKS } from "../src/networks/index.ts";
-import { questionRefusal } from "../src/resolve/question-check.ts";
+import { promptRefusal, questionRefusal } from "../src/resolve/question-check.ts";
 import { fakeCreditToken } from "./helpers/agent-run.ts";
 import { randomBase58 } from "./helpers/base58.ts";
 import {
@@ -231,5 +231,89 @@ describe("Secret glued by a word character", () => {
     "solana stablecoin_supply of USDC this week",
   ])("Secret glued by a word character: %s is not refused", (question) => {
     expect(questionRefusal(question, fakeOpenRouterKey(), NETWORKS)).toBeUndefined();
+  });
+});
+
+const inputSecretLine = (name: string, kind: string): string =>
+  `The value for ${name} holds what looks like ${kind}. Never paste a secret into an input.`;
+const inputLongLine = (name: string): string =>
+  `The value for ${name} has more than 2,000 characters.`;
+const OPTION_LONG = "The option has more than 2,000 characters.";
+const optionSecretLine = (kind: string): string =>
+  `The option holds what looks like ${kind}. Never paste a secret into an input.`;
+
+const PROMPT_SECRETS = [
+  { name: "an XRPL family seed", value: () => xrplSeed("ed25519"), kind: "an XRPL family seed" },
+  {
+    name: "a Solana secret key",
+    value: () => solanaSecretKey().base58,
+    kind: "a Solana secret key",
+  },
+  { name: "a credit token", value: fakeCreditToken, kind: "a credit token" },
+  { name: "a JSON key array", value: () => solanaSecretKey().jsonArray, kind: "a JSON key array" },
+];
+
+describe("Prompt refusal (D3 step 4)", () => {
+  it.each(PROMPT_SECRETS)(
+    "$name at an input prompt: the input's line, never the value",
+    ({ value, kind }) => {
+      const secret = value();
+      const line = promptRefusal("address", secret, NETWORKS, undefined) ?? "";
+
+      expect(line).toBe(inputSecretLine("address", kind));
+      expect(runsOf(secret).filter((run) => line.includes(run))).toEqual([]);
+    },
+  );
+
+  it.each(PROMPT_SECRETS)(
+    "$name at the option prompt: the option's line, never the value",
+    ({ value, kind }) => {
+      const secret = value();
+      const line = promptRefusal(undefined, secret, NETWORKS, undefined) ?? "";
+
+      expect(line).toBe(optionSecretLine(kind));
+      expect(runsOf(secret).filter((run) => line.includes(run))).toEqual([]);
+    },
+  );
+
+  it("names the configured LLM key", () => {
+    const key = fakeOpenRouterKey();
+
+    expect(promptRefusal("marker", key, NETWORKS, key)).toBe(
+      inputSecretLine("marker", "the LLM key"),
+    );
+    expect(promptRefusal(undefined, key, NETWORKS, key)).toBe(optionSecretLine("the LLM key"));
+  });
+
+  it("refuses more than 2,000 characters, at an input and at the option prompt", () => {
+    const value = "r".repeat(2001);
+
+    expect(promptRefusal("address", "r".repeat(2000), NETWORKS, undefined)).toBeUndefined();
+    expect(promptRefusal("address", value, NETWORKS, undefined)).toBe(inputLongLine("address"));
+    expect(promptRefusal(undefined, value, NETWORKS, undefined)).toBe(OPTION_LONG);
+  });
+
+  it("checks the length before the secret kinds", () => {
+    const seed = xrplSeed("secp256k1");
+    const value = `${seed} ${"x".repeat(2001)}`;
+
+    expect(promptRefusal("address", value, NETWORKS, undefined)).toBe(inputLongLine("address"));
+    expect(promptRefusal(undefined, value, NETWORKS, undefined)).toBe(OPTION_LONG);
+  });
+
+  it("gives nothing for a value that is neither too long nor a secret", () => {
+    const address = Wallet.generate().classicAddress;
+
+    expect(promptRefusal("address", address, NETWORKS, undefined)).toBeUndefined();
+    expect(promptRefusal(undefined, "2", NETWORKS, undefined)).toBeUndefined();
+    expect(
+      promptRefusal("signature", solanaSignature(), NETWORKS, fakeOpenRouterKey()),
+    ).toBeUndefined();
+  });
+
+  it("never holds the value, even a rejected one", () => {
+    const value = `INJECTED_${"y".repeat(2001)}`;
+
+    expect(promptRefusal("address", value, NETWORKS, undefined)).not.toContain("INJECTED_");
   });
 });

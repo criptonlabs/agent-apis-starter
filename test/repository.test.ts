@@ -9,9 +9,13 @@ import { ECDSA, Wallet } from "xrpl";
 import { parse, parseAllDocuments } from "yaml";
 import { terminalSvg } from "../scripts/terminal-svg.ts";
 import { DISCLAIMER } from "../src/agent-tools.ts";
+import { USAGE } from "../src/cli-args.ts";
+import { bundledCatalog } from "../src/catalog/load.ts";
 import { SOLANA_TYPES } from "../src/catalog/solana.ts";
 import { XRPL_TYPES } from "../src/catalog/xrpl.ts";
+import { COMMAND_NAMES } from "../src/dialogue/lines.ts";
 import { disclaimerLines, widthOf } from "../src/ui/render.ts";
+import { printJsonTurn } from "../src/ui/json.ts";
 
 const root = new URL("../", import.meta.url);
 const readText = (name: string): string => readFileSync(new URL(name, root), "utf8");
@@ -558,10 +562,11 @@ const installedKitReadme = (): string => kitReadmeText("xrpl");
 const adaptDisclaimer = (text: string): string =>
   text.replace(/\b([Tt])his kit\b/g, "$1his starter").replace(/\bthe kit\b/g, "the starter");
 
-// One row of the README's question type table: id, network, title, routes and profiles.
+// One row of the README's question type table: id, network, topic, title, routes and profiles.
 type CatalogRow = {
   id: string;
   network: string;
+  topic: string;
   title: string;
   routes: string[];
   profiles: string[];
@@ -574,9 +579,10 @@ const rowOf = (line: string): CatalogRow => {
   return {
     id: (cells[1] ?? "").replaceAll("`", ""),
     network: cells[2] ?? "",
-    title: cells[3] ?? "",
-    routes: Array.from((cells[4] ?? "").matchAll(/`([^`]+)`/g), (match) => match[1] as string),
-    profiles: (cells[5] ?? "").split(", "),
+    topic: cells[3] ?? "",
+    title: cells[4] ?? "",
+    routes: Array.from((cells[5] ?? "").matchAll(/`([^`]+)`/g), (match) => match[1] as string),
+    profiles: (cells[6] ?? "").split(", "),
   };
 };
 
@@ -586,10 +592,15 @@ const readmeCatalog = (): CatalogRow[] =>
     .filter((line) => TABLE_ROW.test(line))
     .map(rowOf);
 
+// The English topic title of each topic id.
+const topicTitles = (): Map<string, string> =>
+  new Map(bundledCatalog().topics.map((topic) => [topic.id, topic.title.en]));
+
 const catalogRows = (): CatalogRow[] =>
   [...XRPL_TYPES, ...SOLANA_TYPES].map((type) => ({
     id: type.id,
     network: type.network,
+    topic: topicTitles().get(type.topic) ?? "",
     title: type.title,
     routes: type.plan.flatMap((step) => step.routes),
     profiles: [...type.profiles],
@@ -621,6 +632,131 @@ describe("README", () => {
     expect(section).toContain(
       `${XRPL_TYPES.length} XRPL types and ${SOLANA_TYPES.length} Solana types`,
     );
+  });
+
+  it("Question types table has the Topic column right after Network", () => {
+    const header = sectionText(readmeText(), "Question types")
+      .split("\n")
+      .find((line) => line.startsWith("| Type"));
+    const cells = (header ?? "").split("|").map((cell) => cell.trim());
+
+    expect(cells[2]).toBe("Network");
+    expect(cells[3]).toBe("Topic");
+  });
+
+  it("Chat documents the five English commands and no Spanish alias", () => {
+    const readme = readmeText();
+    const chat = sectionText(readme.replaceAll("\n### ", "\n## "), "Chat");
+
+    expectAll(chat, ["`/help`", "`/topics`", "`/cancel`", "`/back`", "`/exit`"]);
+    for (const alias of [
+      "/ayuda",
+      "/temas",
+      "/cancelar",
+      "/atras",
+      "/atrás",
+      "/volver",
+      "/salir",
+    ]) {
+      expect(readme).not.toContain(alias);
+    }
+  });
+
+  it("Settings names AGENT_LANGUAGE in the table and in the prose", () => {
+    const section = sectionText(readmeText(), "Settings");
+    const [table = "", ...prose] = section.split(/\n\n(?=An empty value)/);
+
+    expect(table).toContain("| `AGENT_LANGUAGE`");
+    expect(prose.join("\n\n")).toContain("`AGENT_LANGUAGE`");
+    expect(prose.join("\n\n")).toContain("`AGENT_LANGUAGE` must be exactly `en` or `es`");
+  });
+
+  it("README quotes the English dialogue texts", () => {
+    const { en } = JSON.parse(readText("src/dialogue/messages.json")) as {
+      en: Record<string, string>;
+    };
+    const readme = readmeText().replace(/\s+/g, " ");
+    const commands = Object.values(COMMAND_NAMES).join(", ");
+    const texts = [
+      "chatStarted",
+      "readyHint",
+      "nextHint",
+      "noCandidate",
+      "noCandidateChat",
+      "noCandidateCommandLine",
+      "attemptsUsed",
+      "cancelled",
+      "nothingToCancel",
+      "nothingToGoBack",
+    ].map((key) => en[key] as string);
+    texts.push((en["unknownCommand"] as string).replace("{commands}", commands));
+
+    for (const text of texts) {
+      expect(text).not.toBe("");
+      expect(readme).toContain(text);
+    }
+  });
+
+  it("README shows the configure language menu and prompt", () => {
+    // `src/configure.ts` exports neither the menu nor the question, so the strings are literal.
+    const readme = readmeText();
+
+    expectAll(readme, [
+      "`Choose a language, 1 to 3 [1]: `",
+      "`1) From the system (LC_ALL, LANG)`",
+      "`2) English`",
+      "`3) Español`",
+    ]);
+  });
+
+  it("JSON output lists the members of the document in order and the sample parses", () => {
+    const section = sectionText(readmeText().replaceAll("\n### ", "\n## "), "JSON output");
+    const lines: string[] = [];
+    printJsonTurn(
+      (text) => lines.push(text),
+      {},
+      { mode: "balanced", calls: [], credits: undefined },
+    );
+    const keys = Object.keys(JSON.parse(lines[0] as string) as object);
+    const listed = (section.match(/in this order[^:]*: (.*?)\. `suggestions` holds/s)?.[1] ?? "")
+      .replace(/ and /, ", ")
+      .split(", ")
+      .map((member) => member.replaceAll("`", ""));
+    const [sample] = codeBlocks(section).filter((block) => block.startsWith("{"));
+    const document = JSON.parse(sample as string) as Record<string, unknown>;
+
+    expect(listed).toEqual(keys);
+    expect(Object.keys(document)).toEqual(keys);
+    expect(Object.keys(document).at(-1)).toBe("suggestions");
+    expect(document["suggestions"]).toBeNull();
+  });
+
+  it("Flags help block equals USAGE", () => {
+    const flags = sectionText(readmeText().replaceAll("\n### ", "\n## "), "Flags");
+    const [block] = codeBlocks(flags);
+
+    expect(block?.trim()).toBe(USAGE);
+    expect(USAGE).toContain("--routes");
+  });
+
+  it("JSON output names suggestions", () => {
+    const section = sectionText(readmeText().replaceAll("\n### ", "\n## "), "JSON output");
+
+    expect(section).toContain("`suggestions`");
+  });
+
+  it("Exit codes name the new cases", () => {
+    const section = sectionText(readmeText().replaceAll("\n### ", "\n## "), "Exit codes");
+    const rows = section.split("\n").filter((line) => /^\| [012] /.test(line));
+
+    expect(rows).toHaveLength(3);
+    expectAll(rows[0] as string, ["a greeting", "`/help`", "`/topics`", "`/exit`", "`/cancel`"]);
+    expectAll(rows[1] as string, ["`--routes` without `--list`", "`AGENT_LANGUAGE`"]);
+    expectAll(rows[2] as string, [
+      "a cancelled turn",
+      "the limit of three invalid values",
+      "an unknown command",
+    ]);
   });
 
   it.each(KITS)("Snippet matches the kit README: %s", (kit) => {

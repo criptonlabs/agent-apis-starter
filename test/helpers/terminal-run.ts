@@ -2,7 +2,18 @@ import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { runAgent } from "../../src/agent.ts";
 import type { TerminalOutput } from "../../src/ui/view.ts";
-import { API, CHAT_STARTED, seen, useAgentTests, useViewEnv } from "./agent-run.ts";
+import {
+  API,
+  CHAT_STARTED,
+  CHAT_STARTED_ES,
+  DISCLAIMER,
+  fakeInterrupts,
+  INTERRUPT,
+  seen,
+  useAgentTests,
+  useViewEnv,
+} from "./agent-run.ts";
+import type { FakeInterrupts, Interrupt, RunOptions } from "./agent-run.ts";
 import { expectedUiSequences } from "./palette-sequences.ts";
 
 /**
@@ -12,8 +23,11 @@ import { expectedUiSequences } from "./palette-sequences.ts";
  * agent writes, as a real terminal shows both.
  */
 
-/** A line typed in cooked mode, a key pressed while the menu is open, or the `SIGINT` of Ctrl+C at a prompt. */
-export type Input = string | { readonly key: string } | { readonly stop: true };
+/**
+ * A line typed in cooked mode, a key pressed while the menu is open, the `SIGINT` of Ctrl+C at a
+ * prompt as today's stop, or that Ctrl+C as an interrupt event (D2).
+ */
+export type Input = string | { readonly key: string } | { readonly stop: true } | Interrupt;
 
 export const KEY = {
   up: { key: "\u001b[A" },
@@ -26,6 +40,9 @@ export const KEY = {
 
 /** Ctrl+C at a prompt in cooked mode: the terminal sends `SIGINT`, which the entry turns into the stop. */
 export const STOP: Input = { stop: true };
+
+/** Ctrl+C at a prompt in cooked mode, given to the run's fake `Interrupts` (D2). */
+export const CTRL_C: Input = INTERRUPT;
 
 /** What a test can do while the run goes on. */
 export interface StyledRun {
@@ -47,6 +64,8 @@ export interface StyledSetup {
   readonly depth?: number;
   /** The test's own controller, whose signal is the run's stop. */
   readonly stop?: AbortController;
+  /** The test's own fake `Interrupts`, which it may fire while a request is in flight. */
+  readonly interrupts?: FakeInterrupts;
   /** Called before the run starts, with what the test may use during it. */
   readonly ready?: (run: StyledRun) => void;
 }
@@ -70,6 +89,8 @@ export interface StyledResult {
   /** The length of `shown` when each input of the script was written. */
   readonly shownAtInput: readonly number[];
   readonly input: PassThrough;
+  /** The run's fake `Interrupts`. */
+  readonly interrupts: FakeInterrupts;
   /** The terminal's columns; undefined when it reports none. */
   readonly columns: number | undefined;
 }
@@ -225,8 +246,11 @@ interface Driver {
   raw: string;
   shown: string;
   lastErr: string;
-  /** Who wrote last: the agent on the terminal, the agent on `err`, or nobody yet. */
-  last: "terminal" | "err" | "none";
+  /**
+   * Who wrote last: the agent on the terminal, the agent on `err`, the end of a turn on `out` (the
+   * plain view's disclaimer, after which a chat reads its next line), or nobody yet.
+   */
+  last: "terminal" | "err" | "turnEnd" | "none";
   /** An input was written and the agent has not answered it yet. */
   busy: boolean;
   ended: boolean;
@@ -247,6 +271,7 @@ function menuWaiting(driver: Driver): boolean {
 function waitingFor(driver: Driver): Waiting {
   if (menuWaiting(driver)) return "key";
   if (driver.rawMode.at(-1) === true) return undefined;
+  if (driver.last === "turnEnd") return "line";
   if (driver.last === "err") return plainPrompt(driver.lastErr) ? "line" : undefined;
   const text = stripVTControlCharacters(driver.shown);
   return driver.last === "terminal" && PROMPT_ENDS.some((end) => text.endsWith(end))
@@ -254,9 +279,16 @@ function waitingFor(driver: Driver): Waiting {
     : undefined;
 }
 
-/** A prompt of the plain view on `err`: the option number, a missing input, or the chat's start. */
+/** The chat's first line in each language: the plain view then reads the chat's first line. */
+const CHAT_LINES: readonly string[] = [CHAT_STARTED, CHAT_STARTED_ES];
+
+/**
+ * A prompt of the plain view on `err`, in English or Spanish: the option number, an input (required
+ * or optional: both end with `:`), or the chat's start. The next turn of a chat is triggered by its
+ * disclaimer on `out` instead (`turnEnd`).
+ */
 function plainPrompt(line: string): boolean {
-  return line.endsWith(":") || line === CHAT_STARTED;
+  return line.endsWith(":") || CHAT_LINES.includes(line);
 }
 
 /** Only a digit may get no answer (one that is no option); every other key, and a stop, gets one. */
@@ -267,22 +299,34 @@ function mayGoUnanswered(item: Input): boolean {
 /** How long a key may go without an answer, as for a digit that is no option. */
 const KEY_SETTLE_MS = 20;
 
-function writeInput(driver: Driver, input: PassThrough, item: Input, stop: AbortController): void {
+/** A cooked-mode terminal echoes an ESC as `^[` (echoctl), never as the control character. */
+function echoOf(line: string): string {
+  return line.replaceAll(String.fromCodePoint(0x1b), "^[");
+}
+
+/** What a run's Ctrl+C reaches: the stop of today, or the interrupts. */
+interface Signals {
+  readonly stop: AbortController;
+  readonly interrupts: FakeInterrupts;
+}
+
+function writeInput(driver: Driver, input: PassThrough, item: Input, signals: Signals): void {
   driver.shownAtInput.push(driver.shown.length);
   driver.busy = true;
   if (typeof item === "string") {
-    driver.shown += `${item}\n`;
+    driver.shown += `${echoOf(item)}\n`;
     input.write(`${item}\n`);
     return;
   }
-  if ("stop" in item) stop.abort();
+  if ("stop" in item) signals.stop.abort();
+  else if ("interrupt" in item) signals.interrupts.fire();
   else input.write(item.key);
 }
 
 /** Whether the item can be written now that the agent waits for `waiting`. */
 function fits(item: Input, waiting: Exclude<Waiting, undefined>): boolean {
   if (typeof item === "string") return waiting === "line";
-  return "stop" in item || waiting === "key";
+  return "stop" in item || "interrupt" in item || waiting === "key";
 }
 
 function settleLater(driver: Driver, pump: () => void): void {
@@ -352,7 +396,7 @@ function endInput(driver: Driver, input: PassThrough): void {
 const GUARD_MS = 4000;
 
 /** The pump: writes the next input when the agent waits for it, and ends the input when none is left. */
-function pumpOf(driver: Driver, input: PassThrough, stop: AbortController): () => void {
+function pumpOf(driver: Driver, input: PassThrough, signals: Signals): () => void {
   const pump = (): void => {
     const waiting = driver.busy || driver.ended ? undefined : waitingFor(driver);
     if (waiting === undefined) return;
@@ -360,11 +404,11 @@ function pumpOf(driver: Driver, input: PassThrough, stop: AbortController): () =
     if (next === undefined) return endInput(driver, input);
     if (!fits(next, waiting)) {
       // The plain view asks on `err`, where no key can answer: the input ends there.
-      if (driver.last === "err") endInput(driver, input);
+      if (driver.last !== "terminal") endInput(driver, input);
       return;
     }
     driver.pending.shift();
-    writeInput(driver, input, next, stop);
+    writeInput(driver, input, next, signals);
     if (mayGoUnanswered(next)) settleLater(driver, pump);
   };
   return pump;
@@ -383,8 +427,9 @@ export async function runStyled(
 ): Promise<StyledResult> {
   const driver = newDriver(inputs);
   const stop = setup.stop ?? new AbortController();
+  const interrupts = setup.interrupts ?? fakeInterrupts();
   const input = new PassThrough();
-  const pump = pumpOf(driver, input, stop);
+  const pump = pumpOf(driver, input, { stop, interrupts });
   const activity = (): void => {
     driver.busy = false;
     setImmediate(pump);
@@ -404,7 +449,13 @@ export async function runStyled(
     },
   });
   const io = {
-    out: (text: string) => void seen.out.push(text),
+    out: (text: string) => {
+      seen.out.push(text);
+      // The plain view ends each turn with the disclaimer on `out`; a chat then reads its next line.
+      if (!text.endsWith(DISCLAIMER)) return;
+      driver.last = "turnEnd";
+      activity();
+    },
     err: (text: string) => {
       seen.err.push(text);
       driver.lastErr = text;
@@ -426,7 +477,8 @@ export async function runStyled(
   const guard = setTimeout(() => endInput(driver, input), GUARD_MS);
   let code: number;
   try {
-    code = await runAgent(argv, io, input, { interactive: true, terminal, stop: stop.signal });
+    const options: RunOptions = { interactive: true, terminal, stop: stop.signal, interrupts };
+    code = await runAgent(argv, io, input, options);
   } finally {
     clearTimeout(guard);
     unwatch();
@@ -445,6 +497,7 @@ export async function runStyled(
     shownAtRequest,
     shownAtInput: driver.shownAtInput,
     input,
+    interrupts,
     columns: columnsOf(setup),
   };
 }

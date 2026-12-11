@@ -12,7 +12,7 @@ const PROFILES = [
 ] as const;
 
 describe("Profiles", () => {
-  it.each(PROFILES)("accepts the profile %s", (profile) => {
+  it.each(PROFILES)("[5.2a] accepts the profile %s", (profile) => {
     expect(parseAgentArgs(["--profile", profile])).toEqual({
       ok: true,
       question: "",
@@ -20,13 +20,14 @@ describe("Profiles", () => {
       profile,
       json: false,
       list: false,
+      routes: false,
       help: false,
     });
   });
 });
 
 describe("Usage", () => {
-  it("is the fixed help text", () => {
+  it("[5.2a] is the fixed help text", () => {
     expect(USAGE).toBe(
       [
         "Usage: pnpm agent [question] [flags]",
@@ -36,6 +37,7 @@ describe("Usage", () => {
         "  --mode <mode>           what follows the answer: minimal, balanced or extended",
         "  --json                  print one JSON document per question and never ask",
         "  --list                  list the question types",
+        "  --routes                with --list, also print each type's routes",
         "  --help                  show this help",
       ].join("\n"),
     );

@@ -1,5 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
+import { messagesFor } from "../src/dialogue/messages.ts";
 import type { PlanView } from "../src/engine/plan.ts";
 import type {
   ApiCall,
@@ -40,6 +41,9 @@ import {
 useColorEnv();
 
 // Every amount in this file is made up.
+
+const EN = messagesFor("en");
+const ES = messagesFor("es");
 
 const W = 72;
 
@@ -233,10 +237,11 @@ describe("Start banner", () => {
     kind: "ready",
     networks,
     chat,
+    messages: EN,
   });
 
   it.each(DEPTHS)(
-    "shows the idle Orbi, the header, the ready status, the chat hint and a rule at %s",
+    "[5.4a] shows the idle Orbi, the header, the ready status, the chat hint and a rule at %s",
     (depth) => {
       const header = headerText(depth, W, BOTH);
       const lines = startBanner(depth, W, { header, status: ready(["xrpl", "solana"], true) });
@@ -244,12 +249,12 @@ describe("Start banner", () => {
         ...orbiLines("idle", [
           HEADER,
           "Ready. Ask me about XRPL and Solana.",
-          "Ctrl+D to quit · --help for options",
+          "/help for commands · Ctrl+D to quit",
         ]),
         rule(W),
       ]);
       expect(startsWithOrbi(lines, depth, "idle")).toBe(true);
-      expect(lines[2]).toContain(paint(depth, "muted", "Ctrl+D to quit · --help for options"));
+      expect(lines[2]).toContain(paint(depth, "muted", "/help for commands · Ctrl+D to quit"));
       expect(lines[4]).toContain(fgOf(depth, "muted"));
     },
   );
@@ -259,6 +264,35 @@ describe("Start banner", () => {
       plain(startBanner("truecolor", W, { header: "h", status: ready(networks, true) }))[1];
     expect(status(["xrpl"])).toBe(orbiLines("idle", ["h", "Ready. Ask me about XRPL."])[1]);
     expect(status(["solana"])).toBe(orbiLines("idle", ["h", "Ready. Ask me about Solana."])[1]);
+  });
+
+  it("[5.4a] shows the Spanish ready status, banner hint and next hint from the Spanish messages", () => {
+    const status: Status = {
+      kind: "ready",
+      networks: ["xrpl", "solana"],
+      chat: true,
+      messages: ES,
+    };
+    const banner = plain(startBanner("truecolor", W, { header: "h", status }));
+    expect(banner).toEqual([
+      ...orbiLines("idle", [
+        "h",
+        "Listo. Pregúntame sobre XRPL y Solana.",
+        "/help para los comandos · Ctrl+D para salir",
+      ]),
+      rule(W),
+    ]);
+    const done: Status = { kind: "done", calls: [], chat: true, messages: ES };
+    const block = plain(
+      turnBlock("truecolor", W, { header: "h", status: done, plan: PLAN, steps: [] }),
+    );
+    expect(block.slice(0, 4)).toEqual(
+      orbiLines("done", [
+        "h",
+        "Done · no API requests",
+        "Haz otra pregunta, /help, o Ctrl+D para salir",
+      ]),
+    );
   });
 
   it("has no hint for a command-line question, and a rule of the width", () => {
@@ -275,6 +309,7 @@ describe("Turn block", () => {
     steps: 2,
     tool: "xrpl_fee",
     stopping,
+    messages: EN,
   });
 
   it.each(DEPTHS)(
@@ -316,16 +351,16 @@ describe("Turn block", () => {
   });
 
   it.each(DEPTHS)(
-    "shows the done Orbi, the requests and their cost after an answer at %s",
+    "[5.4a] shows the done Orbi, the requests and their cost after an answer at %s",
     (depth) => {
       const ok = stepLine(depth, "ok", "xrpl_fee", "xrpl_fee: ok");
-      const status: Status = { kind: "done", calls: [call(FREE)], chat: true };
+      const status: Status = { kind: "done", calls: [call(FREE)], chat: true, messages: EN };
       const lines = turnBlock(depth, W, { header: "h", status, plan: PLAN, steps: [ok] });
       expect(plain(lines)).toEqual([
         ...orbiLines("done", [
           "h",
           "Done · 1 request · no charge",
-          "Ask another question, or Ctrl+D to quit",
+          "Ask another question, /help, or Ctrl+D to quit",
         ]),
         "",
         `Plan ${rule(W - 5)}`,
@@ -338,7 +373,7 @@ describe("Turn block", () => {
   );
 
   it("gives no hint after a command-line question", () => {
-    const status: Status = { kind: "done", calls: [call(FREE)], chat: false };
+    const status: Status = { kind: "done", calls: [call(FREE)], chat: false, messages: EN };
     const lines = turnBlock("truecolor", W, { header: "h", status, plan: PLAN, steps: [] });
     expect(plain(lines).slice(0, 4)).toEqual(
       orbiLines("done", ["h", "Done · 1 request · no charge"]),
@@ -361,6 +396,7 @@ describe("Turn block", () => {
       calls: [call(paid), call(credits({ [hostile]: "1" }))],
       chat: false,
       creditsBefore: { [hostile]: "2" },
+      messages: EN,
     };
     // Wide enough that the side line is not cut.
     const lines = turnBlock(depth, 200, { header: "h", status, plan: PLAN, steps: [] });
@@ -375,10 +411,10 @@ describe("Turn block", () => {
 
   it("counts the requests and gives the turn's totals, as the receipt's", () => {
     const calls = [call(FREE), call(PAID), call(PAID)];
-    const status: Status = { kind: "done", calls, chat: false };
+    const status: Status = { kind: "done", calls, chat: false, messages: EN };
     const lines = plain(turnBlock("truecolor", W, { header: "h", status, plan: PLAN, steps: [] }));
     expect(lines[1]).toBe(orbiLines("done", ["h", "Done · 3 requests · paid 0.02 RLUSD"])[1]);
-    const none: Status = { kind: "done", calls: [], chat: false };
+    const none: Status = { kind: "done", calls: [], chat: false, messages: EN };
     const empty = plain(
       turnBlock("truecolor", W, { header: "h", status: none, plan: PLAN, steps: [] }),
     );
@@ -386,16 +422,21 @@ describe("Turn block", () => {
   });
 
   it.each(DEPTHS)(
-    "shows the idle Orbi and a muted Done after a refused or failed outcome at %s",
+    "[5.4a] shows the idle Orbi and a muted Done after a refused or failed outcome at %s",
     (depth) => {
       const failed = stepLine(depth, "failed", "xrpl_fee", "xrpl_fee: network-error");
-      const status: Status = { kind: "ended", calls: [call(FREE, false)], chat: true };
+      const status: Status = {
+        kind: "ended",
+        calls: [call(FREE, false)],
+        chat: true,
+        messages: EN,
+      };
       const lines = turnBlock(depth, W, { header: "h", status, plan: PLAN, steps: [failed] });
       expect(plain(lines)).toEqual([
         ...orbiLines("idle", [
           "h",
           "Done · 1 request · no charge",
-          "Ask another question, or Ctrl+D to quit",
+          "Ask another question, /help, or Ctrl+D to quit",
         ]),
         "",
         `Plan ${rule(W - 5)}`,
@@ -448,7 +489,14 @@ describe("Live redraw", () => {
     (depth) => {
       const block = turnBlock(depth, W, {
         header: headerText(depth, W, BOTH),
-        status: { kind: "working", step: 1, steps: 2, tool: "xrpl_fee", stopping: false },
+        status: {
+          kind: "working",
+          step: 1,
+          steps: 2,
+          tool: "xrpl_fee",
+          stopping: false,
+          messages: EN,
+        },
         plan: PLAN,
         steps: [stepLine(depth, "running", "xrpl_fee")],
       });
@@ -771,7 +819,7 @@ describe("Printable before paint", () => {
         ...planSection(depth, W, plan),
         ...turnBlock(depth, W, {
           header: "h",
-          status: { kind: "done", calls: [], chat: true },
+          status: { kind: "done", calls: [], chat: true, messages: EN },
           plan,
           steps: [],
         }),

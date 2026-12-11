@@ -1,14 +1,10 @@
 import { RLUSD_CURRENCY_HEX, RLUSD_ISSUER } from "@criptonlabs/agent-apis-xrpl";
 import { Wallet } from "xrpl";
 import { describe, expect, it } from "vite-plus/test";
+import { messagesFor } from "../src/dialogue/messages.ts";
 import { NO_LLM_LINE } from "../src/llm-settings.ts";
-import {
-  chosenOption,
-  NO_CANDIDATE,
-  optionLine as optionText,
-  optionsOf,
-  optionView,
-} from "../src/resolve/options.ts";
+import { optionNumber } from "../src/dialogue/lines.ts";
+import { NO_CANDIDATE, optionsOf, optionText, optionView } from "../src/resolve/options.ts";
 import type { RouteCost } from "../src/engine/plan.ts";
 import { USAGE } from "../src/cli-args.ts";
 import {
@@ -23,7 +19,8 @@ import {
   fakeCreditToken,
   installFetch,
   json,
-  listLine,
+  listingOf,
+  quietTerminal,
   llmRoute,
   missingLine,
   OPENROUTER_CHAT,
@@ -33,7 +30,9 @@ import {
   recorded,
   run,
   runInTerminal,
+  runWith,
   seen,
+  suggested,
   SOLANA_API,
   SUMMARY_URL,
   turnOut,
@@ -64,6 +63,12 @@ const NO_ADDRESS = "account summary please";
 /** Matches one keyword of each of more than nine types. */
 const MANY = "fee healthy slippage amm summary lines token kind peg arbitrage";
 const ADDRESS_PROMPT = "The XRPL account address:";
+/** The English message texts (D12). */
+const EN = messagesFor("en");
+/** The line after a value that is no option's number, of two options. */
+const OPTION_FORMAT_2 = EN.text("optionFormat", { count: "2" });
+/** The format line of an XRPL classic address, with its example. */
+const ADDRESS_FORMAT = EN.formatLine("xrpl-address");
 
 const TIE_OPTIONS = [optionLine(1, "xrpl.network_health"), optionLine(2, "solana.network_health")];
 const ADDRESS_OPTIONS = [
@@ -106,11 +111,10 @@ describe("Options", () => {
     expect(optionsOf(ALL_TYPES.slice(3, 5))).toEqual(ALL_TYPES.slice(3, 5));
   });
 
-  it("a number alone chooses an option of the previous turn", () => {
-    const previous = [typeOf("xrpl.account_summary"), typeOf("xrpl.account_lines")];
-
-    expect(chosenOption("1", previous)).toBe(previous[0]);
-    expect(chosenOption("2", previous)).toBe(previous[1]);
+  // [5.5] The option number of a line is `optionNumber` (D1), the one the dialogue uses.
+  it("[5.5] a number alone chooses an option of the previous turn", () => {
+    expect(optionNumber("1", 2)).toBe(1);
+    expect(optionNumber("2", 2)).toBe(2);
   });
 
   it.each([
@@ -120,17 +124,15 @@ describe("Options", () => {
     { name: "a decimal", line: "1.0" },
     { name: "a number with words", line: "2 please" },
     { name: "a word", line: "two" },
-  ])("Number that chooses no option: $name", ({ line }) => {
-    const previous = [typeOf("xrpl.account_summary"), typeOf("xrpl.account_lines")];
-
-    expect(chosenOption(line, previous)).toBeUndefined();
+  ])("[5.5] Number that chooses no option: $name", ({ line }) => {
+    expect(optionNumber(line, 2)).toBeUndefined();
   });
 
-  it("Number that chooses no option: no options in the previous turn", () => {
-    expect(chosenOption("1", undefined)).toBeUndefined();
+  it("[5.5] Number that chooses no option: no options in the previous turn", () => {
+    expect(optionNumber("1", 0)).toBeUndefined();
   });
 
-  it("Option view: the number, id, title, network and each route with its cost", async () => {
+  it("[5.5] Option view: the number, id, title, network and each route with its cost", async () => {
     const cost: RouteCost = async (network, route) => `cost of ${network} ${route}`;
     const type = typeOf("solana.network_health");
 
@@ -141,7 +143,7 @@ describe("Options", () => {
       network: "solana",
       plan: [{ route: "/v1/solana/health", cost: "cost of solana /v1/solana/health" }],
     });
-    expect(await optionText(2, type, cost)).toBe(
+    expect(optionText(await optionView(2, type, cost))).toBe(
       `2. solana.network_health: Solana network health; solana; /v1/solana/health cost of solana /v1/solana/health`,
     );
   });
@@ -184,14 +186,15 @@ describe("Options in a run", () => {
     expect(code).toBe(2);
   });
 
-  it("Option chosen in a terminal", async () => {
+  it("[5.2b] Option chosen by number without colors: `3` gets the line asking for a number from 1 to 2", async () => {
     installFetch({ ...modelAnswers(choosesNone), ...SOLANA_HEALTH_ROUTE });
-    // An answer that is not an option's number is asked again.
+    // An answer that is not an option's number gets the format line, then is asked again.
     const { code, out } = await runInTerminal([TIE], ["3", "2"], [OPTION_PROMPT]);
 
     expect(seen.err).toEqual([
       ...TIE_OPTIONS,
       OPTION_PROMPT,
+      OPTION_FORMAT_2,
       OPTION_PROMPT,
       ...planOf("solana.network_health", "you"),
       "solana_network_health: ok",
@@ -211,7 +214,7 @@ describe("Options in a run", () => {
     expect(code).toBe(2);
   });
 
-  it("Option chosen by number in a piped chat", async () => {
+  it("[5.2a] Option chosen by number in a piped chat", async () => {
     installFetch(LINES_ROUTE);
     const { code, out } = await run([], [TIE_WITH_ADDRESS, "2"]);
 
@@ -232,7 +235,7 @@ describe("Options in a run", () => {
     expect(code).toBe(0);
   });
 
-  it("Number that chooses no option", async () => {
+  it("[5.2a] Number that chooses no option", async () => {
     installFetch({ ...LINES_ROUTE, ...SUMMARY_ROUTE, ...FEE_ROUTE });
     // `5` follows a turn with two options; `1` follows a turn that was answered.
     const lines = [TIE_WITH_ADDRESS, "5", TIE_WITH_ADDRESS, "xrpl fee now", "1"];
@@ -254,10 +257,17 @@ describe("Options in a run", () => {
     expect(code).toBe(0);
   });
 
-  it("Question with no candidate", async () => {
+  it("[5.2b] Question with no candidate: in a terminal, the no-candidate guidance of the command line", async () => {
     const { code, out } = await runInTerminal([NO_MATCH], [], [OPTION_PROMPT]);
 
-    expect(seen.err).toEqual([NO_LLM_LINE, NO_CANDIDATE]);
+    // The no-LLM line first (D-OP7 C), then the block: the line, three suggestions, the command line's line.
+    expect(seen.err).toEqual([
+      NO_LLM_LINE,
+      EN.text("noCandidate"),
+      ...suggested().map((question) => `  ${question}`),
+      EN.text("noCandidateCommandLine"),
+    ]);
+    expect(seen.err).not.toContain(NO_CANDIDATE);
     expect(out).toBe(turnOut([]));
     expect(seen.requests).toEqual([]);
     expect(code).toBe(2);
@@ -461,11 +471,16 @@ describe("Forced question type and catalog listing", () => {
     expect(code).toBe(1);
   });
 
-  it("Catalog listing", async () => {
+  it("[5.2a] Catalog listing", async () => {
     const { code, out, err } = await run(["--list", "--profile", "operations"]);
     const operations = ALL_TYPES.filter(({ profiles }) => profiles.includes("operations"));
 
-    expect(out).toBe(operations.map(listLine).join("\n"));
+    expect(out).toBe(listingOf(operations));
+    expect(out.split("\n")[0]).toBe("Network (9)");
+    expect(out.split("\n").filter((line) => !line.startsWith(" "))).toEqual(["Network (9)"]);
+    expect(out.split("\n").filter((line) => line.trim().startsWith("Example: "))).toHaveLength(9);
+    expect(out).not.toContain("Routes:");
+    expect(out).not.toContain("/v1/");
     expect(operations.map(({ id }) => id)).toEqual([
       "xrpl.network_health",
       "xrpl.health_history",
@@ -482,20 +497,89 @@ describe("Forced question type and catalog listing", () => {
     expect(code).toBe(0);
   });
 
-  it("General profile holds every type", async () => {
+  it("[5.2a] General profile holds every type", async () => {
     const { code, out } = await run(["--list"]);
 
-    expect(out).toBe(ALL_TYPES.map(listLine).join("\n"));
+    expect(out).toBe(listingOf(ALL_TYPES));
     expect(code).toBe(0);
   });
 
-  it("Help", async () => {
+  it("[5.2a] Catalog listing with routes", async () => {
+    const { code, out, err } = await run(["--list", "--routes", "--profile", "stablecoins"]);
+    const stablecoins = ALL_TYPES.filter(({ profiles }) => profiles.includes("stablecoins"));
+
+    expect(out).toBe(listingOf(stablecoins, { routes: true }));
+    expect(out.split("\n").filter((line) => !line.startsWith(" "))).toEqual(["Stablecoins (6)"]);
+    expect(out.split("\n").filter((line) => line.trim().startsWith("Routes: /v1/"))).toHaveLength(
+      6,
+    );
+    expect(err).toBe("");
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(0);
+  });
+
+  it("[5.2a] Catalog listing with routes names a tool's routes, never its aliases", async () => {
+    const { code, out } = await run(["--list", "--routes", "--profile", "operations"]);
+    const lines = out.split("\n");
+    const at = lines.findIndex((line) => line.trim().startsWith("xrpl.network_health "));
+
+    expect(lines[at + 2]?.trim()).toBe("Routes: /v1/xrpl/network/health");
+    expect(lines.filter((line) => line.endsWith("/v1/xrpl/health"))).toEqual([]);
+    expect(lines.filter((line) => line.includes("/v1/xrpl/health,"))).toEqual([]);
+    expect(code).toBe(0);
+  });
+
+  it("[5.2a] Catalog listing in Spanish: in a terminal without colors", async () => {
+    Object.assign(process.env, { AGENT_LANGUAGE: "es", NO_COLOR: "1" });
+    const argv = ["--list", "--profile", "verification"];
+    const { code, out, err } = await runWith(argv, [], {
+      interactive: true,
+      terminal: quietTerminal(),
+    });
+    const verification = ALL_TYPES.filter(({ profiles }) => profiles.includes("verification"));
+
+    expect(out).toBe(listingOf(verification, { language: "es" }));
+    expect(out.split("\n").filter((line) => !line.startsWith(" "))).toEqual([
+      "Cuentas y tokens (1)",
+      "Verificación (6)",
+    ]);
+    expect(out.split("\n").filter((line) => line.trim().startsWith("Ejemplo: "))).toHaveLength(7);
+    expect(out).not.toContain("Example:");
+    expect(err).toBe("");
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(0);
+  });
+
+  it("[5.2a] Catalog listing in Spanish: piped, the English listing", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    const { code, out } = await run(["--list", "--profile", "verification"]);
+    const verification = ALL_TYPES.filter(({ profiles }) => profiles.includes("verification"));
+
+    expect(out).toBe(listingOf(verification));
+    expect(out).toContain("Verification (6)");
+    expect(code).toBe(0);
+  });
+
+  it.each([
+    { name: "--routes alone", argv: ["--routes"] },
+    { name: "--routes with a question", argv: ["--routes", "xrpl fee now"] },
+  ])("[5.2a] Routes flag without the listing: $name", async ({ argv }) => {
+    const { code, out, err } = await run(argv);
+
+    expect(err).toBe("--routes needs --list.");
+    expect(out).toBe("");
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(1);
+  });
+
+  it("[5.2a] Help", async () => {
     process.env.CRIPTON_CREDITS_TOKEN = fakeCreditToken();
     installFetch({ [SUMMARY_URL]: json({}) });
     const { code, out, err } = await run(["--help"]);
+    const flags = ["--type", "--input", "--profile", "--mode", "--json", "--list", "--routes"];
 
     expect(out).toBe(USAGE);
-    for (const flag of ["--type", "--input", "--profile", "--mode", "--json", "--list", "--help"]) {
+    for (const flag of [...flags, "--help"]) {
       expect(out).toContain(flag);
     }
     expect(err).toBe("");
@@ -504,8 +588,59 @@ describe("Forced question type and catalog listing", () => {
   });
 });
 
+describe("[5.2a] Listing language", () => {
+  /** Runs `--list` with `out` a terminal without colors, under the given language settings. */
+  async function listInTerminal(env: Readonly<Record<string, string>>): Promise<string> {
+    delete process.env.AGENT_LANGUAGE;
+    Object.assign(process.env, { NO_COLOR: "1", ...env });
+    const { code, out } = await runWith(["--list"], [], {
+      interactive: true,
+      terminal: quietTerminal(),
+    });
+    expect(code).toBe(0);
+    return out;
+  }
+
+  it.each([
+    { name: "LANG=es_ES.UTF-8", env: { LANG: "es_ES.UTF-8" }, language: "es" },
+    {
+      name: "LC_ALL=en_US.UTF-8 with LANG=es_ES.UTF-8",
+      env: { LC_ALL: "en_US.UTF-8", LANG: "es_ES.UTF-8" },
+      language: "en",
+    },
+  ] as const)("[5.2a] Language from the locale: --list under $name", async ({ env, language }) => {
+    expect(await listInTerminal(env)).toBe(listingOf(ALL_TYPES, { language }));
+  });
+
+  it.each([
+    {
+      name: "AGENT_LANGUAGE=en with LANG=es_ES.UTF-8",
+      env: { AGENT_LANGUAGE: "en", LANG: "es_ES.UTF-8" },
+      language: "en",
+    },
+    {
+      name: "AGENT_LANGUAGE=es with LC_ALL=en_US.UTF-8",
+      env: { AGENT_LANGUAGE: "es", LC_ALL: "en_US.UTF-8" },
+      language: "es",
+    },
+  ] as const)(
+    "[5.2a] Language setting wins over the locale: --list under $name",
+    async ({ env, language }) => {
+      expect(await listInTerminal(env)).toBe(listingOf(ALL_TYPES, { language }));
+    },
+  );
+
+  it("[5.2a] Output that is not a terminal stays English: --list piped under AGENT_LANGUAGE=es", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    const { code, out } = await run(["--list"]);
+
+    expect(out).toBe(listingOf(ALL_TYPES));
+    expect(code).toBe(0);
+  });
+});
+
 describe("Missing inputs", () => {
-  it("Missing input asked in a terminal", async () => {
+  it("[5.2b] Missing input asked in a terminal: the format line after a checksum that fails", async () => {
     installFetch(SUMMARY_ROUTE);
     const { code } = await runInTerminal([NO_ADDRESS], [BAD_ADDRESS, ADDRESS], [ADDRESS_PROMPT]);
     const plan = [
@@ -513,9 +648,9 @@ describe("Missing inputs", () => {
       "xrpl_account_summary: ok",
     ];
 
-    // The address whose checksum fails is asked again.
-    expect(seen.err.filter((line) => line === ADDRESS_PROMPT)).toHaveLength(2);
-    expect(seen.err.slice(-plan.length)).toEqual(plan);
+    // The address whose checksum fails gets the format line with its example, then is asked again.
+    expect(seen.err).toEqual([ADDRESS_PROMPT, ADDRESS_FORMAT, ADDRESS_PROMPT, ...plan]);
+    expect(seen.err.join("\n")).not.toContain(BAD_ADDRESS);
     expect(apiPaths()).toEqual([SUMMARY_PATH]);
     expect(code).toBe(0);
   });

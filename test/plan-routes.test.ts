@@ -7,6 +7,7 @@ import { NETWORKS } from "../src/networks/index.ts";
 import { solana } from "../src/networks/solana.ts";
 import { xrpl } from "../src/networks/xrpl.ts";
 import { checkedInput } from "../src/resolve/inputs.ts";
+import { accepted } from "./helpers/checked.ts";
 import { missingInputs } from "../src/resolve/options.ts";
 import { resolveByRules } from "../src/resolve/rules.ts";
 import {
@@ -230,7 +231,9 @@ describe("Every type requests exactly its declared routes", () => {
       const inputs = INPUTS[type.id] ?? {};
       expect(missingInputs(type, inputs)).toEqual([]);
       for (const spec of type.inputs.filter(({ name }) => inputs[name] !== undefined)) {
-        expect(checkedInput(spec, inputs[spec.name] ?? "", NETWORKS)).toBe(inputs[spec.name]);
+        expect(checkedInput(spec, inputs[spec.name] ?? "", NETWORKS)).toEqual(
+          accepted(inputs[spec.name] ?? ""),
+        );
       }
     }
   });

@@ -4,6 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { stripVTControlCharacters } from "node:util";
 import { Wallet } from "xrpl";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { messagesFor } from "../src/dialogue/messages.ts";
 import { NO_LLM_LINE } from "../src/llm-settings.ts";
 import { NO_CANDIDATE } from "../src/resolve/options.ts";
 import type * as Invitation from "../src/invitation.ts";
@@ -21,7 +22,9 @@ import {
   apiRequests,
   DISCLAIMER,
   FAKE_KEY,
+  fakeInterrupts,
   installFetch,
+  isOptionalPrompt,
   json,
   llmRoute,
   onCredits,
@@ -29,16 +32,18 @@ import {
   OPTION_PROMPT,
   optionLine,
   planOf,
+  promptOf,
   recorded,
   runWith,
   seen,
+  suggested,
   SOLANA_API,
   SUMMARY_URL,
   typeOf,
   XRPL_API,
   fakeCreditToken,
 } from "./helpers/agent-run.ts";
-import type { Answer, CostOf, Json, Routes } from "./helpers/agent-run.ts";
+import type { Answer, CostOf, FakeInterrupts, Json, Routes } from "./helpers/agent-run.ts";
 import { badRequest, startHangingLlm, startLlm, chooses, choosesNone } from "./helpers/fake-llm.ts";
 import type { Reply } from "./helpers/fake-llm.ts";
 import { startNode } from "./helpers/fake-node.ts";
@@ -55,6 +60,7 @@ import { indexCost, indexRoute, priceIndexBody, REQUIREMENTS_PATH } from "./help
 import { xrplSeed } from "./helpers/secrets.ts";
 import {
   allRaws,
+  CTRL_C,
   cursorUpsFrom,
   KEY,
   linesOf,
@@ -128,10 +134,13 @@ const ONE_CURSOR_UP = new RegExp(`^${ESC}\\[[1-9]\\d{0,2}A$`, "u");
 
 const HEADER = "criptonlabs agent  xrpl + solana · free tier · general · balanced";
 const READY = "Ready. Ask me about XRPL and Solana.";
-const CHAT_HINT = "Ctrl+D to quit · --help for options";
-const NEXT_HINT = "Ask another question, or Ctrl+D to quit";
+// [5.4a] The chat hints name the commands (D12).
+const CHAT_HINT = "/help for commands · Ctrl+D to quit";
+const NEXT_HINT = "Ask another question, /help, or Ctrl+D to quit";
 const WORK_HINT = "Ctrl+C stops after this step";
 const STOPPING = "Stopping after this step";
+/** [5.4b] The note of a cancelled turn (D12 `cancelled`). */
+const CANCELLED_NOTE = messagesFor("en").text("cancelled");
 const FEE_STATUS = "Done · 1 request · no charge";
 const FEE_WORKING = "Working · step 1 of 1 · xrpl_fee";
 const MENU_HEADING = "Pick a question type";
@@ -143,6 +152,46 @@ const TIE = "How is the network health?";
 /** Resolves to `xrpl.account_summary`, whose address is missing. */
 const NO_ADDRESS = "account summary please";
 const ADDRESS_PROMPT = "  The XRPL account address: ";
+/** The English message texts (D12). */
+const EN = messagesFor("en");
+/** The optional inputs of `xrpl.prepare_payment`, in the type's order; the prepare questions give none. */
+const PREPARE_OPTIONAL = [
+  "destinationTag",
+  "sourceAsset",
+  "sendMaxTolerancePct",
+  "feeTier",
+  "maxFeeDrops",
+];
+/** An Enter at each optional prompt of a prepare-payment turn: each input is skipped. */
+const SKIP_PREPARE_OPTIONAL: readonly string[] = PREPARE_OPTIONAL.map(() => "");
+/** Each optional prompt of a prepare-payment turn as the styled view shows it, its trailing space trimmed. */
+const PREPARE_OPTIONAL_PROMPTS = PREPARE_OPTIONAL.map(
+  (name) => `  ${promptOf("xrpl.prepare_payment", name)}`,
+);
+
+/** The rows of the no-candidate block (D7), trimmed: the line, three suggestions, the closing line. */
+function noCandidateBlock(chat: boolean): readonly string[] {
+  return [
+    EN.text("noCandidate"),
+    ...suggested(),
+    EN.text(chat ? "noCandidateChat" : "noCandidateCommandLine"),
+  ];
+}
+
+/** The screen's rows trimmed, so a note matches whatever its indent. */
+const trimmedRows = (shown: string): readonly string[] => linesOf(shown).map((line) => line.trim());
+
+/** The prompts of the optional inputs that a run asked, unwrapped (a long prompt wraps on screen), trailing space trimmed. */
+const optionalAsked = (result: StyledResult): readonly string[] =>
+  linesOf(result.shown)
+    .filter((line) => isOptionalPrompt(line))
+    .map((line) => line.trimEnd());
+
+/** A styled prepare-payment run, checked to have asked each optional input once, in order (D3). */
+function expectPrepareOptionalAsked(result: StyledResult): StyledResult {
+  expect(optionalAsked(result)).toEqual(PREPARE_OPTIONAL_PROMPTS);
+  return result;
+}
 
 const FEE = recorded("xrpl", "fee");
 const FEE_ROUTE: Routes = { [`${XRPL_API}/fee`]: json(FEE) };
@@ -522,6 +571,26 @@ function stoppingAnswer(
   };
 }
 
+/** [5.4b] An answer that fires the interrupts while its request is in flight and answers a tick later. */
+function interruptingAnswer(interrupts: FakeInterrupts, answer: Answer): Answer {
+  return async (request) => {
+    interrupts.fire();
+    await delay(5);
+    return answer(request);
+  };
+}
+
+/** [5.4b] The recorded price index, read once; the first read fires the interrupts while it is in flight. */
+function interruptingIndex(interrupts: FakeInterrupts): Answer {
+  let reads = 0;
+  return async () => {
+    reads += 1;
+    if (reads === 1) interrupts.fire();
+    await delay(5);
+    return Response.json(priceIndexBody());
+  };
+}
+
 describe("Interactive turn", () => {
   it("Interactive turn: the banner, the question, the done block, the answer, the cost and the disclaimer last", async () => {
     installFetch(FEE_ROUTE);
@@ -558,7 +627,7 @@ describe("Interactive turn", () => {
 });
 
 describe("Start banner", () => {
-  it("Start banner: a chat on both networks", async () => {
+  it("[5.4a] Start banner: a chat on both networks", async () => {
     const result = await runStyled([]);
 
     expect(result.lines.slice(0, 5)).toEqual(bannerLines(true));
@@ -567,7 +636,7 @@ describe("Start banner", () => {
     expect(result.code).toBe(0);
   });
 
-  it("Start banner: --profile market names XRPL only", async () => {
+  it("[5.4a] Start banner: --profile market names XRPL only", async () => {
     const result = await runStyled(["--profile", "market"]);
     const header = "criptonlabs agent  xrpl · free tier · market · balanced";
 
@@ -578,8 +647,41 @@ describe("Start banner", () => {
   });
 });
 
+describe("[5.4a] Chat hints name the commands", () => {
+  const READY_ES = "Listo. Pregúntame sobre XRPL y Solana.";
+  const CHAT_HINT_ES = "/help para los comandos · Ctrl+D para salir";
+  const NEXT_HINT_ES = "Haz otra pregunta, /help, o Ctrl+D para salir";
+
+  it("[5.4a] Chat hints name the commands: the banner's hint, then the hint after the turn", async () => {
+    installFetch(FEE_ROUTE);
+    const result = await runStyled([], ["xrpl fee now"]);
+    const done = orbiLines("done", [HEADER, FEE_STATUS, NEXT_HINT]);
+
+    expect(result.lines.slice(0, 5)).toEqual([
+      ...orbiLines("idle", [HEADER, READY, "/help for commands · Ctrl+D to quit"]),
+      rule(W),
+    ]);
+    expect(windowOf(result.lines, done)).toEqual(done);
+    expect(result.code).toBe(0);
+  });
+
+  it("[5.4a] Chat hints name the commands: with AGENT_LANGUAGE=es, the Spanish ready status and hints, the same header", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    installFetch(FEE_ROUTE);
+    const result = await runStyled([], ["xrpl fee now"]);
+    const done = orbiLines("done", [HEADER, FEE_STATUS, NEXT_HINT_ES]);
+
+    expect(result.lines.slice(0, 5)).toEqual([
+      ...orbiLines("idle", [HEADER, READY_ES, CHAT_HINT_ES]),
+      rule(W),
+    ]);
+    expect(windowOf(result.lines, done)).toEqual(done);
+    expect(result.code).toBe(0);
+  });
+});
+
 describe("Mascot states", () => {
-  it("Mascot states: idle banner, working blocks, done after an answer, idle after a failure, no block without a type", async () => {
+  it("[5.2b] [5.4a] Mascot states: idle banner, working blocks, done after an answer, idle after a failure, no block without a type", async () => {
     installFetch({ [`${XRPL_API}/fee`]: inOrder(json(FEE), unreachable) });
     const result = await runStyled([], ["xrpl fee now", "xrpl fee now", NO_MATCH]);
     const { lines, screen } = result;
@@ -602,7 +704,11 @@ describe("Mascot states", () => {
     expect(rowPainted(screen, second, "idle")).toBe(true);
     expect(lines.filter((line) => line.startsWith("  ○ xrpl_fee: "))).toHaveLength(1);
     expect(planAt(lines, 2)).toBe(-1);
-    expect(linesOf(result.shown)).toContain(`  ${NO_CANDIDATE}`);
+    // [5.2b] The third turn finds no type: the chat's no-candidate block, as notes (D7).
+    expect(windowOf(trimmedRows(result.shown), noCandidateBlock(true))).toEqual(
+      noCandidateBlock(true),
+    );
+    expect(linesOf(result.shown)).not.toContain(`  ${NO_CANDIDATE}`);
     expect(result.code).toBe(0);
   });
 });
@@ -733,21 +839,19 @@ describe("Digit that is no option", () => {
 
 describe("Menu left without a choice", () => {
   it.each([
-    { name: "Esc", keys: [KEY.esc], closing: NONE_LINE },
-    {
-      name: "None of these reached with the up arrow",
-      keys: [KEY.up, KEY.enter],
-      closing: NONE_LINE,
-    },
-    { name: "Ctrl+C", keys: [KEY.ctrlC], closing: NONE_LINE },
-    { name: "the end of the input", keys: [], closing: NONE_LINE },
-  ])("Menu left without a choice: $name", async ({ keys, closing }) => {
+    { name: "Esc", keys: [KEY.esc], cancelled: 1 },
+    { name: "None of these reached with the up arrow", keys: [KEY.up, KEY.enter], cancelled: 0 },
+    { name: "Ctrl+C", keys: [KEY.ctrlC], cancelled: 1 },
+    { name: "the end of the input", keys: [], cancelled: 0 },
+  ])("[5.4b] Menu left without a choice: $name", async ({ keys, cancelled }) => {
     const result = await runStyled([TIE], keys);
 
     expect(apiRequests()).toEqual([]);
     expect(trimmed(result.lines).slice(-NO_REQUEST_END.length)).toEqual(NO_REQUEST_END);
-    // Every close of the menu writes its closing line.
-    expect(count(result.lines, closing)).toBe(1);
+    // Every close of the menu writes its closing line (D7), before any line of the turn's end.
+    expect(count(result.lines, NONE_LINE)).toBe(1);
+    // Esc and Ctrl+C give `cancel`: the note `Cancelled.` (D2).
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(cancelled);
     expectRestored(result, [true, false]);
     expect(result.code).toBe(2);
   });
@@ -761,25 +865,18 @@ describe("Menu left without a choice", () => {
   });
 
   it.each([
-    {
-      name: "Esc",
-      keys: [KEY.esc],
-      paths: ["/v1/xrpl/fee"],
-      last: [...DISCLAIMER_ROWS, "ask  "],
-    },
-    {
-      name: "None of these",
-      keys: [KEY.up, KEY.enter],
-      paths: ["/v1/xrpl/fee"],
-      last: [...DISCLAIMER_ROWS, "ask  "],
-    },
-    { name: "Ctrl+C", keys: [KEY.ctrlC], paths: [], last: END },
-  ])("Menu left without a choice: in a chat, $name", async ({ keys, paths, last }) => {
+    { name: "Esc", keys: [KEY.esc], cancelled: 1 },
+    { name: "None of these", keys: [KEY.up, KEY.enter], cancelled: 0 },
+    { name: "Ctrl+C", keys: [KEY.ctrlC], cancelled: 1 },
+  ])("[5.4b] Menu left without a choice: in a chat, $name", async ({ keys, cancelled }) => {
     installFetch(FEE_ROUTE);
     const result = await runStyled([], [TIE, ...keys, "xrpl fee now"]);
+    const last = [...DISCLAIMER_ROWS, "ask  "];
 
-    expect(apiPaths()).toEqual(paths);
+    // The chat goes on to the next question, which is answered.
+    expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
     expect(trimmed(result.lines).slice(-last.length)).toEqual(last);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(cancelled);
     expectRestored(result, [true, false]);
     expect(result.code).toBe(0);
   });
@@ -806,12 +903,13 @@ describe("Menu taller than the terminal", () => {
 describe("Prepared payment chosen by the model is not run: in a terminal", () => {
   const frame = frameLines(["xrpl.prepare_payment"], 0);
 
-  it("Prepared payment chosen by the model is not run: Enter runs it, chosen by you", async () => {
+  it("[5.2b] Prepared payment chosen by the model is not run: Enter runs it, chosen by you, after its optional prompts", async () => {
     await useLocalLlm(chooses("xrpl.prepare_payment", PAYMENT));
     installFetch(PREPARE_ROUTES);
-    const result = await runStyled([MOVE], [KEY.enter]);
+    const result = await runStyled([MOVE], [KEY.enter, ...SKIP_PREPARE_OPTIONAL]);
 
     expect(windowOf(atInput(result, 0), frame)).toEqual(frame);
+    expect(optionalAsked(result)).toEqual(PREPARE_OPTIONAL_PROMPTS);
     const plan = planSection("xrpl.prepare_payment", "you", PAYMENT);
     expect(windowOf(result.lines, plan)).toEqual(plan);
     expect(apiPaths()).toEqual(["/v1/xrpl/payment-readiness", "/v1/xrpl/fee"]);
@@ -829,11 +927,16 @@ describe("Prepared payment chosen by the model is not run: in a terminal", () =>
 });
 
 describe("Question with no candidate in a terminal", () => {
-  it("Question with no candidate in a terminal: the note, no menu, no request", async () => {
+  it("[5.2b] Question with no candidate in a terminal: the no-LLM note, then the command line's block, no menu, no request", async () => {
     const result = await runStyled([NO_MATCH]);
+    const rows = trimmedRows(result.shown);
+    const block = noCandidateBlock(false);
 
     expect(linesOf(result.shown)).toContain(`  ${NO_LLM_LINE}`);
-    expect(linesOf(result.shown)).toContain(`  ${NO_CANDIDATE}`);
+    expect(windowOf(rows, block)).toEqual(block);
+    // The no-LLM line comes before the block (D-OP7 C).
+    expect(rows.indexOf(NO_LLM_LINE)).toBeLessThan(rows.indexOf(EN.text("noCandidate")));
+    expect(rows).not.toContain(NO_CANDIDATE);
     expect(result.lines.filter((line) => line.startsWith(MENU_HEADING))).toEqual([]);
     expect(trimmed(result.lines).slice(-NO_REQUEST_END.length)).toEqual(NO_REQUEST_END);
     expect(seen.requests).toEqual([]);
@@ -863,11 +966,15 @@ describe("Missing input asked in a terminal", () => {
   });
 
   it.each([
-    { name: "Ctrl+C", inputs: [STOP] },
-    { name: "the end of the input", inputs: [] },
-  ])("Missing input left in a terminal with colors: $name", async ({ inputs }) => {
+    { name: "Ctrl+C", inputs: [CTRL_C], heard: true },
+    { name: "Esc then Enter", inputs: [ESC], heard: false },
+    { name: "/cancel", inputs: ["/cancel"], heard: false },
+    { name: "the end of the input", inputs: [], heard: false },
+  ])("[5.4b] Missing input left in a terminal with colors: $name", async ({ inputs, heard }) => {
     const result = await runStyled([NO_ADDRESS], inputs);
 
+    // The agent heard the Ctrl+C: it did not wait for the end of the input.
+    expect(result.interrupts.heard > 0).toBe(heard);
     expect(result.lines.filter((line) => line.startsWith(ADDRESS_PROMPT.trimEnd()))).toHaveLength(
       1,
     );
@@ -889,10 +996,11 @@ describe("Chat in a terminal", () => {
     expect(result.code).toBe(0);
   });
 
-  it("Chat in a terminal: the stop at the prompt ends the chat", async () => {
+  it("[5.4b] Chat in a terminal: Ctrl+C at the chat prompt ends the chat", async () => {
     installFetch(FEE_ROUTE);
-    const result = await runStyled([], ["xrpl fee now", STOP, "xrpl fee now"]);
+    const result = await runStyled([], ["xrpl fee now", CTRL_C, "xrpl fee now"]);
 
+    expect(result.interrupts.heard).toBeGreaterThan(0);
     expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
     expectRestored(result, []);
     expect(result.code).toBe(0);
@@ -988,11 +1096,13 @@ async function paidPrepare(setup: StyledSetup = {}): Promise<StyledResult> {
     ...xrplPaidRoute(PRO_READINESS, settled(READINESS_DATA), "0.0613"),
     ...xrplPaidRoute(PRO_FEE, settled(FEE), "0.0727"),
   });
-  return runStyled([PREPARE_QUESTION], [], setup);
+  return expectPrepareOptionalAsked(
+    await runStyled([PREPARE_QUESTION], SKIP_PREPARE_OPTIONAL, setup),
+  );
 }
 
 /** The prepare-payment turn on the pro tier, both requests paid with prepaid credits. */
-function creditsPrepare(): Promise<StyledResult> {
+async function creditsPrepare(): Promise<StyledResult> {
   Object.assign(process.env, { CRIPTON_TIER: "pro", CRIPTON_CREDITS_TOKEN: fakeCreditToken() });
   installFetch({
     ...indexRoute(),
@@ -1000,13 +1110,15 @@ function creditsPrepare(): Promise<StyledResult> {
     [PRO_READINESS]: onCredits(READINESS_DATA, "EUR=0.25;USD=5"),
     [PRO_FEE]: onCredits(FEE, "EUR=0.1;USD=5"),
   });
-  return runStyled([PREPARE_QUESTION]);
+  return expectPrepareOptionalAsked(await runStyled([PREPARE_QUESTION], SKIP_PREPARE_OPTIONAL));
 }
 
 /** The prepare-payment turn on the free tier: its plan's summary is wider than W, so it is split. */
-function freePrepare(columns = W): Promise<StyledResult> {
+async function freePrepare(columns = W): Promise<StyledResult> {
   installFetch(PREPARE_ROUTES);
-  return runStyled([PREPARE_QUESTION], [], { columns });
+  return expectPrepareOptionalAsked(
+    await runStyled([PREPARE_QUESTION], SKIP_PREPARE_OPTIONAL, { columns }),
+  );
 }
 
 /** The last `Done` status: the side line of a done Orbi, or the line appended after the steps. */
@@ -1015,7 +1127,7 @@ function doneStatus(result: StyledResult): string | undefined {
 }
 
 describe("Cost receipt", () => {
-  it("Cost receipt: a turn paid within the caps", async () => {
+  it("[5.2b] Cost receipt: a turn paid within the caps", async () => {
     const result = await paidPrepare();
     const cost = [
       ...costSection(
@@ -1034,7 +1146,7 @@ describe("Cost receipt", () => {
     expect(result.code).toBe(0);
   });
 
-  it("Cost receipt: a turn paid with prepaid credits", async () => {
+  it("[5.2b] Cost receipt: a turn paid with prepaid credits", async () => {
     const result = await creditsPrepare();
     const cost = [
       ...costSection(
@@ -1146,7 +1258,7 @@ describe("Live block within the columns", () => {
       live: false,
       run: () => freePrepare(48),
     },
-  ])("Live block within the columns: $name", async ({ columns, live, run }) => {
+  ])("[5.2b] Live block within the columns: $name", async ({ columns, live, run }) => {
     const result = await run();
     const start = planAt(result.lines, 0, Math.min(W, columns)) - 5;
 
@@ -1179,7 +1291,7 @@ describe("Live block within the columns", () => {
     },
   );
 
-  it("Live block within the columns: the paid prepare-payment turn at 72 columns is live, done inside its block", async () => {
+  it("[5.2b] Live block within the columns: the paid prepare-payment turn at 72 columns is live, done inside its block", async () => {
     const result = await paidPrepare();
     const plan = planAt(result.lines);
     const summary = planSection("xrpl.prepare_payment", "rules", PAYMENT).slice(1, 3);
@@ -1204,7 +1316,7 @@ describe("Live block within the columns", () => {
     expect(result.code).toBe(0);
   });
 
-  it("Live block within the columns: a plan line wider than the columns makes the block not live, every event appended in full", async () => {
+  it("[5.2b] Live block within the columns: a plan line wider than the columns makes the block not live, every event appended in full", async () => {
     // At 48 columns, each input line of a 34-character address is 49 wide.
     const result = await freePrepare(48);
     const lines = linesOf(result.shown);
@@ -1246,7 +1358,7 @@ describe("Redraw only on a terminal at least W wide", () => {
 });
 
 describe("Done status gives the turn's totals", () => {
-  it("Done status gives the turn's totals: a paid turn", async () => {
+  it("[5.2b] Done status gives the turn's totals: a paid turn", async () => {
     const result = await paidPrepare();
 
     expect(doneStatus(result)).toBe(
@@ -1255,7 +1367,7 @@ describe("Done status gives the turn's totals", () => {
     expect(result.code).toBe(0);
   });
 
-  it("Done status gives the turn's totals: a turn paid with credits", async () => {
+  it("[5.2b] Done status gives the turn's totals: a turn paid with credits", async () => {
     const result = await creditsPrepare();
     const status = doneStatus(result) ?? "";
 
@@ -1316,7 +1428,7 @@ describe("Compact turn block", () => {
     expect(result.lines.filter((line) => line.includes("Repeat:"))).toEqual([]);
   });
 
-  it("Compact turn block: one line per input, and each route's cost beside it", async () => {
+  it("[5.2b] Compact turn block: one line per input, and each route's cost beside it", async () => {
     const result = await freePrepare();
     const lines = linesOf(result.shown);
 
@@ -1340,13 +1452,16 @@ describe("Compact turn block", () => {
     ]);
   });
 
-  it("Compact turn block: the plain view prints every plan line as before", async () => {
+  it("[5.2b] Compact turn block: the plain view prints every plan line as before, after the optional prompts", async () => {
     vi.stubEnv("NO_COLOR", "1");
     installFetch(PREPARE_ROUTES);
-    const result = await runStyled([PREPARE_QUESTION]);
+    const result = await runStyled([PREPARE_QUESTION], SKIP_PREPARE_OPTIONAL);
     const plan = planOf("xrpl.prepare_payment", "rules", PAYMENT);
+    const optional = PREPARE_OPTIONAL.map((name) => promptOf("xrpl.prepare_payment", name));
 
     expect(result.raw).toBe("");
+    expect(seen.err.filter((line) => isOptionalPrompt(line))).toEqual(optional);
+    expect(windowOf(seen.err, [...optional, ...plan])).toEqual([...optional, ...plan]);
     expect(windowOf(seen.err, plan)).toEqual(plan);
     expect(seen.err.filter((line) => line.includes("chosen by"))).toEqual([]);
     expect(result.code).toBe(0);
@@ -1364,16 +1479,21 @@ describe("Terminal restored", () => {
       rawMode: [],
     },
     {
-      name: "after a stop",
+      name: "after Ctrl+C during a step",
       start: () => {
-        const controller = new AbortController();
-        const handle = runHandle();
-        installFetch({
-          [`${XRPL_API}/fee`]: stoppingAnswer(controller, json(FEE), [], handle.get),
-        });
-        return runStyled([], ["xrpl fee now"], { stop: controller, ...handle.setup });
+        const interrupts = fakeInterrupts();
+        installFetch({ [`${XRPL_API}/fee`]: interruptingAnswer(interrupts, json(FEE)) });
+        return runStyled([], ["xrpl fee now"], { interrupts });
       },
       rawMode: [],
+    },
+    {
+      name: "after a chat with an answered turn, a menu left with Ctrl+C and a failed step",
+      start: () => {
+        installFetch({ [`${XRPL_API}/fee`]: inOrder(json(FEE), unreachable) });
+        return runStyled([], ["xrpl fee now", TIE, KEY.ctrlC, "xrpl fee now"]);
+      },
+      rawMode: [true, false],
     },
     {
       name: "after the end of the input at the menu",
@@ -1388,7 +1508,7 @@ describe("Terminal restored", () => {
       },
       rawMode: [],
     },
-  ])("Terminal restored: $name", async ({ start, rawMode }) => {
+  ])("[5.4b] Terminal restored: $name", async ({ start, rawMode }) => {
     const result = await start();
 
     expectRestored(result, rawMode);
@@ -1406,7 +1526,7 @@ describe("Terminal restored", () => {
 
 describe("Plan precedes the requests in a terminal", () => {
   it.each([72, 80])(
-    "Plan precedes the requests in a terminal: on the pro tier only the price index read comes first, at %i columns",
+    "[5.2b] Plan precedes the requests in a terminal: on the pro tier only the price index read comes first, after the optional prompts, at %i columns",
     async (columns) => {
       process.env.CRIPTON_TIER = "pro";
       installFetch({
@@ -1414,7 +1534,9 @@ describe("Plan precedes the requests in a terminal", () => {
         [PRO_READINESS]: json(READINESS_DATA),
         [PRO_FEE]: json(FEE),
       });
-      const result = await runStyled([PREPARE_QUESTION], [], { columns });
+      const result = expectPrepareOptionalAsked(
+        await runStyled([PREPARE_QUESTION], SKIP_PREPARE_OPTIONAL, { columns }),
+      );
       // Each plan line whole; a cost that does not fit beside its route goes on the next line.
       const plan = planSection("xrpl.prepare_payment", "rules", PAYMENT, indexCost, columns);
 
@@ -1431,7 +1553,7 @@ describe("Plan precedes the requests in a terminal", () => {
 });
 
 describe("Stop before or during the menu", () => {
-  it("Stop before or during the menu: a stop asked before the menu opens it not", async () => {
+  it("[5.4b] Stop before or during the menu: a stop already aborted before the menu opens nothing, and the turn ends as choosing | end", async () => {
     const controller = new AbortController();
     controller.abort();
     const result = await runStyled([TIE], [KEY.down, KEY.enter], { stop: controller });
@@ -1439,21 +1561,26 @@ describe("Stop before or during the menu", () => {
     expect(result.rawMode).toEqual([]);
     expect(count(result.lines, heading("Plan"))).toBe(0);
     expect(apiRequests()).toEqual([]);
+    // `choosing | end`: the cost line and the disclaimer, and no `Cancelled.`.
+    expect(trimmed(result.lines).slice(-NO_REQUEST_END.length)).toEqual(NO_REQUEST_END);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(0);
     expect(result.code).toBe(2);
   });
 
-  it("Stop before or during the menu: a stop asked during the model request opens it not", async () => {
-    const controller = new AbortController();
-    const stopping = (): Response => {
-      controller.abort();
+  it("[5.4b] Stop before the menu opens: Ctrl+C while the model is asked on the command line stops, with no Cancelled.", async () => {
+    const interrupts = fakeInterrupts();
+    const interrupting = (): Response => {
+      interrupts.fire();
       return choosesNone();
     };
-    installFetch({ ...SOLANA_HEALTH_ROUTE, ...modelAnswers(stopping) });
-    const result = await runStyled([TIE], [KEY.down, KEY.enter], { stop: controller });
+    installFetch({ ...SOLANA_HEALTH_ROUTE, ...modelAnswers(interrupting) });
+    const result = await runStyled([TIE], [KEY.down, KEY.enter], { interrupts });
 
+    expect(interrupts.heard).toBeGreaterThan(0);
     expect(result.rawMode).toEqual([]);
     expect(count(result.lines, heading("Plan"))).toBe(0);
     expect(apiRequests()).toEqual([]);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(0);
     expect(result.code).toBe(2);
   });
 
@@ -1588,6 +1715,160 @@ describe("The stop aborts the LLM request", () => {
   );
 });
 
+describe("[5.4b] Ctrl+C in the menu of a chat", () => {
+  it("[5.4b] Ctrl+C in the menu of a chat: raw mode off after the menu, Cancelled., no request, and the fee question answered", async () => {
+    installFetch({ ...FEE_ROUTE, ...modelAnswers(choosesNone) });
+    const result = await runStyled([], [TIE, KEY.ctrlC, "xrpl fee now"]);
+
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(1);
+    expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
+    expect(count(result.lines, heading("Plan"))).toBe(1);
+    expectRestored(result, [true, false]);
+    expect(result.code).toBe(0);
+  });
+
+  it("[5.4b] Ctrl+C in the menu of a chat: Ctrl+C while the options are made opens no menu, sends nothing after the index read, and the chat goes on", async () => {
+    const interrupts = fakeInterrupts();
+    installFetch({
+      ...proWithCredits(),
+      ...indexRoute(API, interruptingIndex(interrupts)),
+      ...modelAnswers(choosesNone),
+    });
+    const result = await runStyled([], [TIE, "xrpl fee now"], { interrupts });
+
+    expect(result.rawMode).toEqual([]);
+    expect(linesOf(result.shown).some((line) => line.includes(MENU_HEADING))).toBe(false);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(1);
+    // The first turn read only the price index; the second is the fee turn.
+    expect(apiPaths()[0]).toBe(REQUIREMENTS_PATH);
+    expect(apiPaths().filter((path) => path.includes("health"))).toEqual([]);
+    expect(apiPaths().at(-1)).toBe("/v1/pro/xrpl/fee");
+    expect(count(result.lines, heading("Plan"))).toBe(1);
+    expect(result.code).toBe(0);
+  });
+});
+
+describe("[5.4b] Ctrl+C at an input prompt of a chat", () => {
+  it("[5.4b] Ctrl+C at an input prompt of a chat: raw mode never set, the note Cancelled., no request for the turn, and the fee question answered", async () => {
+    installFetch(FEE_ROUTE);
+    const result = await runStyled([], [NO_ADDRESS, CTRL_C, "xrpl fee now"]);
+
+    expect(result.rawMode).toEqual([]);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(1);
+    expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
+    expect(count(result.lines, heading("Plan"))).toBe(1);
+    expect(result.code).toBe(0);
+  });
+});
+
+describe("[5.4b] Ctrl+C while the model is asked in a chat", () => {
+  it("[5.4b] Ctrl+C while the model is asked in a chat: the LLM request is aborted, Cancelled., no request, and the fee question answered", async () => {
+    const interrupts = fakeInterrupts();
+    const llm = await startHangingLlm(() => interrupts.fire());
+    Object.assign(process.env, { LLM_BASE_URL: llm.baseURL, LLM_API_KEY: FAKE_KEY });
+    installFetch(FEE_ROUTE);
+    const running = runStyled([], [MODEL_QUESTION, "xrpl fee now"], { interrupts });
+    const code = await Promise.race([
+      running.then((result) => result.code),
+      delay(5000).then(() => "still running"),
+    ]);
+    const aborted = await seenWithin(llm.aborted, 2000);
+    // Let a run that is still waiting end, so nothing outlives the test.
+    await llm.close();
+    const result = await running;
+
+    expect({ code, aborted }).toEqual({ code: 0, aborted: true });
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(1);
+    expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
+  }, 30_000);
+
+  it("[5.4b] A late model answer: the answer that arrives after Ctrl+C starts no plan, and the next question is answered", async () => {
+    const interrupts = fakeInterrupts();
+    const late = async (): Promise<Response> => {
+      interrupts.fire();
+      await delay(5);
+      return chooses("xrpl.fee")();
+    };
+    process.env["LLM_API_KEY"] = FAKE_KEY;
+    installFetch({ ...FEE_ROUTE, [OPENROUTER_CHAT]: late });
+    const result = await runStyled([], [MODEL_QUESTION, "xrpl fee now"], { interrupts });
+
+    expect(interrupts.heard).toBeGreaterThan(0);
+    // `resolved: cancelled`: the note, and only the second question's plan and request.
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(1);
+    expect(count(result.lines, heading("Plan"))).toBe(1);
+    expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
+    expect(result.code).toBe(0);
+  });
+});
+
+describe("[5.4b] Ctrl+C while a plan runs still stops", () => {
+  it("[5.4b] Ctrl+C while a plan runs still stops: the request completes once, the turn ends with its cost and the disclaimer, and no later question is read", async () => {
+    const interrupts = fakeInterrupts();
+    installFetch({ [`${XRPL_API}/fee`]: interruptingAnswer(interrupts, json(FEE)) });
+    const result = await runStyled([], ["xrpl fee now", "xrpl fee now"], { interrupts });
+
+    expect(interrupts.heard).toBeGreaterThan(0);
+    expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
+    expect(trimmed(result.lines).slice(-FEE_REST.length)).toEqual(FEE_REST);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(0);
+    expectRestored(result, []);
+    expect(result.code).toBe(0);
+  });
+});
+
+describe("[5.4b] Stop before the menu opens", () => {
+  it("[5.4b] Stop before the menu opens: the model resolves one type, Ctrl+C while it is asked: no plan, no request, exit 2", async () => {
+    const interrupts = fakeInterrupts();
+    const interrupting = (): Response => {
+      interrupts.fire();
+      return chooses("xrpl.fee")();
+    };
+    installFetch({ ...proWithCredits(), ...modelAnswers(interrupting) });
+    const result = await runStyled([MODEL_QUESTION], [], { interrupts });
+
+    expect(interrupts.heard).toBeGreaterThan(0);
+    expect(count(result.lines, heading("Plan"))).toBe(0);
+    expect(apiPaths()).toEqual([]);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(0);
+    expect(result.code).toBe(2);
+  });
+
+  it("[5.4b] Stop before the menu opens: Ctrl+C on the command line aborts the LLM request and exits 2", async () => {
+    const interrupts = fakeInterrupts();
+    const llm = await startHangingLlm(() => interrupts.fire());
+    Object.assign(process.env, { LLM_BASE_URL: llm.baseURL, LLM_API_KEY: FAKE_KEY });
+    installFetch(proWithCredits());
+    const running = runStyled([MODEL_QUESTION], [], { interrupts });
+    const code = await Promise.race([
+      running.then((result) => result.code),
+      delay(3000).then(() => "still running"),
+    ]);
+    const aborted = await seenWithin(llm.aborted, 2000);
+    await llm.close();
+    await running.catch(() => undefined);
+
+    expect({ code, aborted }).toEqual({ code: 2, aborted: true });
+    expect(apiPaths()).toEqual([]);
+  }, 30_000);
+
+  it("[5.4b] Stop before the menu opens: Ctrl+C while the options are made opens no menu, prints Cancelled. and exits 2", async () => {
+    const interrupts = fakeInterrupts();
+    installFetch({
+      ...proWithCredits(),
+      ...indexRoute(API, interruptingIndex(interrupts)),
+      ...modelAnswers(choosesNone),
+    });
+    const result = await runStyled([TIE], [KEY.down, KEY.enter], { interrupts });
+
+    expect(result.rawMode).toEqual([]);
+    expect(count(trimmedRows(result.shown), CANCELLED_NOTE)).toBe(1);
+    expect(apiPaths()).toEqual([REQUIREMENTS_PATH]);
+    expect(count(result.lines, heading("Plan"))).toBe(0);
+    expect(result.code).toBe(2);
+  });
+});
+
 describe("Resize between events", () => {
   it("Resize between events: a terminal made narrower than W is no longer redrawn", async () => {
     const handle = runHandle();
@@ -1636,7 +1917,11 @@ describe("Live block holds only printable ASCII and the view's glyphs", () => {
       profile: "general",
       mode: "balanced",
     } as const;
-    const view = createStyledView(terminal, "truecolor", { header, chat: false });
+    const view = createStyledView(terminal, "truecolor", {
+      header,
+      chat: false,
+      messages: messagesFor("en"),
+    });
     const block = view.turn(plan(value), [step.tool], false);
     const first = writes.join("");
     block.started(step);

@@ -57,7 +57,9 @@ function checkedValue(
   const inputSpec = type.inputs.find((input) => input.name === name);
   if (inputSpec === undefined || typeof value !== "string") return undefined;
   const whole = wholeValue(question, value, adapters);
-  return whole === undefined ? undefined : checkedInput(inputSpec, whole, adapters);
+  if (whole === undefined) return undefined;
+  const checked = checkedInput(inputSpec, whole, adapters);
+  return checked.ok ? checked.value : undefined;
 }
 
 function checkedInputs(

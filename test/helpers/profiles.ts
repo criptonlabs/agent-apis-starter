@@ -45,3 +45,14 @@ export const PROFILE_MENU: readonly string[] = PROFILE_TABLE.map(
 /** The profile question of `pnpm configure`, with the number that Enter keeps. */
 export const profileQuestion = (current: number): string =>
   `Choose a profile, 1 to 7 [${current}]: `;
+
+/** The menu lines of the language question in `pnpm configure`, in menu order. */
+export const LANGUAGE_MENU: readonly string[] = [
+  "1) From the system (LC_ALL, LANG)",
+  "2) English",
+  "3) Español",
+];
+
+/** The language question of `pnpm configure`, with the number that Enter keeps. */
+export const languageQuestion = (current: number): string =>
+  `Choose a language, 1 to 3 [${current}]: `;

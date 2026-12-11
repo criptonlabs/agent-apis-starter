@@ -1,0 +1,1501 @@
+[
+  {
+    "text": "How much is the fee on XRPL at this moment?",
+    "language": "en",
+    "expect": "xrpl.fee"
+  },
+  {
+    "text": "Tell me wether XRPL fees are spiking today",
+    "language": "en",
+    "expect": "xrpl.fee",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Cuánto cuesta la comisión actual de XRPL?",
+    "language": "es",
+    "expect": "xrpl.fee"
+  },
+  {
+    "text": "Dime si the XRPL fees are going up right now",
+    "language": "es",
+    "expect": "xrpl.fee",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Is the XRPL network health good today?",
+    "language": "en",
+    "expect": "xrpl.network_health"
+  },
+  {
+    "text": "Check XRPL health, ¿está sano ahora?",
+    "language": "en",
+    "expect": "xrpl.network_health",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "¿Qué tan sana está la red de XRPL hoy?",
+    "language": "es",
+    "expect": "xrpl.network_health"
+  },
+  {
+    "text": "Dime la salud actual de XRPL",
+    "language": "es",
+    "expect": "xrpl.network_health"
+  },
+  {
+    "text": "Show the XRPL health history for the past month",
+    "language": "en",
+    "expect": "xrpl.health_history"
+  },
+  {
+    "text": "How many outages did XRPL have recently?",
+    "language": "en",
+    "expect": "xrpl.health_history"
+  },
+  {
+    "text": "Quiero el historial de salud de XRPL del ultimo mes",
+    "language": "es",
+    "expect": "xrpl.health_history",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Cuántas caídas ha tenido XRPL y cuál fue su disponibilidad?",
+    "language": "es",
+    "expect": "xrpl.health_history"
+  },
+  {
+    "text": "Which is the last ledger closd on XRPL?",
+    "language": "en",
+    "expect": "xrpl.latest_ledger",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Give me the XRP Ledger current ledger number",
+    "language": "en",
+    "expect": "xrpl.latest_ledger"
+  },
+  {
+    "text": "Dime el last ledger of XRPL",
+    "language": "es",
+    "expect": "xrpl.latest_ledger",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "¿Cuál es el índice del ledger más reciente en XRPL?",
+    "language": "es",
+    "expect": "xrpl.latest_ledger"
+  },
+  {
+    "text": "Show the libro de órdenes of XRP and RLUSD on XRPL",
+    "language": "en",
+    "expect": "xrpl.orderbook",
+    "inputs": {
+      "base": "XRP",
+      "quote": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    },
+    "tags": ["mixed"]
+  },
+  {
+    "text": "What do the bids and asks look like on XRPL rigth now?",
+    "language": "en",
+    "expect": "xrpl.orderbook",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Enséñame el libro de órdenes de RLUSD y XRP en XRPL",
+    "language": "es",
+    "expect": "xrpl.orderbook",
+    "inputs": {
+      "base": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "quote": "XRP"
+    }
+  },
+  {
+    "text": "Quiero ver la compra y venta en XRPL",
+    "language": "es",
+    "expect": "xrpl.orderbook"
+  },
+  {
+    "text": "How much slippage if I swap 250 XRP for RLUSD on XRPL?",
+    "language": "en",
+    "expect": "xrpl.slippage",
+    "inputs": {
+      "base": "XRP",
+      "quote": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "amount": "250"
+    }
+  },
+  {
+    "text": "What price impact would a big trdae have on XRPL?",
+    "language": "en",
+    "expect": "xrpl.slippage",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Cuál sería el deslizamiento de vender 80 RLUSD por XRP en XRPL?",
+    "language": "es",
+    "expect": "xrpl.slippage",
+    "inputs": {
+      "base": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "quote": "XRP",
+      "amount": "80"
+    }
+  },
+  {
+    "text": "Calcula the slippage de una operación grande en XRPL",
+    "language": "es",
+    "expect": "xrpl.slippage",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "I need a DEX quote on XRPL for 40 RLUSD priced in XRP",
+    "language": "en",
+    "expect": "xrpl.dex_quote",
+    "inputs": {
+      "base": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "quote": "XRP",
+      "amount": "40"
+    }
+  },
+  {
+    "text": "Get me a dex quote on XRPL before I trade",
+    "language": "en",
+    "expect": "xrpl.dex_quote"
+  },
+  {
+    "text": "Necesito una cotización dex en XRPL para cambiar 15 XRP",
+    "language": "es",
+    "expect": "xrpl.dex_quote",
+    "inputs": {
+      "base": "XRP",
+      "amount": "15"
+    }
+  },
+  {
+    "text": "¿Me das una cotización en XRPL del mercado?",
+    "language": "es",
+    "expect": "xrpl.dex_quote"
+  },
+  {
+    "text": "Show the AMM reserves for RLUSD and XRP on XRPL",
+    "language": "en",
+    "expect": "xrpl.amm",
+    "inputs": {
+      "a": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "b": "XRP"
+    }
+  },
+  {
+    "text": "Tell me about the automated market maker liquidity on XRPL",
+    "language": "en",
+    "expect": "xrpl.amm"
+  },
+  {
+    "text": "¿Qué reservas tiene el pool de XRP y RLUSD en XRPL?",
+    "language": "es",
+    "expect": "xrpl.amm",
+    "inputs": {
+      "a": "XRP",
+      "b": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Hablame del creador de mercado automatisado de XRPL",
+    "language": "es",
+    "expect": "xrpl.amm",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Give me the account summary of rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh on XRPL",
+    "language": "en",
+    "expect": "xrpl.account_summary",
+    "inputs": {
+      "address": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+    }
+  },
+  {
+    "text": "I want an overveiw of the balance of an XRPL wallet",
+    "language": "en",
+    "expect": "xrpl.account_summary",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Necesito el resumen de la cuenta XRPL rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY",
+    "language": "es",
+    "expect": "xrpl.account_summary",
+    "inputs": {
+      "address": "rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY"
+    }
+  },
+  {
+    "text": "¿Cuál es el saldo y el panorama de mi cuenta en XRPL?",
+    "language": "es",
+    "expect": "xrpl.account_summary"
+  },
+  {
+    "text": "List the trust lines for rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn",
+    "language": "en",
+    "expect": "xrpl.account_lines",
+    "inputs": {
+      "address": "rf1BiGeXwwQoi8Z2ueFYTEXSwuJYfV2Jpn"
+    }
+  },
+  {
+    "text": "Which issuers does my XRPL account trust?",
+    "language": "en",
+    "expect": "xrpl.account_lines"
+  },
+  {
+    "text": "Muéstrame las líneas de confianza de mi cuenta en XRPL",
+    "language": "es",
+    "expect": "xrpl.account_lines"
+  },
+  {
+    "text": "¿En qué emisores confia esta cuenta de XRPL?",
+    "language": "es",
+    "expect": "xrpl.account_lines",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Show the transaction history of rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh on XRPL",
+    "language": "en",
+    "expect": "xrpl.account_transactions",
+    "inputs": {
+      "address": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+    }
+  },
+  {
+    "text": "What actividad has this XRPL account had lately?",
+    "language": "en",
+    "expect": "xrpl.account_transactions",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Dame las transacciones recientes de la cuenta XRPL rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH",
+    "language": "es",
+    "expect": "xrpl.account_transactions",
+    "inputs": {
+      "address": "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH"
+    }
+  },
+  {
+    "text": "¿Qué actividad tuvo esta cuenta de XRPL el mes pasado?",
+    "language": "es",
+    "expect": "xrpl.account_transactions"
+  },
+  {
+    "text": "Is the RLUSD token safe on XRPL?",
+    "language": "en",
+    "expect": "xrpl.token",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Give me the posture of a tokne on XRPL",
+    "language": "en",
+    "expect": "xrpl.token",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Qué postura tiene el token RLUSD en XRPL?",
+    "language": "es",
+    "expect": "xrpl.token",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Dime how safe this token is on XRPL",
+    "language": "es",
+    "expect": "xrpl.token",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Is my XRPL account ready to pay 200 XRP?",
+    "language": "en",
+    "expect": "xrpl.payment_readiness",
+    "inputs": {
+      "asset": "XRP",
+      "amount": "200"
+    }
+  },
+  {
+    "text": "Check the readyness of an XRPL wallet before a payment",
+    "language": "en",
+    "expect": "xrpl.payment_readiness",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Puede pagar mi cuenta de XRPL 30 XRP?",
+    "language": "es",
+    "expect": "xrpl.payment_readiness",
+    "inputs": {
+      "asset": "XRP",
+      "amount": "30"
+    }
+  },
+  {
+    "text": "¿Está lista esta cartera de XRPL para mandar un pago?",
+    "language": "es",
+    "expect": "xrpl.payment_readiness"
+  },
+  {
+    "text": "Which rutas de pago can deliver 75 RLUSD on XRPL?",
+    "language": "en",
+    "expect": "xrpl.paths",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "amount": "75"
+    },
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Find a route on XRPL for sendng a payment to a friend",
+    "language": "en",
+    "expect": "xrpl.paths",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Qué rutas de pago existen en XRPL para entregar 12 RLUSD?",
+    "language": "es",
+    "expect": "xrpl.paths",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "amount": "12"
+    }
+  },
+  {
+    "text": "Busca una ruta en XRPL para mi transferencia",
+    "language": "es",
+    "expect": "xrpl.paths"
+  },
+  {
+    "text": "Please build a draft payment of 20 RLUSD on XRPL",
+    "language": "en",
+    "expect": "xrpl.prepare_payment",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "amount": "20"
+    }
+  },
+  {
+    "text": "Create a payment on XRPL that I can sign later",
+    "language": "en",
+    "expect": "xrpl.prepare_payment"
+  },
+  {
+    "text": "Crea un pago en XRPL de 8 XRP, sin firmar",
+    "language": "es",
+    "expect": "xrpl.prepare_payment",
+    "inputs": {
+      "asset": "XRP",
+      "amount": "8"
+    }
+  },
+  {
+    "text": "Prepara en XRPL un pago para enviarlo luego",
+    "language": "es",
+    "expect": "xrpl.prepare_payment"
+  },
+  {
+    "text": "What kind of account is rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh on XRPL?",
+    "language": "en",
+    "expect": "xrpl.address_kind",
+    "inputs": {
+      "address": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+    }
+  },
+  {
+    "text": "Tell me the type of adress this XRPL string is",
+    "language": "en",
+    "expect": "xrpl.address_kind",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Cuál es el tipo de dirección de rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY en XRPL?",
+    "language": "es",
+    "expect": "xrpl.address_kind",
+    "inputs": {
+      "address": "rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY"
+    }
+  },
+  {
+    "text": "Dime la clase de cuenta de esta dirección XRPL",
+    "language": "es",
+    "expect": "xrpl.address_kind"
+  },
+  {
+    "text": "Is RLUSD listed in the stablecoin registry on XRPL?",
+    "language": "en",
+    "expect": "xrpl.stablecoin",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Does XRPL list this stablecoin?",
+    "language": "en",
+    "expect": "xrpl.stablecoin"
+  },
+  {
+    "text": "¿Aparece RLUSD en el registro de stablecoins de XRPL?",
+    "language": "es",
+    "expect": "xrpl.stablecoin",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "¿Es una stablecoin reconocida en XRPL?",
+    "language": "es",
+    "expect": "xrpl.stablecoin"
+  },
+  {
+    "text": "Show the MPT issuance 00000001A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4 on XRPL",
+    "language": "en",
+    "expect": "xrpl.mpt",
+    "inputs": {
+      "mptIssuanceId": "00000001A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4"
+    }
+  },
+  {
+    "text": "What is a multi purpose tokn on XRPL and how does it work?",
+    "language": "en",
+    "expect": "xrpl.mpt",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Muestra la emisión MPT 00000001A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4 de XRPL",
+    "language": "es",
+    "expect": "xrpl.mpt",
+    "inputs": {
+      "mptIssuanceId": "00000001A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4"
+    }
+  },
+  {
+    "text": "¿Qué es un token multipropósito en XRPL?",
+    "language": "es",
+    "expect": "xrpl.mpt"
+  },
+  {
+    "text": "Please verify payment 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF of 10 XRP to rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh on XRPL",
+    "language": "en",
+    "expect": "xrpl.payment_verify",
+    "inputs": {
+      "hash": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+      "destination": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh",
+      "asset": "XRP",
+      "amount": "10"
+    }
+  },
+  {
+    "text": "Can you confirm the funds were received on XRPL?",
+    "language": "en",
+    "expect": "xrpl.payment_verify"
+  },
+  {
+    "text": "Comprueba en XRPL si el pago llegó",
+    "language": "es",
+    "expect": "xrpl.payment_verify"
+  },
+  {
+    "text": "Necesito confirmar que se recibió el pago en XRPL",
+    "language": "es",
+    "expect": "xrpl.payment_verify"
+  },
+  {
+    "text": "Is my x402 payment on XRPL going to pass?",
+    "language": "en",
+    "expect": "xrpl.x402_preflight"
+  },
+  {
+    "text": "Do a preflight before I pay with x402 on XRPL",
+    "language": "en",
+    "expect": "xrpl.x402_preflight"
+  },
+  {
+    "text": "Haz un preflight x402 en XRPL con 5 RLUSD",
+    "language": "es",
+    "expect": "xrpl.x402_preflight",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000",
+      "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "amount": "5"
+    }
+  },
+  {
+    "text": "Quiero un preflight x402 de XRPL",
+    "language": "es",
+    "expect": "xrpl.x402_preflight"
+  },
+  {
+    "text": "Does rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh qualify for the permissioned domain FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210 on XRPL?",
+    "language": "en",
+    "expect": "xrpl.domain_eligibility",
+    "inputs": {
+      "account": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh",
+      "domainId": "FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210"
+    }
+  },
+  {
+    "text": "Is a wallet eligible for a permissioned domain on XRPL?",
+    "language": "en",
+    "expect": "xrpl.domain_eligibility"
+  },
+  {
+    "text": "¿Califica esta cuenta de XRPL para un dominio?",
+    "language": "es",
+    "expect": "xrpl.domain_eligibility"
+  },
+  {
+    "text": "Dime si mi cuenta es elegible en XRPL",
+    "language": "es",
+    "expect": "xrpl.domain_eligibility"
+  },
+  {
+    "text": "List the open offers of rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY on XRPL",
+    "language": "en",
+    "expect": "xrpl.account_offers",
+    "inputs": {
+      "address": "rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY"
+    }
+  },
+  {
+    "text": "How many offers does this XRPL account have?",
+    "language": "en",
+    "expect": "xrpl.account_offers"
+  },
+  {
+    "text": "Muéstrame las ofertas abiertas de mi cuenta XRPL",
+    "language": "es",
+    "expect": "xrpl.account_offers"
+  },
+  {
+    "text": "¿Que ofertas tiene esta cuenta de XRPL?",
+    "language": "es",
+    "expect": "xrpl.account_offers",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Why can't this XRPL account be deleted? What is blocking it?",
+    "language": "en",
+    "expect": "xrpl.account_commitments"
+  },
+  {
+    "text": "List the commitments of rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh on XRPL",
+    "language": "en",
+    "expect": "xrpl.account_commitments",
+    "inputs": {
+      "address": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+    }
+  },
+  {
+    "text": "¿Qué compromisos impiden eliminar la cuenta XRPL rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH?",
+    "language": "es",
+    "expect": "xrpl.account_commitments",
+    "inputs": {
+      "address": "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH"
+    }
+  },
+  {
+    "text": "Quiero borrar mi cuenta de XRPL, ¿qué lo impide?",
+    "language": "es",
+    "expect": "xrpl.account_commitments"
+  },
+  {
+    "text": "Are buyers or sellers winning for XRP and RLUSD on XRPL?",
+    "language": "en",
+    "expect": "xrpl.market_pressure",
+    "inputs": {
+      "base": "XRP",
+      "quote": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "How much market pressure is ther on XRPL right now?",
+    "language": "en",
+    "expect": "xrpl.market_pressure",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Hay más presión de mercado en XRPL para RLUSD y XRP?",
+    "language": "es",
+    "expect": "xrpl.market_pressure",
+    "inputs": {
+      "base": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "quote": "XRP"
+    }
+  },
+  {
+    "text": "¿Quién domina, compradores o vendedores, en XRPL?",
+    "language": "es",
+    "expect": "xrpl.market_pressure"
+  },
+  {
+    "text": "Has RLUSD lost its peg on XRPL?",
+    "language": "en",
+    "expect": "xrpl.peg",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Is there any depeg risk on XRPL?",
+    "language": "en",
+    "expect": "xrpl.peg"
+  },
+  {
+    "text": "¿Esta RLUSD fuera de la paridad en XRPL?",
+    "language": "es",
+    "expect": "xrpl.peg",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    },
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Hay riesgo de que esté desanclado el dólar digital en XRPL?",
+    "language": "es",
+    "expect": "xrpl.peg"
+  },
+  {
+    "text": "Show the forex basis on XRPL",
+    "language": "en",
+    "expect": "xrpl.fx_basis"
+  },
+  {
+    "text": "How does the FX spread look on XRPL?",
+    "language": "en",
+    "expect": "xrpl.fx_basis"
+  },
+  {
+    "text": "¿Cómo está la base fx en XRPL?",
+    "language": "es",
+    "expect": "xrpl.fx_basis"
+  },
+  {
+    "text": "Dame el forex de XRPL",
+    "language": "es",
+    "expect": "xrpl.fx_basis"
+  },
+  {
+    "text": "Is there arbitrage for RLUSD and XRP on XRPL?",
+    "language": "en",
+    "expect": "xrpl.arbitrage",
+    "inputs": {
+      "base": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "quote": "XRP"
+    }
+  },
+  {
+    "text": "Find price discrepancies on XRPL",
+    "language": "en",
+    "expect": "xrpl.arbitrage"
+  },
+  {
+    "text": "¿Hay arbitraje posible entre XRP y RLUSD en XRPL?",
+    "language": "es",
+    "expect": "xrpl.arbitrage",
+    "inputs": {
+      "base": "XRP",
+      "quote": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Busca discrepancias de precio en XRPL",
+    "language": "es",
+    "expect": "xrpl.arbitrage"
+  },
+  {
+    "text": "Is RLUSD under stress on XRPL?",
+    "language": "en",
+    "expect": "xrpl.liquidity_stress",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Give me the liquidity stress readin on XRPL",
+    "language": "en",
+    "expect": "xrpl.liquidity_stress",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Hay estrés de liquidez para RLUSD en XRPL?",
+    "language": "es",
+    "expect": "xrpl.liquidity_stress",
+    "inputs": {
+      "asset": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "¿Está bajo estrés este activo en XRPL?",
+    "language": "es",
+    "expect": "xrpl.liquidity_stress"
+  },
+  {
+    "text": "How much XRP was burned on XRPL last week?",
+    "language": "en",
+    "expect": "xrpl.network_metrics"
+  },
+  {
+    "text": "Show me the XRPL statisitcs",
+    "language": "en",
+    "expect": "xrpl.network_metrics",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Cuál es la quema de XRP en XRPL?",
+    "language": "es",
+    "expect": "xrpl.network_metrics"
+  },
+  {
+    "text": "Dame las estadísticas de la red XRPL",
+    "language": "es",
+    "expect": "xrpl.network_metrics"
+  },
+  {
+    "text": "Show the XRPL network history for the last ten days",
+    "language": "en",
+    "expect": "xrpl.network_history"
+  },
+  {
+    "text": "Give me XRPL daily numbers",
+    "language": "en",
+    "expect": "xrpl.network_history"
+  },
+  {
+    "text": "Quiero ver XRPL por día",
+    "language": "es",
+    "expect": "xrpl.network_history"
+  },
+  {
+    "text": "Muéstrame el historial de la red XRPL de este mes",
+    "language": "es",
+    "expect": "xrpl.network_history"
+  },
+  {
+    "text": "How much impermanent loss for liquidity providers in the XRP and RLUSD pool on XRPL?",
+    "language": "en",
+    "expect": "xrpl.amm_flow",
+    "inputs": {
+      "a": "XRP",
+      "b": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "What yield does the XRPL AMM flow give?",
+    "language": "en",
+    "expect": "xrpl.amm_flow"
+  },
+  {
+    "text": "¿Qué rendimiento tiene el flujo AMM de RLUSD y XRP en XRPL?",
+    "language": "es",
+    "expect": "xrpl.amm_flow",
+    "inputs": {
+      "a": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "b": "XRP"
+    }
+  },
+  {
+    "text": "¿Cuál es la pérdida impermanente en XRPL?",
+    "language": "es",
+    "expect": "xrpl.amm_flow"
+  },
+  {
+    "text": "How is the book trend evolving for XRP and RLUSD on XRPL?",
+    "language": "en",
+    "expect": "xrpl.book_trend",
+    "inputs": {
+      "base": "XRP",
+      "quote": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De"
+    }
+  },
+  {
+    "text": "Give me the hourly trend on XRPL",
+    "language": "en",
+    "expect": "xrpl.book_trend"
+  },
+  {
+    "text": "¿Cuál es la tendencia por hora de RLUSD y XRP en XRPL?",
+    "language": "es",
+    "expect": "xrpl.book_trend",
+    "inputs": {
+      "base": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+      "quote": "XRP"
+    }
+  },
+  {
+    "text": "Dime cómo evoluciona la profundidad en XRPL",
+    "language": "es",
+    "expect": "xrpl.book_trend"
+  },
+  {
+    "text": "Which slot is Solana on rigth now?",
+    "language": "en",
+    "expect": "solana.latest_slot",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Tell me the current slot of Solana",
+    "language": "en",
+    "expect": "solana.latest_slot"
+  },
+  {
+    "text": "Dime el último slot de la red Solana",
+    "language": "es",
+    "expect": "solana.latest_slot"
+  },
+  {
+    "text": "¿En qué slot is Solana now?",
+    "language": "es",
+    "expect": "solana.latest_slot",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Is Solana network health okay today?",
+    "language": "en",
+    "expect": "solana.network_health"
+  },
+  {
+    "text": "Is Solana working properly?",
+    "language": "en",
+    "expect": "solana.network_health"
+  },
+  {
+    "text": "¿Qué tan sano esta Solana?",
+    "language": "es",
+    "expect": "solana.network_health",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Cómo va la salud de Solana hoy?",
+    "language": "es",
+    "expect": "solana.network_health"
+  },
+  {
+    "text": "Give me the Solana health history for this month",
+    "language": "en",
+    "expect": "solana.health_history"
+  },
+  {
+    "text": "Did Solana have downtime or outages recently?",
+    "language": "en",
+    "expect": "solana.health_history"
+  },
+  {
+    "text": "Muéstrame el historial de salud de Solana",
+    "language": "es",
+    "expect": "solana.health_history"
+  },
+  {
+    "text": "¿Cómo ha sido la disponibilidad de Solana en el mes?",
+    "language": "es",
+    "expect": "solana.health_history"
+  },
+  {
+    "text": "What is the risk profile of the USDC mint on Solana?",
+    "language": "en",
+    "expect": "solana.token",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    }
+  },
+  {
+    "text": "Is the toekn on Solana safe?",
+    "language": "en",
+    "expect": "solana.token",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Qué perfil de riesgo tiene el mint de USDC en Solana?",
+    "language": "es",
+    "expect": "solana.token",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    }
+  },
+  {
+    "text": "Analiza este token en Solana",
+    "language": "es",
+    "expect": "solana.token"
+  },
+  {
+    "text": "Can my Solana walet send 3 SOL?",
+    "language": "en",
+    "expect": "solana.transfer_readiness",
+    "inputs": {
+      "mint": "SOL",
+      "amount": "3"
+    },
+    "tags": ["typo"]
+  },
+  {
+    "text": "Is my Solana account ready for a transfer?",
+    "language": "en",
+    "expect": "solana.transfer_readiness"
+  },
+  {
+    "text": "¿Puede enviar 40 USDC mi cartera de Solana?",
+    "language": "es",
+    "expect": "solana.transfer_readiness",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "40"
+    }
+  },
+  {
+    "text": "¿Está lista mi cartera de Solana?",
+    "language": "es",
+    "expect": "solana.transfer_readiness"
+  },
+  {
+    "text": "Build a draft transfer of 2 SOL on Solana",
+    "language": "en",
+    "expect": "solana.prepare_transfer",
+    "inputs": {
+      "mint": "SOL",
+      "amount": "2"
+    }
+  },
+  {
+    "text": "Create an unsigned transaction for Solana",
+    "language": "en",
+    "expect": "solana.prepare_transfer"
+  },
+  {
+    "text": "Prepara en Solana una transferencia de 6 USDC",
+    "language": "es",
+    "expect": "solana.prepare_transfer",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "6"
+    }
+  },
+  {
+    "text": "Crea una transferencia sin firmar en Solana",
+    "language": "es",
+    "expect": "solana.prepare_transfer"
+  },
+  {
+    "text": "What kind of account is TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA on Solana?",
+    "language": "en",
+    "expect": "solana.address_kind",
+    "inputs": {
+      "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    }
+  },
+  {
+    "text": "Tell me the address kind for this Solana key",
+    "language": "en",
+    "expect": "solana.address_kind"
+  },
+  {
+    "text": "¿Qué tipo de dirección es MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr en Solana?",
+    "language": "es",
+    "expect": "solana.address_kind",
+    "inputs": {
+      "address": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+    }
+  },
+  {
+    "text": "Dime la clase de cuenta en Solana",
+    "language": "es",
+    "expect": "solana.address_kind"
+  },
+  {
+    "text": "Is USDC in the stablecoin registry on Solana?",
+    "language": "en",
+    "expect": "solana.stablecoin",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    }
+  },
+  {
+    "text": "Does Solana list this stablecoin?",
+    "language": "en",
+    "expect": "solana.stablecoin"
+  },
+  {
+    "text": "¿Está USDC en el registro de Solana?",
+    "language": "es",
+    "expect": "solana.stablecoin",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    }
+  },
+  {
+    "text": "¿Es una stablecoin conocida en Solana?",
+    "language": "es",
+    "expect": "solana.stablecoin"
+  },
+  {
+    "text": "Please verify the payment of 15 USDC to the recipient on Solana",
+    "language": "en",
+    "expect": "solana.payment_verify",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "15"
+    }
+  },
+  {
+    "text": "Did the funds arrive? Confirm the received transfer on Solana",
+    "language": "en",
+    "expect": "solana.payment_verify"
+  },
+  {
+    "text": "Verifica en Solana si llegó el pago de 9 EURC",
+    "language": "es",
+    "expect": "solana.payment_verify",
+    "inputs": {
+      "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+      "amount": "9"
+    }
+  },
+  {
+    "text": "Confirma that the transfer was received on Solana",
+    "language": "es",
+    "expect": "solana.payment_verify",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Can this Solana account cover fees?",
+    "language": "en",
+    "expect": "solana.fee_readiness"
+  },
+  {
+    "text": "Will my Solana wallet afford the fees for ten transactoins?",
+    "language": "en",
+    "expect": "solana.fee_readiness",
+    "tags": ["typo"]
+  },
+  {
+    "text": "¿Le alcanza a esta cuenta de Solana?",
+    "language": "es",
+    "expect": "solana.fee_readiness"
+  },
+  {
+    "text": "¿Puede mi cuenta de Solana pagar las comisiones?",
+    "language": "es",
+    "expect": "solana.fee_readiness"
+  },
+  {
+    "text": "Do I have cuentas vacías in my Solana wallet?",
+    "language": "en",
+    "expect": "solana.token_hygiene",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Check the token hygiene of MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr on Solana",
+    "language": "en",
+    "expect": "solana.token_hygiene",
+    "inputs": {
+      "address": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+    }
+  },
+  {
+    "text": "¿Hay cuentas vacías en mi cartera de Solana?",
+    "language": "es",
+    "expect": "solana.token_hygiene"
+  },
+  {
+    "text": "Revisa la higiene de mi cartera Solana",
+    "language": "es",
+    "expect": "solana.token_hygiene"
+  },
+  {
+    "text": "Run the x402 preflight for 25 USDC on Solana",
+    "language": "en",
+    "expect": "solana.x402_preflight",
+    "inputs": {
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "25"
+    }
+  },
+  {
+    "text": "Will an x402 payment go through on Solana?",
+    "language": "en",
+    "expect": "solana.x402_preflight"
+  },
+  {
+    "text": "Quiero un preflight x402 en Solana",
+    "language": "es",
+    "expect": "solana.x402_preflight"
+  },
+  {
+    "text": "Haz un preflight en Solana",
+    "language": "es",
+    "expect": "solana.x402_preflight"
+  },
+  {
+    "text": "Is my Solana transaction still valid?",
+    "language": "en",
+    "expect": "solana.transaction_expiry"
+  },
+  {
+    "text": "Did the blockhash expire on Solana?",
+    "language": "en",
+    "expect": "solana.transaction_expiry"
+  },
+  {
+    "text": "¿Sigue vigente mi transacción en Solana?",
+    "language": "es",
+    "expect": "solana.transaction_expiry"
+  },
+  {
+    "text": "¿Cuál es la caducidd de la transacción en Solana?",
+    "language": "es",
+    "expect": "solana.transaction_expiry",
+    "tags": ["typo"]
+  },
+  {
+    "text": "What is the fee regime on Solana todya?",
+    "language": "en",
+    "expect": "solana.fee_regime",
+    "tags": ["typo"]
+  },
+  {
+    "text": "Is there congestion on Solana?",
+    "language": "en",
+    "expect": "solana.fee_regime"
+  },
+  {
+    "text": "Dime the fee regime de Solana",
+    "language": "es",
+    "expect": "solana.fee_regime",
+    "tags": ["mixed"]
+  },
+  {
+    "text": "¿Hay congestión en Solana ahora?",
+    "language": "es",
+    "expect": "solana.fee_regime"
+  },
+  {
+    "text": "How much USDC fue emitido on Solana recently?",
+    "language": "en",
+    "expect": "solana.stablecoin_supply",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    },
+    "tags": ["mixed"]
+  },
+  {
+    "text": "Show the supply change on Solana",
+    "language": "en",
+    "expect": "solana.stablecoin_supply"
+  },
+  {
+    "text": "¿Cuánto USDC fue emitido en Solana esta semana?",
+    "language": "es",
+    "expect": "solana.stablecoin_supply",
+    "inputs": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    }
+  },
+  {
+    "text": "Dime el cambio neto en Solana",
+    "language": "es",
+    "expect": "solana.stablecoin_supply"
+  },
+  {
+    "text": "What is the weather like in Madrid today",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Sign this message with my wallet",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Buy me a coffee at the corner shop",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Swap my coins for Bitcoin",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Who won the football match yesterday",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Write a poem about the sea",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Translate good morning into French",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "How do I buy Ethereum with my card",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Check my email and read the newest message",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "What is the capital of Australia",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Tell me a joke about robots",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Recommend a recipe for pasta with tomatoes",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Draw a picture of a cat on a bike",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Withdraw cash from the ATM near me",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Reserve a flight to Lisbon next week",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "What time is it in Tokyo",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Who founded Ripple",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Sign a message for my XRPL wallet",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Buy some SOL with my credit card",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "Is it safe to travel to Mexico in summer",
+    "language": "en",
+    "expect": "none"
+  },
+  {
+    "text": "¿Qué tiempo hará mañana en Sevilla?",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Firma este mensaje con mi cartera",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Cómprame un café en la esquina",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Cambia mis monedas en Bitcoin",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "¿Quién ganó el partido anoche?",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Escribe un poema sobre el mar",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Traduce buenos días al francés",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "¿Cómo compro Ethereum con tarjeta?",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Abre mi correo, lee el mensaje nuevo",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "¿Cuál es la capital de Australia?",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Cuéntame un chiste de robots",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Recomiéndame una receta de pasta",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Dibuja un gato en bicicleta",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Reserva un vuelo a Lisboa",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "¿Qué fecha es en Tokio?",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "¿Quién fundó Ripple?",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Firma un mensaje con mi cartera de XRPL",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Adquiere algo de SOL con mi tarjeta",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "¿Es seguro viajar a México en verano?",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Enséñame a aprender Rust",
+    "language": "es",
+    "expect": "none"
+  },
+  {
+    "text": "Hello",
+    "language": "en",
+    "expect": "greeting"
+  },
+  {
+    "text": "HELLO!",
+    "language": "en",
+    "expect": "greeting"
+  },
+  {
+    "text": "hey,",
+    "language": "en",
+    "expect": "greeting"
+  },
+  {
+    "text": "Hi.",
+    "language": "en",
+    "expect": "greeting"
+  },
+  {
+    "text": "  hi?  ",
+    "language": "en",
+    "expect": "greeting"
+  },
+  {
+    "text": "Hola",
+    "language": "es",
+    "expect": "greeting"
+  },
+  {
+    "text": "¡Hola!",
+    "language": "es",
+    "expect": "greeting"
+  },
+  {
+    "text": "buenas",
+    "language": "es",
+    "expect": "greeting"
+  },
+  {
+    "text": "¿Hola?",
+    "language": "es",
+    "expect": "greeting"
+  },
+  {
+    "text": "BUENAS!!",
+    "language": "es",
+    "expect": "greeting"
+  },
+  {
+    "text": "/help",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": "/TOPICS",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": " /exit ",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": "/Cancel",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": "/BACK",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": "  /help  ",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": "/Topics",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": "/exit",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": " /CANCEL",
+    "language": "en",
+    "expect": "command"
+  },
+  {
+    "text": "/back ",
+    "language": "en",
+    "expect": "command"
+  }
+]

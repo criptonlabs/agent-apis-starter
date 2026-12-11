@@ -1,6 +1,7 @@
 import { DISCLAIMER } from "../agent-tools.ts";
 import type { Balance } from "../api-cost.ts";
 import type { PlanStep, ProfileId } from "../catalog/types.ts";
+import type { Messages } from "../dialogue/messages.ts";
 import { modeText } from "../engine/modes.ts";
 import type { ResponseMode } from "../engine/modes.ts";
 import type { PlanView } from "../engine/plan.ts";
@@ -73,7 +74,9 @@ export interface StyledView {
   /** The command-line question, shown like a chat line. */
   question(text: string): void;
   note(line: string, tone: "failed" | "muted"): void;
-  /** Ends the line of a prompt that got no answer. */
+  /** The dialogue's lines, each a muted note (D-OP7 C). */
+  say(lines: readonly string[]): void;
+  /** Ends the line of a prompt that got no answer: the input ended or the read was cancelled. */
   endPrompt(): void;
   /** Draws the working block of a plan that starts. */
   turn(plan: PlanView, tools: readonly string[], stopping: boolean): TurnBlock;
@@ -90,6 +93,7 @@ interface Context {
   readonly columns: number | undefined;
   readonly header: string;
   readonly chat: boolean;
+  readonly messages: Messages;
 }
 
 function lineText(lines: readonly string[]): string {
@@ -107,8 +111,9 @@ interface Live {
   traced: string;
 }
 
-function workingStatus(live: Live, tools: readonly string[]): Status {
+function workingStatus(live: Live, tools: readonly string[], messages: Messages): Status {
   return {
+    messages,
     kind: "working",
     step: Math.max(1, live.begun),
     steps: tools.length,
@@ -161,7 +166,8 @@ function createBlock(
     live.final = true;
     if (appended !== undefined) ctx.terminal.write(`${appended}\n`);
   };
-  const first = linesFor(workingStatus(live, tools));
+  const working = (): Status => workingStatus(live, tools, ctx.messages);
+  const first = linesFor(working());
   // One empty line between the question and the block.
   ctx.terminal.write(`\n${lineText(first)}`);
   live.height = first.length;
@@ -175,24 +181,24 @@ function createBlock(
       live.tool = step.tool;
       live.steps.push(stepLine(ctx.depth, live.stopping ? "stopping" : "running", step.tool));
       live.running = live.steps.length - 1;
-      show(workingStatus(live, tools), undefined);
+      show(working(), undefined);
     },
     trace: (line) => void (live.traced = line),
     ended: (step, ok) => {
       const line = stepLine(ctx.depth, ok ? "ok" : "failed", step.tool, live.traced);
       place(line);
       live.running = undefined;
-      show(workingStatus(live, tools), line);
+      show(working(), line);
     },
     stopAsked: () => {
       live.stopping = true;
       const { running } = live;
       if (running !== undefined) place(stepLine(ctx.depth, "stopping", live.tool));
       const note = paint(ctx.depth, "muted", "Stopping after this step");
-      show(workingStatus(live, tools), `${INDENT}${note}`);
+      show(working(), `${INDENT}${note}`);
     },
     finish: (kind, calls, creditsBefore) => {
-      const status: Status = { kind, calls, chat: ctx.chat, creditsBefore };
+      const status: Status = { kind, calls, chat: ctx.chat, creditsBefore, messages: ctx.messages };
       show(status, `${INDENT}${statusText(ctx.depth, status)}`);
     },
     typed: () => void (live.final = true),
@@ -244,13 +250,15 @@ function endLines(
 /**
  * The styled view: everything goes to `terminal`, in order. It draws the banner, the live turn
  * block, the answer and the cost, with the pure builders of `render.ts`; no text reaches it that has
- * not been through `printable` or `printableLine`.
+ * not been through `printable` or `printableLine`. The ready status and the chat hints are in the
+ * language of `messages`.
  */
 export function createStyledView(
   terminal: TerminalOutput,
   depth: Depth,
-  run: { readonly header: RunHeader; readonly chat: boolean },
+  run: { readonly header: RunHeader; readonly chat: boolean; readonly messages: Messages },
 ): StyledView {
+  const { messages } = run;
   const width = widthOf(terminal.columns);
   const { columns } = terminal;
   const ctx: Context = {
@@ -260,22 +268,28 @@ export function createStyledView(
     columns,
     header: headerText(depth, sideWidthOf(columns, width), run.header),
     chat: run.chat,
+    messages,
   };
   let block: TurnBlock | undefined;
   let plan: PlanView | undefined;
+  const note = (line: string, tone: "failed" | "muted"): void => {
+    terminal.write(`${INDENT}${paint(depth, tone, printableLine(line))}\n`);
+  };
   return {
     chatPrompt: `${paint(depth, "brand", "ask")}  `,
     inputPrompt: (text) => paint(depth, "muted", `${INDENT}${printableLine(text)} `),
     banner: () => {
-      const status: Status = { kind: "ready", networks: run.header.networks, chat: run.chat };
+      const { networks } = run.header;
+      const status: Status = { kind: "ready", networks, chat: run.chat, messages };
       const banner = { header: ctx.header, status, columns };
       terminal.write(lineText(startBanner(depth, width, banner)));
     },
     question: (text) => {
       terminal.write(`${paint(depth, "brand", "ask")}  ${printableLine(text)}\n`);
     },
-    note: (line, tone) => {
-      terminal.write(`${INDENT}${paint(depth, tone, printableLine(line))}\n`);
+    note,
+    say: (lines) => {
+      for (const line of lines) note(line, "muted");
     },
     endPrompt: () => void terminal.write("\n"),
     turn: (given, tools, stopping) => {

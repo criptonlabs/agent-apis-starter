@@ -3,9 +3,12 @@ import { readFixture } from "./fixture-file.ts";
 import { PassThrough, Readable } from "node:stream";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
 import { runAgent } from "../../src/agent.ts";
+import { bundledCatalog } from "../../src/catalog/load.ts";
 import { SOLANA_TYPES } from "../../src/catalog/solana.ts";
 import type { QuestionType } from "../../src/catalog/types.ts";
 import { XRPL_TYPES } from "../../src/catalog/xrpl.ts";
+import type { Language } from "../../src/dialogue/language.ts";
+import { messagesFor } from "../../src/dialogue/messages.ts";
 import type { NetworkId } from "../../src/networks/index.ts";
 import type { TerminalOutput } from "../../src/ui/view.ts";
 import type { ChatBody } from "./fake-llm.ts";
@@ -28,7 +31,12 @@ export const FAKE_KEY = "sk-or-test-not-a-real-key";
 
 export const DISCLAIMER =
   "This agent only shows data from the Criptonlabs API. It cannot give investment, financial, legal or tax advice.";
-export const CHAT_STARTED = "Chat started. End it with Ctrl+D (Ctrl+Z, then Enter, on Windows).";
+/** The chat's first line in English (D12 `chatStarted`). */
+export const CHAT_STARTED =
+  "Chat started. Type /help for the commands. End it with /exit or Ctrl+D (Ctrl+Z, then Enter, on Windows).";
+/** The chat's first line in Spanish (D12 `chatStarted`). */
+export const CHAT_STARTED_ES =
+  "Chat iniciado. Escribe /help para ver los comandos. Termínalo con /exit o Ctrl+D (Ctrl+Z y luego Enter en Windows).";
 /** The text prompt for an option's number in a terminal. */
 export const OPTION_PROMPT = "Option number:";
 /** The line after the options when they cannot be asked. */
@@ -113,13 +121,21 @@ export function installFetch(routes: Routes): void {
   };
 }
 
-/** Each test starts with no CRIPTON_, LLM_ or AGENT_ variable and a fetch that answers nothing. */
+/** The language of the chat is English, whatever the machine's locale says: `AGENT_LANGUAGE=en`, no `LC_ALL` or `LANG`. */
+function stubLanguage(): void {
+  process.env.AGENT_LANGUAGE = "en";
+  delete process.env.LC_ALL;
+  delete process.env.LANG;
+}
+
+/** Each test starts with no CRIPTON_, LLM_ or AGENT_ variable (but `AGENT_LANGUAGE=en`, no locale) and a fetch that answers nothing. */
 export function useAgentTests(): void {
   let savedEnv: NodeJS.ProcessEnv = {};
   beforeEach(() => {
     savedEnv = { ...process.env };
     for (const list of [seen.requests, seen.out, seen.err, seen.errAtRequest]) list.length = 0;
     clearConfiguration();
+    stubLanguage();
     installFetch({});
   });
   afterEach(() => {
@@ -181,11 +197,47 @@ export async function run(
   return result(await runAgent(argv, io, input, { interactive: false }));
 }
 
-/** The options that the entry gives `runAgent`: a terminal output and a stop signal besides `interactive`. */
+/**
+ * The fake `Interrupts` (design D2, Test Double Boundary): `subscribe` records the listener and
+ * returns its unsubscribe, and `fire()` calls every recorded listener, as the entry's `SIGINT` does.
+ */
+export interface FakeInterrupts {
+  subscribe(listener: () => void): () => void;
+  fire(): void;
+  /** How many listener calls `fire` made: 0 when the agent never subscribed. */
+  readonly heard: number;
+}
+
+export function fakeInterrupts(): FakeInterrupts {
+  const listeners = new Set<() => void>();
+  let heard = 0;
+  return {
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    fire: () => {
+      for (const listener of [...listeners]) {
+        heard += 1;
+        listener();
+      }
+    },
+    get heard() {
+      return heard;
+    },
+  };
+}
+
+/** A Ctrl+C at a prompt in cooked mode, given to the run as an interrupt event (D2). */
+export const INTERRUPT = { interrupt: true } as const;
+export type Interrupt = typeof INTERRUPT;
+
+/** The options that the entry gives `runAgent`: a terminal output, a stop signal and the interrupts besides `interactive`. */
 export interface RunOptions {
   readonly interactive: boolean;
   readonly terminal?: TerminalOutput;
   readonly stop?: AbortSignal;
+  readonly interrupts?: FakeInterrupts;
 }
 
 /** What a test watches of a run beside its output. */
@@ -215,22 +267,29 @@ export async function runWith(
   return result(await runAgent(argv, io, input, options));
 }
 
+/** A terminal run that waits for nothing its script can give ends its input after this long. */
+const TERMINAL_GUARD_MS = 4000;
+
 /**
  * Runs the agent in a terminal: a line of `script` is typed only when the agent waits for one,
  * that is after it prints one of `prompts` on `err` and, in a chat, at the start and after each
- * turn's disclaimer. When the script is used up, the input ends.
+ * turn's disclaimer. When the script is used up, the input ends. An `INTERRUPT` item fires the
+ * run's interrupts a moment after that prompt, as a Ctrl+C at it does.
  */
 export async function runInTerminal(
   argv: readonly string[],
-  script: readonly string[],
+  script: readonly (string | Interrupt)[],
   prompts: readonly string[],
+  interrupts: FakeInterrupts = fakeInterrupts(),
 ): Promise<RunResult> {
   const input = new PassThrough();
   const pending = [...script];
   const typeNext = (): void => {
-    const line = pending.shift();
-    if (line === undefined) input.end();
-    else input.write(`${line}\n`);
+    const item = pending.shift();
+    if (item === undefined) return void input.end();
+    if (typeof item === "string") return void input.write(`${item}\n`);
+    // The prompt is printed just before its read opens: the interrupt comes a moment later.
+    setTimeout(() => interrupts.fire(), 10);
   };
   const chat = argv.join(" ").trim() === "";
   const io = recordingIo(
@@ -242,9 +301,15 @@ export async function runInTerminal(
     },
   );
   if (chat) typeNext();
-  const code = await runAgent(argv, io, input, { interactive: true });
-  input.end();
-  return result(code);
+  const options: RunOptions = { interactive: true, interrupts };
+  // An interrupt that nothing hears leaves the run waiting: the input ends after this long.
+  const guard = setTimeout(() => input.end(), TERMINAL_GUARD_MS);
+  try {
+    return result(await runAgent(argv, io, input, options));
+  } finally {
+    clearTimeout(guard);
+    input.end();
+  }
 }
 
 /** The whole `out` of one turn: the blocks, the API requests with their cost, and the disclaimer. */
@@ -280,19 +345,138 @@ export function planOf(
   ];
 }
 
-/** An option as the agent numbers it, with its title, network, routes and cost (the free tier's by default). */
-export function optionLine(number: number, id: string, cost: CostOf = FREE_COST): string {
+/**
+ * An option as the agent numbers it, with its title in the language (English by default), network,
+ * routes and cost (the free tier's by default).
+ */
+export function optionLine(
+  number: number,
+  id: string,
+  cost: CostOf = FREE_COST,
+  language: Language = "en",
+): string {
   const type = typeOf(id);
   const routes = type.plan
     .flatMap((step) => step.routes)
     .map((route) => `${route} ${costText(cost, route)}`);
-  return `${number}. ${id}: ${type.title}; ${type.network}; ${routes.join(", ")}`;
+  return `${number}. ${id}: ${type.titles[language]}; ${type.network}; ${routes.join(", ")}`;
 }
 
-/** A type as `--list` prints it. */
-export function listLine(type: QuestionType): string {
-  const routes = type.plan.flatMap((step) => step.routes);
-  return `${type.id}: ${type.title}; ${type.network}; ${routes.join(", ")}`;
+/** What follows an optional input's description in its prompt, per language (D12 `optionalPrompt`). */
+const OPTIONAL_ENDS = {
+  en: " (optional, Enter to skip):",
+  es: " (opcional, Enter para omitir):",
+} as const;
+
+/** Whether a prompt line, plain or styled (trailing space trimmed), asks for an optional input. */
+export function isOptionalPrompt(line: string): boolean {
+  const text = line.trimEnd();
+  return Object.values(OPTIONAL_ENDS).some((end) => text.endsWith(end));
+}
+
+/**
+ * The prompt of a type's input as the plain view prints it (D12): `{description}:` for a required
+ * input, `{description} (optional, Enter to skip):` for an optional one, in the language.
+ */
+export function promptOf(id: string, name: string, language: Language = "en"): string {
+  const input = typeOf(id).inputs.find((candidate) => candidate.name === name);
+  if (input === undefined) throw new Error(`No input ${name} in ${id}`);
+  const description = input.descriptions[language];
+  return input.required ? `${description}:` : `${description}${OPTIONAL_ENDS[language]}`;
+}
+
+/** The types whose first examples the general profile suggests, in order (D5). */
+const GENERAL_SUGGESTED = ["xrpl.fee", "xrpl.orderbook", "xrpl.account_summary"] as const;
+
+/** The three suggested questions of the general profile in the language, as the JSON lists them. */
+export function suggested(language: Language = "en"): string[] {
+  return GENERAL_SUGGESTED.map((id) => typeOf(id).examples[language][0] ?? "");
+}
+
+/** What `--list` prints in each language beside a type's id and title. */
+const LIST_LABELS = {
+  en: { example: "Example", routes: "Routes" },
+  es: { example: "Ejemplo", routes: "Rutas" },
+} as const;
+
+/** How `--list` prints: the language of its texts, and whether each type's routes are listed. */
+export interface ListingOptions {
+  readonly language?: Language;
+  readonly routes?: boolean;
+}
+
+/** The rows of one type in the listing: id and title, the first example, and with routes its routes. */
+function listingRows(
+  type: QuestionType,
+  width: number,
+  options: Required<ListingOptions>,
+): string[] {
+  const { language, routes } = options;
+  const indent = " ".repeat(width + 4);
+  const labels = LIST_LABELS[language];
+  const rows = [
+    `  ${type.id.padEnd(width)}  ${type.titles[language]}`,
+    `${indent}${labels.example}: ${type.examples[language][0] ?? ""}`,
+  ];
+  if (!routes) return rows;
+  const templates = type.plan.flatMap((step) => step.routes);
+  return [...rows, `${indent}${labels.routes}: ${templates.join(", ")}`];
+}
+
+/**
+ * The listing that `--list` prints for the types (D8): one heading per topic that holds a type, in
+ * the catalog's topic order, then the rows of its types. Ids are padded to the longest listed id.
+ */
+export function listingOf(types: readonly QuestionType[], options: ListingOptions = {}): string {
+  const full = { language: options.language ?? "en", routes: options.routes ?? false };
+  const width = Math.max(0, ...types.map(({ id }) => id.length));
+  return bundledCatalog()
+    .topics.flatMap((topic) => {
+      const held = types.filter((type) => type.topic === topic.id);
+      if (held.length === 0) return [];
+      const heading = `${topic.title[full.language]} (${held.length})`;
+      return [heading, ...held.flatMap((type) => listingRows(type, width, full))];
+    })
+    .join("\n");
+}
+
+/** The five commands in their order, as every list of commands names them (D6). */
+export const COMMAND_LIST = "/help, /topics, /cancel, /back, /exit";
+
+/** The help lines of `/help` in the language: the intro, then one line per command (D6). */
+export function helpLines(language: Language = "en"): string[] {
+  const messages = messagesFor(language);
+  const rows = [
+    ["/help", "helpHelp"],
+    ["/topics", "helpTopics"],
+    ["/cancel", "helpCancel"],
+    ["/back", "helpBack"],
+    ["/exit", "helpExit"],
+  ] as const;
+  return [
+    messages.text("helpIntro"),
+    ...rows.map(([name, key]) => `  ${name.padEnd(7)}  ${messages.text(key)}`),
+  ];
+}
+
+/** The reply to a greeting of the general profile in the language (D4): the greeting, the suggestions, the commands. */
+export function greetingLines(language: Language = "en"): string[] {
+  const messages = messagesFor(language);
+  return [
+    messages.text("greeting", { networks: messages.text("networksBoth") }),
+    ...suggested(language).map((question) => `  ${question}`),
+    messages.text("commands", { commands: COMMAND_LIST }),
+  ];
+}
+
+/** The unknown-command line in the language, with the five English commands (D6). */
+export function unknownCommandLine(language: Language = "en"): string {
+  return messagesFor(language).text("unknownCommand", { commands: COMMAND_LIST });
+}
+
+/** A terminal output that keeps nothing, for a plain run whose `out` is a terminal. */
+export function quietTerminal(): TerminalOutput {
+  return { write: () => true, columns: 80, rows: 24, getColorDepth: () => 1 };
 }
 
 /** The line that names the missing inputs when they cannot be asked. */

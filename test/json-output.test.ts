@@ -1,5 +1,5 @@
 import { Wallet } from "xrpl";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { USAGE } from "../src/cli-args.ts";
 import { NO_LLM_LINE } from "../src/llm-settings.ts";
 import { xrpl } from "../src/networks/xrpl.ts";
@@ -17,9 +17,13 @@ import {
   FAKE_KEY,
   fakeCreditToken,
   FREE_COST,
+  greetingLines,
+  helpLines,
   installFetch,
+  isOptionalPrompt,
   json,
-  listLine,
+  listingOf,
+  quietTerminal,
   llmRoute,
   missingLine,
   onCredits,
@@ -31,9 +35,11 @@ import {
   run,
   runWith,
   seen,
+  suggested,
   SUMMARY_URL,
   TYPE_HINT,
   typeOf,
+  unknownCommandLine,
   useAgentTests,
   useViewEnv,
   XRPL_API,
@@ -65,9 +71,10 @@ const MEMBERS = [
   "missing_inputs",
   "error",
   "disclaimer",
+  "suggestions",
 ];
 
-/** A document whose members are `null` (`calls` empty) but those given. */
+/** A document whose members are `null` (`calls` empty, `suggestions` null) but those given. */
 function documentOf(members: Json = {}): Json {
   const empty = Object.fromEntries(MEMBERS.map((name) => [name, null]));
   return { ...empty, calls: [], disclaimer: DISCLAIMER, ...members };
@@ -255,7 +262,7 @@ function feeWithBand(band: string): Answer {
 }
 
 describe("JSON document of an answered question", () => {
-  it("JSON document of an answered question: every member, in order", async () => {
+  it("[5.2a] JSON document of an answered question: every member, in order, suggestions last", async () => {
     installFetch(FEE_ROUTE);
     const { code } = await run(["--json", "xrpl fee now"]);
     const document = onlyDocument();
@@ -301,7 +308,7 @@ describe("JSON members of each mode", () => {
 });
 
 describe("JSON document of a prepared transaction and of credits", () => {
-  it("JSON document of a prepared transaction: the transaction member, not in the fields", async () => {
+  it("[5.2a] JSON document of a prepared transaction: the transaction member, not in the fields", async () => {
     installFetch(PREPARE_ROUTES);
     const { code } = await run(["--json", PREPARE_QUESTION]);
     const document = onlyDocument();
@@ -378,7 +385,7 @@ describe("JSON document of a prepared transaction and of credits", () => {
 });
 
 describe("JSON document when a choice is needed", () => {
-  it("JSON document when a choice is needed: on the free tier, with no request", async () => {
+  it("[5.2a] JSON document when a choice is needed: on the free tier, with no request", async () => {
     installFetch(modelAnswers(choosesNone));
     const { code } = await run(["--json", TIE]);
 
@@ -391,7 +398,7 @@ describe("JSON document when a choice is needed", () => {
     expect(code).toBe(2);
   });
 
-  it("JSON document when a choice is needed: on the pro tier, only the price index read", async () => {
+  it("[5.2a] JSON document when a choice is needed: on the pro tier, only the price index read", async () => {
     process.env.CRIPTON_TIER = "pro";
     installFetch({ ...modelAnswers(choosesNone), ...indexRoute() });
     const { code } = await run(["--json", TIE]);
@@ -429,7 +436,7 @@ describe("JSON output in a terminal never asks", () => {
     return result;
   }
 
-  it("JSON output in a terminal never asks: options", async () => {
+  it("[5.2a] JSON output in a terminal never asks: options", async () => {
     installFetch(modelAnswers(choosesNone));
     const { code } = await inTerminal([TIE], ["2"]);
 
@@ -443,7 +450,7 @@ describe("JSON output in a terminal never asks", () => {
     expect(code).toBe(2);
   });
 
-  it("JSON output in a terminal never asks: the prepared payment that the model names", async () => {
+  it("[5.2a] JSON output in a terminal never asks: the prepared payment that the model names", async () => {
     installFetch(modelAnswers(chooses("xrpl.prepare_payment", PAYMENT)));
     const { code } = await inTerminal([MOVE], ["1"]);
 
@@ -456,7 +463,7 @@ describe("JSON output in a terminal never asks", () => {
     expect(code).toBe(2);
   });
 
-  it("JSON output in a terminal never asks: a missing input", async () => {
+  it("[5.2a] JSON output in a terminal never asks: a missing input", async () => {
     const { code } = await inTerminal([NO_ADDRESS], [ADDRESS]);
 
     expect(seen.err).toEqual([missingLine("xrpl.account_summary", ["address"])]);
@@ -474,13 +481,117 @@ describe("JSON output in a terminal never asks", () => {
   });
 });
 
-describe("JSON document of a question with no candidate", () => {
-  it("JSON document of a question with no candidate: options null and the line as the error", async () => {
+describe("JSON document with no candidate carries suggestions", () => {
+  it("[5.2b] JSON document with no candidate carries suggestions: the line as the error, three English questions", async () => {
     const { code } = await run(["--json", NO_MATCH]);
 
-    expect(onlyDocument()).toEqual(documentOf({ error: NO_CANDIDATE }));
+    expect(seen.err).toEqual([NO_LLM_LINE, NO_CANDIDATE]);
+    expect(onlyDocument()).toEqual(documentOf({ error: NO_CANDIDATE, suggestions: suggested() }));
     expect(seen.requests).toEqual([]);
     expect(code).toBe(2);
+  });
+
+  it("[5.2b] JSON document with no candidate carries suggestions: the same English document under AGENT_LANGUAGE=es in a terminal", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    const { code } = await runWith(["--json", NO_MATCH], [], {
+      interactive: true,
+      terminal: quietTerminal(),
+    });
+
+    expect(seen.err).toEqual([NO_LLM_LINE, NO_CANDIDATE]);
+    expect(onlyDocument()).toEqual(documentOf({ error: NO_CANDIDATE, suggestions: suggested() }));
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(2);
+  });
+
+  it("[5.2b] JSON document with no candidate carries suggestions: options keep their English titles under AGENT_LANGUAGE=es in a terminal", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    installFetch(modelAnswers(choosesNone));
+    const { code } = await runWith(["--json", TIE], [], {
+      interactive: true,
+      terminal: quietTerminal(),
+    });
+
+    expect(seen.err).toEqual([...TIE_OPTIONS, TYPE_HINT]);
+    expect(onlyDocument()).toEqual(
+      documentOf({
+        options: [optionMember(1, "xrpl.network_health"), optionMember(2, "solana.network_health")],
+      }),
+    );
+    expect(code).toBe(2);
+  });
+});
+
+describe("JSON document of a greeting", () => {
+  it("[5.2b] Greeting off a terminal is English: --json gives the English reply on err and one document with suggestions", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    const { code } = await run(["--json", "hola"]);
+
+    expect(seen.err).toEqual(greetingLines("en"));
+    expect(onlyDocument()).toEqual(documentOf({ suggestions: suggested() }));
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(0);
+  });
+});
+
+describe("JSON chat command prints no document", () => {
+  it("[5.2b] JSON chat command prints no document: the help lines on err, one document for the question", async () => {
+    installFetch(FEE_ROUTE);
+    const { code, out } = await run(["--json"], ["/help", "xrpl fee now", "/exit"]);
+    const all = documents();
+
+    expect(out.split("\n")).toHaveLength(1);
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ type: "xrpl.fee", suggestions: null });
+    expect(seen.err.slice(0, 1 + helpLines().length)).toEqual([CHAT_STARTED, ...helpLines()]);
+    expect(apiPaths()).toEqual(["/v1/xrpl/fee"]);
+    expect(code).toBe(0);
+  });
+
+  it.each([
+    { question: "/help", lines: () => helpLines(), exit: 0 },
+    { question: "/nope", lines: () => [unknownCommandLine()], exit: 2 },
+  ])(
+    "[5.2b] JSON chat command prints no document: $question on the command line exits $exit",
+    async ({ question, lines, exit }) => {
+      const { code, out } = await run(["--json", question]);
+
+      expect(out).toBe("");
+      expect(seen.err).toEqual(lines());
+      expect(seen.requests).toEqual([]);
+      expect(code).toBe(exit);
+    },
+  );
+});
+
+describe("[5.2b] JSON document of a question with nothing to answer (D-OP7 B)", () => {
+  it("[5.2b] an ESC-only question on the command line with --json prints one document and exits 2", async () => {
+    const { code } = await run(["--json", "\u001b"]);
+
+    expect(seen.err).toEqual([]);
+    expect(onlyDocument()).toEqual(documentOf());
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(2);
+  });
+});
+
+describe("Optional inputs without a terminal: JSON in a terminal", () => {
+  it("[5.2b] Optional inputs without a terminal: --json in a terminal asks nothing, and the plan's only input is the address", async () => {
+    installFetch(LINES_ROUTE);
+    const written: string[] = [];
+    const { code } = await runWith(["--json", `account lines of ${ADDRESS}`], ["", "10", ""], {
+      interactive: true,
+      terminal: terminalOf(written),
+    });
+
+    expect(written).toEqual([]);
+    expect(seen.err.filter((line) => isOptionalPrompt(line))).toEqual([]);
+    expect(onlyDocument()).toMatchObject({
+      type: "xrpl.account_lines",
+      inputs: { address: ADDRESS },
+    });
+    expect(apiPaths()).toEqual([LINES_PATH]);
+    expect(code).toBe(0);
   });
 });
 
@@ -496,7 +607,7 @@ describe("JSON document of a refused question", () => {
       question: () => "What is the xrpl fee? ".padEnd(2001, "x"),
       line: LONG_LINE,
     },
-  ])("JSON document of a refused question: $name", async ({ question, line }) => {
+  ])("[5.2a] JSON document of a refused question: $name", async ({ question, line }) => {
     const asked = question();
     installFetch({ ...FEE_ROUTE, ...modelAnswers(chooses("xrpl.fee")) });
     const { code, out, err } = await run(["--json", asked]);
@@ -514,7 +625,7 @@ describe("JSON document of a refused question", () => {
 });
 
 describe("JSON document of an LLM failure", () => {
-  it("JSON document of an LLM failure: the failure line as the error", async () => {
+  it("[5.2a] JSON document of an LLM failure: the failure line as the error", async () => {
     installFetch(modelAnswers(badRequest("Bad request")));
     const { code } = await run(["--json", NO_MATCH]);
     const line = `LLM request failed (LLM_BASE_URL=https://openrouter.ai/api/v1, LLM_MODEL=${DEFAULT_MODEL}, HTTP 400): AI_APICallError: Bad request`;
@@ -526,7 +637,7 @@ describe("JSON document of an LLM failure", () => {
 });
 
 describe("JSON document of a failed plan", () => {
-  it("JSON document of a failed plan: the code as the error and no conclusion", async () => {
+  it("[5.2a] JSON document of a failed plan: the code as the error and no conclusion", async () => {
     installFetch({ [`${XRPL_API}/fee`]: unreachable });
     const { code } = await run(["--json", "xrpl fee now"]);
     const document = onlyDocument();
@@ -549,7 +660,7 @@ describe("JSON document of a failed plan", () => {
     expect(code).toBe(1);
   });
 
-  it("JSON document of a failed plan: a rate-limited failure with its invitation", async () => {
+  it("[5.2a] JSON document of a failed plan: a rate-limited failure with its invitation", async () => {
     installFetch({ [`${XRPL_API}/fee`]: dailyQuota });
     const { code } = await run(["--json", "xrpl fee now"]);
 
@@ -591,7 +702,7 @@ describe("JSON keeps err as plain text", () => {
     expect(seen.err).toEqual([NO_LLM_LINE, ...TIE_OPTIONS, TYPE_HINT]);
   });
 
-  it("JSON keeps err as plain text: the chat's first line", async () => {
+  it("[5.2a] JSON keeps err as plain text: the chat's first line", async () => {
     installFetch(FEE_ROUTE);
     await run(["--json"], ["xrpl fee now"]);
 
@@ -660,7 +771,7 @@ describe("JSON chat prints one line per question", () => {
     expect(code).toBe(0);
   });
 
-  it("JSON chat prints one line per question: a piped number chooses an option", async () => {
+  it("[5.2a] JSON chat prints one line per question: a piped number chooses an option", async () => {
     installFetch(LINES_ROUTE);
     const { code } = await run(["--json"], [TIE_WITH_ADDRESS, "2"]);
     const [options, chosen] = documents();
@@ -686,14 +797,55 @@ describe("JSON chat prints one line per question", () => {
 describe("Help and list ignore --json", () => {
   it.each([
     { name: "--help", argv: ["--json", "--help"], text: () => USAGE },
-    { name: "--list", argv: ["--json", "--list"], text: () => ALL_TYPES.map(listLine).join("\n") },
-  ])("Help and list ignore --json: $name prints its text", async ({ argv, text }) => {
+    { name: "--list", argv: ["--json", "--list"], text: () => listingOf(ALL_TYPES) },
+  ])("[5.2a] Help and list ignore --json: $name prints its text", async ({ argv, text }) => {
     const { code, out, err } = await run(argv);
 
     expect(out).toBe(text());
     expect(err).toBe("");
     expect(seen.requests).toEqual([]);
     expect(code).toBe(0);
+  });
+});
+
+describe("[5.2a] Output that is not a terminal stays English: --list --json", () => {
+  it("[5.2a] prints the English text listing in a terminal under AGENT_LANGUAGE=es", async () => {
+    process.env.AGENT_LANGUAGE = "es";
+    vi.stubEnv("NO_COLOR", "1");
+    const argv = ["--list", "--json"];
+    const { code, out, err } = await runWith(argv, [], {
+      interactive: true,
+      terminal: quietTerminal(),
+    });
+
+    expect(out).toBe(listingOf(ALL_TYPES));
+    expect(out).toContain("Network (");
+    expect(out).not.toContain("Ejemplo:");
+    expect(err).toBe("");
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(0);
+  });
+});
+
+describe("[5.2a] Suggestions member", () => {
+  it("[5.2a] is null and last in a document that needs a choice", async () => {
+    installFetch(modelAnswers(choosesNone));
+    await run(["--json", TIE]);
+    const document = onlyDocument();
+
+    expect(Object.keys(document).at(-1)).toBe("suggestions");
+    expect(Object.keys(document).indexOf("suggestions")).toBe(
+      Object.keys(document).indexOf("disclaimer") + 1,
+    );
+    expect(document.suggestions).toBeNull();
+  });
+
+  it("[5.2a] is null in a document of a refused question", async () => {
+    await run(["--json", `What is the xrpl fee? ${xrplSeed("ed25519")}`]);
+    const document = onlyDocument();
+
+    expect(Object.keys(document)).toEqual(MEMBERS);
+    expect(document.suggestions).toBeNull();
   });
 });
 

@@ -4,7 +4,28 @@
   "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
   "asset": "USDC",
   "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "assets": [
+    {
+      "asset": "USDC",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    },
+    {
+      "asset": "EURC",
+      "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+    }
+  ],
   "vat_included": true,
+  "xrpl": {
+    "network": "xrpl:0",
+    "assets": [
+      {
+        "asset": "RLUSD",
+        "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+        "currency": "524C555344000000000000000000000000000000",
+        "currency_ascii": "RLUSD"
+      }
+    ]
+  },
   "routes": [
     {
       "resource": "/v1/pro/xrpl/fee",
@@ -247,6 +268,28 @@
     }
   ],
   "tools": [],
+  "bundles": [
+    {
+      "id": "bundle-a",
+      "denomination": "EUR",
+      "paid": "0.11",
+      "credited_units": "0.22",
+      "topup": {
+        "rest": "https://api.criptonlabs.com/v1/pro/credits/topup?bundle=bundle-a",
+        "mcp": "mcp://criptonlabs/pro/credits_topup"
+      }
+    },
+    {
+      "id": "bundle-b",
+      "denomination": "USD",
+      "paid": "0.33",
+      "credited_units": "0.44",
+      "topup": {
+        "rest": "https://api.criptonlabs.com/v1/pro/credits/topup?bundle=bundle-b",
+        "mcp": "mcp://criptonlabs/pro/credits_topup"
+      }
+    }
+  ],
   "links": {
     "pro_docs": "https://api.criptonlabs.com/docs/pro.md",
     "payments_guide": "https://api.criptonlabs.com/docs/guides/payments.md"

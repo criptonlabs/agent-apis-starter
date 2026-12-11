@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER } from "../src/agent-tools.ts";
 import { XRPL_TYPES } from "../src/catalog/xrpl.ts";
+import { messagesFor } from "../src/dialogue/messages.ts";
 import type { PlanView } from "../src/engine/plan.ts";
 import type { ApiCall } from "../src/networks/index.ts";
 import { HEX, paint } from "../src/ui/palette.ts";
@@ -271,9 +272,10 @@ function screenLines(): readonly string[] {
     profile: "general",
     mode: "balanced",
   });
-  const ready: Status = { kind: "ready", networks: ["xrpl", "solana"], chat: false };
+  const messages = messagesFor("en");
+  const ready: Status = { kind: "ready", networks: ["xrpl", "solana"], chat: false, messages };
   const call: ApiCall = { path: plan.routes[0]?.route ?? "", ok: true, cost: { kind: "none" } };
-  const done: Status = { kind: "done", calls: [call], chat: false };
+  const done: Status = { kind: "done", calls: [call], chat: false, messages };
   const answer = type?.conclude([SAMPLE_FEE]) ?? "";
   return [
     ...startBanner(DEPTH, width, { header, status: ready, columns: COLUMNS }),
