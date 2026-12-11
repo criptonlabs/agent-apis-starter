@@ -110,3 +110,22 @@ jobs:
           commit-message: "chore: version packages"
           pr-title: "chore: version packages"
           create-github-releases: true
+
+  # The one required check of `main`: it passes only when every job passed or was skipped, so the
+  # version pull request (where `verify` is skipped) can merge and a failed or cancelled job cannot.
+  ci-ok:
+    needs: [verify, secrets]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          test -n "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "A job ended as $result."; exit 1 ;;
+            esac
+          done

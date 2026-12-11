@@ -803,7 +803,12 @@ describe("README", () => {
   });
 });
 
-type Step = { uses?: string; run?: string; with?: Record<string, unknown> };
+type Step = {
+  uses?: string;
+  run?: string;
+  with?: Record<string, unknown>;
+  env?: Record<string, string>;
+};
 type Job = {
   steps?: Step[];
   strategy?: { matrix?: { node?: unknown } };
@@ -1314,6 +1319,40 @@ describe("release job", () => {
 
   it("Release job runs only in the starter repository: verify skips the version pull request and its merge", () => {
     expect(readWorkflow().jobs?.["verify"]?.if).toBe(VERIFY_IF);
+  });
+});
+
+const ciOkJob = (): Job => readWorkflow().jobs?.["ci-ok"] ?? {};
+
+// Runs the gate step of `ci-ok` with the given job results, as the runner would: `sh -e`.
+const ciOkExit = (results: string): number | null => {
+  const [step] = ciOkJob().steps ?? [];
+  return spawnSync("sh", ["-e", "-c", step?.run ?? "exit 3"], {
+    env: { PATH: process.env.PATH ?? "", RESULTS: results },
+    encoding: "utf8",
+  }).status;
+};
+
+describe("merge gate", () => {
+  it("ci-ok waits for every job and runs even when one failed or was cancelled", () => {
+    const job = ciOkJob();
+
+    expect(job.needs).toEqual(["verify", "secrets"]);
+    expect(job.if).toBe("${{ always() }}");
+    expect(job.permissions).toBeUndefined();
+    expect(job.steps?.map((step) => step.env)).toEqual([
+      { RESULTS: "${{ join(needs.*.result, ' ') }}" },
+    ]);
+    expect(job.steps?.some((step) => step.uses !== undefined)).toBe(false);
+  });
+
+  it("ci-ok passes only when every job passed or was skipped", () => {
+    expect(ciOkExit("success success")).toBe(0);
+    expect(ciOkExit("skipped success")).toBe(0);
+    expect(ciOkExit("success failure")).not.toBe(0);
+    expect(ciOkExit("cancelled success")).not.toBe(0);
+    expect(ciOkExit("skipped skipped failure")).not.toBe(0);
+    expect(ciOkExit("")).not.toBe(0);
   });
 });
 
