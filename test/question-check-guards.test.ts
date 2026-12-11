@@ -85,6 +85,7 @@ describe("Secret check stays linear", () => {
     const elapsed = performance.now() - started;
 
     expect(kind).toBeUndefined();
-    expect(elapsed).toBeLessThan(250);
+    // One second: a slow or busy runner passes, a quadratic pass does not.
+    expect(elapsed).toBeLessThan(1_000);
   });
 });

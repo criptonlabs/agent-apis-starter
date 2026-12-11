@@ -137,7 +137,8 @@ describe("A long --input is refused before any check", () => {
     expect(`${result.out}${result.err}`).not.toContain("[[[[[[[[");
     expect(seen.requests).toEqual([]);
     expect(result.code).not.toBe(0);
-    expect(elapsed).toBeLessThan(500);
+    // One second: a slow or busy runner passes, a quadratic pass does not.
+    expect(elapsed).toBeLessThan(1_000);
   });
 });
 

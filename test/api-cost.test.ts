@@ -352,7 +352,9 @@ describe("Balances are compared without delay", () => {
     const started = performance.now();
     const block = costBlock(creditCalls({ EUR: "1" }), before);
 
-    expect(performance.now() - started).toBeLessThan(50);
+    // A quadratic comparison takes many seconds on 100,000 digits; one second leaves room for a slow
+    // or busy runner (50 ms failed under load) and still tells linear from quadratic.
+    expect(performance.now() - started).toBeLessThan(1_000);
     expect(block).toContain(PATH);
   });
 });

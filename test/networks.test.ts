@@ -397,7 +397,8 @@ describe("Base58 edge cases", () => {
     for (const check of checks) {
       const started = performance.now();
       expect(check()).toBe(false);
-      expect(performance.now() - started).toBeLessThan(50);
+      // One second: a slow or busy runner passes, a quadratic pass does not.
+      expect(performance.now() - started).toBeLessThan(1_000);
     }
   });
 });

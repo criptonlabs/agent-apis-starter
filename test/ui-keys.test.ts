@@ -129,7 +129,8 @@ describe("Line reader stays linear", () => {
     reader.close();
 
     expect(read?.length).toBe(4096 * 1024);
-    expect(elapsed).toBeLessThan(500);
+    // One second: a slow or busy runner passes, a quadratic pass does not.
+    expect(elapsed).toBeLessThan(1_000);
   });
 });
 
