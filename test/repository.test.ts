@@ -1395,17 +1395,20 @@ const SECOND_ROW = [
   "https://img.shields.io/badge/Solana-USDC_%7C_EURC-",
 ];
 
+const DOCS_URL = "https://criptonlabs.github.io/agent-apis-sdk/";
+
 describe("README badges and Orbi", () => {
   it("README badges list only what holds: the two rows in order", () => {
     const header = readmeText().split(/^## /m)[0] ?? "";
     const [first = [], second = [], template = []] = badgeRows();
 
-    // Exactly the two rows and the template badge's own paragraph, and no other badge.
+    // Exactly the two rows and the paragraph of the template and documentation badges.
     expect(badgeRows()).toHaveLength(3);
     expect(template.map(({ href }) => href)).toEqual([
       `https://github.com/${STARTER_REPOSITORY}/generate`,
+      DOCS_URL,
     ]);
-    expect(badgesOf(header)).toHaveLength(FIRST_ROW.length + SECOND_ROW.length + 1);
+    expect(badgesOf(header)).toHaveLength(FIRST_ROW.length + SECOND_ROW.length + 2);
     expect({ first: first.map(({ src }) => src) }).toEqual({
       first: FIRST_ROW.map((part) => expect.stringContaining(part)),
     });
@@ -1445,6 +1448,34 @@ describe("README badges and Orbi", () => {
     expect(
       badgesOf(header).filter(({ alt, src }) => /mastra|eliza/i.test(`${alt} ${src}`)),
     ).toEqual([]);
+  });
+
+  it("README links the documentation site", () => {
+    const readme = readmeText();
+    const [header = ""] = readme.split(/^## /m);
+    const intro = header.split("</h1>")[1]?.split("</p>")[0] ?? "";
+    const section = sectionText(readme, "Documentation");
+    const docsBadge = badgesOf(header).find(({ href }) => href === DOCS_URL);
+
+    expect(intro).toContain(`<a href="${DOCS_URL}">`);
+    expect(docsBadge?.alt).toMatch(/documentation/i);
+    expect(docsBadge?.src).toContain("style=flat-square");
+    expect(header).toContain('<a href="#documentation">Documentation</a>');
+    expect(readme.split(/^## /m)[2]?.startsWith("Documentation\n")).toBe(true);
+    expectAll(
+      section,
+      [
+        "quickstart",
+        "how-it-works",
+        "configure",
+        "examples",
+        "views",
+        "payments",
+        "security",
+        "reference",
+      ].map((page) => `${DOCS_URL}${page}.html`),
+    );
+    expect(sectionText(readme, "Frameworks")).toContain(DOCS_URL);
   });
 
   it("README presents Orbi", () => {

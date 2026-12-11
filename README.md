@@ -5,7 +5,7 @@
 <h1 align="center">Criptonlabs Agent APIs starter</h1>
 
 <p align="center">
-  A template for an AI agent that answers questions about the XRP Ledger and Solana with data from the <a href="https://api.criptonlabs.com">Criptonlabs Agent APIs</a>. It uses the <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl"><code>@criptonlabs/agent-apis-xrpl</code></a> and <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana"><code>@criptonlabs/agent-apis-solana</code></a> kits, shows its plan and cost before any request, works with any OpenAI-compatible LLM, and, by default, pays nothing and signs nothing.
+  A template for an AI agent that answers questions about the XRP Ledger and Solana with data from the <a href="https://api.criptonlabs.com">Criptonlabs Agent APIs</a>. It uses the <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl"><code>@criptonlabs/agent-apis-xrpl</code></a> and <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana"><code>@criptonlabs/agent-apis-solana</code></a> kits, shows its plan and cost before any request, works with any OpenAI-compatible LLM, and, by default, pays nothing and signs nothing. The full guide is on the <a href="https://criptonlabs.github.io/agent-apis-sdk/">documentation site</a>.
 </p>
 
 <p align="center">
@@ -33,6 +33,7 @@
 
 <p align="center">
   <a href="https://github.com/criptonlabs/agent-apis-starter/generate"><img alt="Use this template" src="https://img.shields.io/badge/Use_this_template-2EA44F?style=flat-square&amp;logo=github&amp;logoColor=white"></a>
+  <a href="https://criptonlabs.github.io/agent-apis-sdk/"><img alt="Documentation site" src="https://img.shields.io/badge/Documentation-read_the_guide-0F766E?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -41,6 +42,7 @@
 
 <p align="center">
   <a href="#meet-orbi">Meet Orbi</a> ·
+  <a href="#documentation">Documentation</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#run-the-agent">Run the agent</a> ·
   <a href="#question-types">Question types</a> ·
@@ -66,6 +68,21 @@ Orbi is the starter's terminal mascot: a small pixel-art ring drawn beside the s
 - **done**: Orbi has answered.
 
 Orbi is only a picture: it reads nothing and decides nothing. The image above cycles through the three states, and it stays still on idle when the system asks for reduced motion. The plain and JSON views have no Orbi.
+
+## Documentation
+
+The [documentation site](https://criptonlabs.github.io/agent-apis-sdk/) covers the starter and both kits in more depth than this README:
+
+- [Quickstart](https://criptonlabs.github.io/agent-apis-sdk/quickstart.html): your copy, live data with no key, the LLM and your first question.
+- [From question to receipt](https://criptonlabs.github.io/agent-apis-sdk/how-it-works.html): how a question becomes a plan, its requests and its answer.
+- [Settings, LLMs and MCP](https://criptonlabs.github.io/agent-apis-sdk/configure.html): settings and `.env`, other LLMs and MCP clients.
+- [Examples](https://criptonlabs.github.io/agent-apis-sdk/examples.html): XRPL and Solana questions, running a type directly, JSON for other programs and kit code.
+- [Terminal, plain and JSON](https://criptonlabs.github.io/agent-apis-sdk/views.html): the three views.
+- [Quota, x402 and credits](https://criptonlabs.github.io/agent-apis-sdk/payments.html): the free quota, pay per call and prepaid credits.
+- [Security](https://criptonlabs.github.io/agent-apis-sdk/security.html): secrets, what the model sees, payments, untrusted text and the network.
+- [Question types, flags, exit codes](https://criptonlabs.github.io/agent-apis-sdk/reference.html): the reference.
+
+The kits have their own pages: the [XRPL kit](https://criptonlabs.github.io/agent-apis-sdk/xrpl.html) and the [Solana kit](https://criptonlabs.github.io/agent-apis-sdk/solana.html).
 
 ## Quickstart
 
@@ -653,7 +670,7 @@ The TypeScript runs as it is, with Node's built-in type stripping: no build step
 
 ## Frameworks
 
-This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools and to ask the model. The kits also ship Mastra and ElizaOS adapters, described in the Frameworks section of the [XRPL kit](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl#frameworks) and of the [Solana kit](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana#frameworks). Neither is a dependency here.
+This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools and to ask the model. The kits also ship Mastra and ElizaOS adapters, described in the Frameworks section of the [XRPL kit](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl#frameworks) and of the [Solana kit](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana#frameworks). Neither is a dependency here. The [documentation site](https://criptonlabs.github.io/agent-apis-sdk/) covers both kits.
 
 ## What the agent will not do
 
