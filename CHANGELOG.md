@@ -1,5 +1,12 @@
 # agent-apis-starter
 
+## 0.2.1
+
+### Patch Changes
+
+- b74b63c: The question catalog (version 2) corrects four input descriptions to the stablecoins and constraints the API accepts and replaces one token example.
+- 112b252: The catalog file check now refuses a question type that lists the same profile twice.
+
 ## 0.2.0
 
 ### Minor Changes
