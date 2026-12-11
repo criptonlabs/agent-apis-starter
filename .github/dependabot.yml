@@ -6,6 +6,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 1
+    ignore:
+      # The XRPL kit still uses xrpl 4.x, so the tests stay on the same major.
+      # A new major comes after the kit moves to it.
+      - dependency-name: xrpl
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

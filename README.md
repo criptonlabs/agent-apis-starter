@@ -69,7 +69,7 @@ Orbi is only a picture: it reads nothing and decides nothing. The image above cy
 
 ## Quickstart
 
-Press **Use this template**, clone your copy, then run these two commands. They need Node.js 24.3 or newer (`.nvmrc` has 26) and [pnpm 12](https://pnpm.io/installation). No key, no wallet, no `.env`.
+Press **Use this template**, clone your copy, then run these two commands. They need Node.js 24.11 or newer (`.nvmrc` has 26) and [pnpm 12](https://pnpm.io/installation). No key, no wallet, no `.env`.
 
 ```bash
 pnpm install

@@ -821,6 +821,7 @@ type Update = {
   "package-ecosystem"?: string;
   directory?: string;
   schedule?: { interval?: string };
+  ignore?: { "dependency-name"?: string; "update-types"?: string[] }[];
 };
 
 const NODE_FLOOR = /^>=(\d+\.\d+\.\d+)$/;
@@ -895,6 +896,15 @@ describe("dependency updates", () => {
         interval: "weekly",
       });
     }
+  });
+
+  it("keeps xrpl on the major that the XRPL kit uses", () => {
+    const config = parse(readText(".github/dependabot.yml")) as { updates?: Update[] };
+    const npm = (config.updates ?? []).find((update) => update["package-ecosystem"] === "npm");
+
+    expect(npm?.ignore).toEqual([
+      { "dependency-name": "xrpl", "update-types": ["version-update:semver-major"] },
+    ]);
   });
 });
 
@@ -1016,7 +1026,7 @@ describe("secret rules", () => {
   });
 });
 
-type Finding = { RuleID?: string };
+type Finding = { RuleID?: string; StartLine?: number };
 
 const GITLEAKS_FLAGS = [
   "stdin",
@@ -1032,17 +1042,40 @@ const GITLEAKS_FLAGS = [
   "-",
 ];
 
+// One gitleaks run per test: a slow CI runner made one run per case pass the default test timeout.
+const GITLEAKS_RUN_MS = 20_000;
+const GITLEAKS_TEST_MS = 30_000;
+
 const hasGitleaks = (): boolean => spawnSync("gitleaks", ["version"]).status === 0;
 
-// The rule ids that `gitleaks stdin` reports for a text piped to it, with the starter's rules.
-const reportedRules = (text: string): string[] => {
+// The findings that `gitleaks stdin` reports for a text piped to it, with the starter's rules.
+const findingsOf = (text: string): Finding[] => {
   const result = spawnSync("gitleaks", GITLEAKS_FLAGS, {
     cwd: root,
     input: `${text}\n`,
     encoding: "utf8",
+    timeout: GITLEAKS_RUN_MS,
   });
-  const findings = JSON.parse(result.stdout || "[]") as Finding[];
-  return findings.map((finding) => finding.RuleID ?? "").toSorted();
+  if (result.error !== undefined) throw result.error;
+  return JSON.parse(result.stdout || "[]") as Finding[];
+};
+
+// The rule ids reported for a text, sorted.
+const reportedRules = (text: string): string[] =>
+  findingsOf(text)
+    .map((finding) => finding.RuleID ?? "")
+    .toSorted();
+
+// The rule ids reported for each line, from one run over all the lines (gitleaks counts lines from 1).
+const rulesByLine = (lines: readonly string[]): string[][] => {
+  const byLine = lines.map((): string[] => []);
+  for (const finding of findingsOf(lines.join("\n"))) {
+    // A finding with no line in the input fails the test rather than disappear.
+    const line = byLine[(finding.StartLine ?? 0) - 1];
+    if (line === undefined) throw new Error("A gitleaks finding has no line in the input");
+    line.push(finding.RuleID ?? "");
+  }
+  return byLine;
 };
 
 // An OpenRouter-shaped key and an LLM key value, made of random bytes.
@@ -1059,44 +1092,57 @@ const KEY_SHAPES = [
 ];
 
 describe("LLM key rules", () => {
-  it("Secret rules catch an LLM key", (ctx) => {
-    if (!hasGitleaks()) ctx.skip("gitleaks is not on PATH");
-    const key = openRouterKey();
-    // Only the case name is compared, so a failure never prints a generated value.
-    const caught = [
-      {
-        name: "key under a neutral name",
-        rule: "openrouter-api-key",
-        text: `const value = "${key}";`,
-      },
-      {
-        name: "key inside a URL",
-        rule: "openrouter-api-key",
-        text: `https://example.test/v1?k=${key}`,
-      },
-      {
-        name: "LLM_API_KEY assignment of a random value",
-        rule: "llm-api-key-assignment",
-        text: llmAssignment(randomPart(24)),
-      },
-      ...KEY_SHAPES.map(({ name, value }) => ({
-        name: `LLM_API_KEY assignment, value ${name}`,
-        rule: "llm-api-key-assignment",
-        text: llmAssignment(value),
-      })),
-    ].map(({ name, rule, text }) => ({ name, caught: reportedRules(text).includes(rule) }));
+  it(
+    "Secret rules catch an LLM key",
+    (ctx) => {
+      if (!hasGitleaks()) ctx.skip("gitleaks is not on PATH");
+      const key = openRouterKey();
+      // Only the case name is compared, so a failure never prints a generated value.
+      const cases = [
+        {
+          name: "key under a neutral name",
+          rule: "openrouter-api-key",
+          text: `const value = "${key}";`,
+        },
+        {
+          name: "key inside a URL",
+          rule: "openrouter-api-key",
+          text: `https://example.test/v1?k=${key}`,
+        },
+        {
+          name: "LLM_API_KEY assignment of a random value",
+          rule: "llm-api-key-assignment",
+          text: llmAssignment(randomPart(24)),
+        },
+        ...KEY_SHAPES.map(({ name, value }) => ({
+          name: `LLM_API_KEY assignment, value ${name}`,
+          rule: "llm-api-key-assignment",
+          text: llmAssignment(value),
+        })),
+      ];
+      const rules = rulesByLine(cases.map(({ text }) => text));
+      const caught = cases.map(({ name, rule }, index) => ({
+        name,
+        caught: rules[index]?.includes(rule) === true,
+      }));
 
-    expect(caught.filter((outcome) => !outcome.caught)).toEqual([]);
-  });
+      expect(caught.filter((outcome) => !outcome.caught)).toEqual([]);
+    },
+    GITLEAKS_TEST_MS,
+  );
 
-  it("leaves the empty example value and a placeholder alone", (ctx) => {
-    if (!hasGitleaks()) ctx.skip("gitleaks is not on PATH");
+  it(
+    "leaves the empty example value and a placeholder alone",
+    (ctx) => {
+      if (!hasGitleaks()) ctx.skip("gitleaks is not on PATH");
 
-    expect(reportedRules(llmAssignment(""))).toEqual([]);
-    expect(reportedRules(llmAssignment("<your key>"))).toEqual([]);
-    expect(reportedRules(llmAssignment("$LLM_SECRET"))).toEqual([]);
-    expect(reportedRules(readText(".env.example"))).toEqual([]);
-  });
+      const placeholders = ["", "<your key>", "$LLM_SECRET"].map(llmAssignment);
+
+      expect(rulesByLine(placeholders)).toEqual([[], [], []]);
+      expect(reportedRules(readText(".env.example"))).toEqual([]);
+    },
+    GITLEAKS_TEST_MS,
+  );
 
   it("catch an LLM key with the rules read from the file", () => {
     const rules = secretRules(readText(".gitleaks.toml"));
