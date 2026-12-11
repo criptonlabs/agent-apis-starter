@@ -298,6 +298,14 @@ const SHAPE_REFUSALS: readonly Refusal[] = [
     problem: OPTION,
   },
   {
+    name: "a profile listed twice",
+    change: (d) => {
+      typeAt(d, 0).profiles = ["general", "general"];
+    },
+    path: "types.0.profiles.1",
+    problem: "Profiles must be unique within a type",
+  },
+  {
     name: "a type id off its pattern",
     change: (d) => {
       typeAt(d, 0).id = "Bad Id!";

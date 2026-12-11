@@ -150,12 +150,17 @@ function typeProblems(type: {
   readonly id: string;
   readonly network: string;
   readonly tool: string;
+  readonly profiles: readonly string[];
   readonly inputs: readonly { readonly name: string }[];
   readonly conversions?: Readonly<Record<string, readonly string[] | undefined>> | undefined;
 }): readonly Problem[] {
   const names = new Set(type.inputs.map((item) => item.name));
   return [
     ...prefixProblems(type),
+    ...repeatedAt(type.profiles, (item) => item).map((index) => ({
+      path: ["profiles", index],
+      message: "Profiles must be unique within a type",
+    })),
     ...repeatedAt(type.inputs, (item) => item.name).map((index) => ({
       path: ["inputs", index, "name"],
       message: "Input names must be unique within a type",
