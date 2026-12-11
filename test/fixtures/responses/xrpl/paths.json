@@ -1,0 +1,61 @@
+{
+  "steps": [
+    {
+      "alternatives": [
+        {
+          "source_amount": {
+            "asset": "XRP",
+            "value": "105.5"
+          },
+          "source_any_issuer": false,
+          "paths_count": 1,
+          "paths": [
+            [
+              {
+                "account": "rNmNTEr3g1zPh3uvLNhv54iWsA8RkFPHQP"
+              }
+            ]
+          ],
+          "effective_price": "1.0550",
+          "cheapest": false,
+          "suggested_send_max": "106.1"
+        },
+        {
+          "source_amount": {
+            "asset": "USD.rMm15CZmzPnHQEt8RJyfdtXNH7kaj9jAbP",
+            "value": "98.75"
+          },
+          "source_any_issuer": false,
+          "paths_count": 1,
+          "paths": [
+            [
+              {
+                "account": "rNmNTEr3g1zPh3uvLNhv54iWsA8RkFPHQP"
+              }
+            ]
+          ],
+          "effective_price": "0.9875",
+          "cheapest": true,
+          "suggested_send_max": "99.3"
+        }
+      ],
+      "paths_may_be_non_optimal": true,
+      "warnings": [],
+      "source": "rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "destination": "rL16q76pfGNboFUrUCpggfvubZG662n6Z3",
+      "asset": "XRP",
+      "amount": "100",
+      "send_max_asset": null,
+      "send_max": null,
+      "source_assets": null,
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

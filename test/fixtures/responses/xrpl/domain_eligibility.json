@@ -1,0 +1,49 @@
+{
+  "steps": [
+    {
+      "domain_id": "B8675E5D2193F6B50B9BD4BFE83414F8BD4FDCF80BF1930E53C4AEBF659D6956",
+      "account": "rhrRadaug8eEAi56hbpRo6pGFX4xZgzpfP",
+      "permissioned_domain": {
+        "owner": "rPAqidtNx51bNPZpMt8TLgrQzVSdg4fiQx",
+        "accepted_credentials": [
+          {
+            "issuer": "rPAqidtNx51bNPZpMt8TLgrQzVSdg4fiQx",
+            "credential_type": "4B5943",
+            "credential_type_ascii": "KYC"
+          }
+        ]
+      },
+      "dex_verdict": "eligible",
+      "dex_membership": "credential",
+      "credential_verdict": "eligible",
+      "matched_credential": {
+        "issuer": "rPAqidtNx51bNPZpMt8TLgrQzVSdg4fiQx",
+        "credential_type": "4B5943",
+        "credential_type_ascii": "KYC",
+        "credential_id": "64C8A4679C9FC5AB030759C86F28B8378D6C89C00B6F1254C7F699CF88E0A2B9",
+        "expires_at": null,
+        "uri": null
+      },
+      "credentials": [
+        {
+          "issuer": "rPAqidtNx51bNPZpMt8TLgrQzVSdg4fiQx",
+          "credential_type": "4B5943",
+          "credential_type_ascii": "KYC",
+          "status": "valid",
+          "credential_id": "64C8A4679C9FC5AB030759C86F28B8378D6C89C00B6F1254C7F699CF88E0A2B9",
+          "expires_at": null,
+          "uri": null
+        }
+      ],
+      "checks_failed": [],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

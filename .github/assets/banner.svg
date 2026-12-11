@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="banner-title">
+  <title id="banner-title">Criptonlabs Agent APIs starter: an AI agent template for XRPL and Solana, criptonlabs/agent-apis-starter</title>
+  <rect width="1280" height="320" fill="#e8edf1"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" fill="none" stroke="#0b1220" stroke-opacity="0.12"/>
+  <g transform="translate(96 96) scale(4)">
+    <rect width="32" height="32" rx="6" fill="#0b1220"></rect>
+    <path
+      d="M21.7 10.3A8 8 0 1 0 21.7 21.7"
+      fill="none"
+      stroke="#2dd4bf"
+      stroke-width="3"
+      stroke-linecap="round"></path>
+    <circle cx="16" cy="16" r="2.2" fill="#2dd4bf"></circle>
+  </g>
+  <g font-family="Schibsted Grotesk, ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="272" y="112" fill="#556170" font-size="22" font-weight="600" letter-spacing="0.5">Criptonlabs</text>
+    <text x="270" y="170" fill="#0b1220" font-size="58" font-weight="600" font-family="Literata, Georgia, Times New Roman, serif" letter-spacing="-0.5">Agent APIs starter</text>
+    <text x="272" y="210" fill="#0b1220" font-size="24">An AI agent template for XRPL and Solana that shows each route and its cost first.</text>
+  </g>
+  <text x="272" y="250" fill="#0b6f64" font-size="18" font-family="Martian Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">criptonlabs/agent-apis-starter</text>
+</svg>

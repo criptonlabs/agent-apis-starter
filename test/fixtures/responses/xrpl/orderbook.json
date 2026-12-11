@@ -1,0 +1,50 @@
+{
+  "steps": [
+    {
+      "base": "XRP",
+      "quote": "USD.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "domain": null,
+      "depth": 10,
+      "depth_effective": 10,
+      "asks_truncated": false,
+      "bids_truncated": false,
+      "best_bid": "0.0950",
+      "best_ask": "0.1000",
+      "mid": "0.0975",
+      "spread_price": "0.0050",
+      "spread_bps": "512.82",
+      "crossed": false,
+      "funded_total": {
+        "ask_depth": "48000.5",
+        "bid_depth": "31250"
+      },
+      "depth_bands": null,
+      "asks": [
+        {
+          "gets": "500",
+          "pays": "50",
+          "price": "0.1000",
+          "owner": "rMm15CZmzPnHQEt8RJyfdtXNH7kaj9jAbP",
+          "expires_at": null
+        }
+      ],
+      "bids": [
+        {
+          "gets": "40",
+          "pays": "400",
+          "price": "0.0950",
+          "owner": "rNmNTEr3g1zPh3uvLNhv54iWsA8RkFPHQP",
+          "expires_at": null
+        }
+      ],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

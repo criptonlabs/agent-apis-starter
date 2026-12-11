@@ -1,0 +1,41 @@
+{
+  "steps": [
+    {
+      "address": "rnCTVAkZhHvvDFC6UQwHyih9Zy4ikDGBaA",
+      "kind": "loan_broker",
+      "amm_id": null,
+      "vault_id": null,
+      "loan_broker_id": "8198143374378A25A4FB77ED0EB8CA8942543D8410198D78E4220C09B3D3A770",
+      "flags": {
+        "require_dest_tag": false,
+        "deposit_auth": false,
+        "disallow_xrp": false,
+        "disallow_incoming": {
+          "check": false,
+          "nftoken_offer": false,
+          "paychan": false,
+          "trustline": false
+        },
+        "require_auth": false,
+        "default_ripple": true,
+        "global_freeze": false,
+        "no_freeze": false,
+        "allow_clawback": false,
+        "disable_master": false,
+        "allow_trustline_locking": false
+      },
+      "regular_key": null,
+      "signer_list_set": null,
+      "blackholed": null,
+      "payment_hints": ["pseudo_account_rejects_payments"],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

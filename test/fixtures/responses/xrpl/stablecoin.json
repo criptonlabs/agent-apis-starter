@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "asset": "TST.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "canonical": false,
+      "registry_entry": {
+        "symbol": "TST",
+        "peg": "USD",
+        "issuer_name": "Example Issuer Ltd",
+        "source_url": "https://example.test/registry"
+      },
+      "posture": {
+        "global_freeze": false,
+        "allow_clawback": true,
+        "require_auth": false,
+        "no_freeze": false,
+        "transfer_fee_pct": "0.25"
+      },
+      "issuer_key_control": {
+        "disable_master": false,
+        "regular_key": null,
+        "signer_list_set": false
+      },
+      "posture_matches_registry": false,
+      "posture_differences": ["transfer_fee_pct", "allow_clawback"],
+      "snapshot_date": "2026-12-01",
+      "impersonation_risk": true,
+      "canonical_issuer": "rPAqidtNx51bNPZpMt8TLgrQzVSdg4fiQx",
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

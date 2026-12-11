@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="192" height="160" viewBox="0 0 192 160">
+<title>Orbi, the starter's mascot, a pixel-art ring with one eye: idle waits, working runs a plan, done has answered</title>
+<style>
+.orbi-working, .orbi-done { opacity: 0; }
+.orbi-idle { animation: orbi-idle 9s step-end infinite; }
+.orbi-working { animation: orbi-working 9s step-end infinite; }
+.orbi-done { animation: orbi-done 9s step-end infinite; }
+@keyframes orbi-idle { 0% { opacity: 1; } 33.33% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes orbi-working { 0% { opacity: 0; } 33.33% { opacity: 1; } 66.66% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes orbi-done { 0% { opacity: 0; } 66.66% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .orbi-idle { animation: none; opacity: 1; }
+  .orbi-working, .orbi-done { animation: none; opacity: 0; }
+}
+</style>
+<rect width="192" height="160" rx="12" fill="#0b1220"/>
+<g transform="translate(16 16)" shape-rendering="crispEdges">
+<rect x="48" y="0" width="16" height="16" fill="#2dd4bf"/>
+<rect x="64" y="0" width="16" height="16" fill="#2dd4bf"/>
+<rect x="80" y="0" width="16" height="16" fill="#2dd4bf"/>
+<rect x="96" y="0" width="16" height="16" fill="#2dd4bf"/>
+<rect x="16" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="32" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="48" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="64" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="80" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="96" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="112" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="128" y="16" width="16" height="16" fill="#2dd4bf"/>
+<rect x="0" y="32" width="16" height="16" fill="#2dd4bf"/>
+<rect x="16" y="32" width="16" height="16" fill="#2dd4bf"/>
+<rect x="32" y="32" width="16" height="16" fill="#2dd4bf"/>
+<rect x="0" y="48" width="16" height="16" fill="#2dd4bf"/>
+<rect x="16" y="48" width="16" height="16" fill="#2dd4bf"/>
+<rect x="0" y="64" width="16" height="16" fill="#2dd4bf"/>
+<rect x="16" y="64" width="16" height="16" fill="#2dd4bf"/>
+<rect x="0" y="80" width="16" height="16" fill="#2dd4bf"/>
+<rect x="16" y="80" width="16" height="16" fill="#2dd4bf"/>
+<rect x="32" y="80" width="16" height="16" fill="#2dd4bf"/>
+<rect x="16" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="32" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="48" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="64" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="80" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="96" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="112" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="128" y="96" width="16" height="16" fill="#2dd4bf"/>
+<rect x="48" y="112" width="16" height="16" fill="#2dd4bf"/>
+<rect x="64" y="112" width="16" height="16" fill="#2dd4bf"/>
+<rect x="80" y="112" width="16" height="16" fill="#2dd4bf"/>
+<rect x="96" y="112" width="16" height="16" fill="#2dd4bf"/>
+<g class="orbi-idle">
+<rect x="80" y="32" width="16" height="16" fill="#f6f8fa"/>
+<rect x="96" y="32" width="16" height="16" fill="#f6f8fa"/>
+<rect x="64" y="48" width="16" height="16" fill="#f6f8fa"/>
+<rect x="80" y="48" width="16" height="16" fill="#0b1220"/>
+<rect x="96" y="48" width="16" height="16" fill="#0b1220"/>
+<rect x="112" y="48" width="16" height="16" fill="#f6f8fa"/>
+<rect x="64" y="64" width="16" height="16" fill="#f6f8fa"/>
+<rect x="80" y="64" width="16" height="16" fill="#0b1220"/>
+<rect x="96" y="64" width="16" height="16" fill="#0b1220"/>
+<rect x="112" y="64" width="16" height="16" fill="#f6f8fa"/>
+<rect x="80" y="80" width="16" height="16" fill="#f6f8fa"/>
+<rect x="96" y="80" width="16" height="16" fill="#f6f8fa"/>
+</g>
+<g class="orbi-working">
+<rect x="80" y="32" width="16" height="16" fill="#f2a93b"/>
+<rect x="96" y="32" width="16" height="16" fill="#f2a93b"/>
+<rect x="64" y="48" width="16" height="16" fill="#f2a93b"/>
+<rect x="80" y="48" width="16" height="16" fill="#0b1220"/>
+<rect x="96" y="48" width="16" height="16" fill="#0b1220"/>
+<rect x="112" y="48" width="16" height="16" fill="#f2a93b"/>
+<rect x="64" y="64" width="16" height="16" fill="#f2a93b"/>
+<rect x="80" y="64" width="16" height="16" fill="#0b1220"/>
+<rect x="96" y="64" width="16" height="16" fill="#0b1220"/>
+<rect x="112" y="64" width="16" height="16" fill="#f2a93b"/>
+<rect x="80" y="80" width="16" height="16" fill="#f2a93b"/>
+<rect x="96" y="80" width="16" height="16" fill="#f2a93b"/>
+</g>
+<g class="orbi-done">
+<rect x="80" y="48" width="16" height="16" fill="#f6f8fa"/>
+<rect x="96" y="48" width="16" height="16" fill="#f6f8fa"/>
+<rect x="64" y="64" width="16" height="16" fill="#f6f8fa"/>
+<rect x="112" y="64" width="16" height="16" fill="#f6f8fa"/>
+</g>
+</g>
+</svg>

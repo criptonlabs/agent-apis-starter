@@ -1,0 +1,9 @@
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@criptonlabs/*"
+blockExoticSubdeps: true
+strictDepBuilds: true
+allowBuilds: {}
+permissions:
+  ai:
+    skills: false

@@ -1,0 +1,51 @@
+{
+  "steps": [
+    {
+      "asset": "USD.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "components": [
+        {
+          "name": "peg",
+          "input_bps": "35",
+          "input_depth": null,
+          "input_missing": false,
+          "value_ratio": "0.35",
+          "weight": 40,
+          "contribution": "14"
+        },
+        {
+          "name": "amm_gap",
+          "input_bps": "12",
+          "input_depth": null,
+          "input_missing": false,
+          "value_ratio": "0.13",
+          "weight": 50,
+          "contribution": "6.5"
+        },
+        {
+          "name": "spread",
+          "input_bps": "20",
+          "input_depth": null,
+          "input_missing": false,
+          "value_ratio": "0.135",
+          "weight": 100,
+          "contribution": "13.5"
+        }
+      ],
+      "score": 34,
+      "band": "elevated",
+      "baseline": {
+        "window": "7d",
+        "figures": []
+      },
+      "reasons": ["warming_up"],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

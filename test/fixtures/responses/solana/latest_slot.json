@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "slot": 312456789,
+      "block_time": "2026-12-10T10:15:30.000Z",
+      "meta": {
+        "slot": 312456789,
+        "commitment": "finalized",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "signature": "<signature>",
+      "blockhash": "AcF5Ktgk1JaogUpYjvD4ywN1qydFnbHMK5HTq5yn9DF1",
+      "last_valid_block_height": 290112345,
+      "blockhash_valid": false,
+      "verdict": "re_sign",
+      "meta": {
+        "slot": 312456789,
+        "commitment": "finalized",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

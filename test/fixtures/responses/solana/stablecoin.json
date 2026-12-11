@@ -1,0 +1,33 @@
+{
+  "steps": [
+    {
+      "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+      "canonical": true,
+      "registry_entry": {
+        "symbol": "TSD",
+        "peg": "EUR",
+        "issuer_name": "Sample Issuer Inc",
+        "source_url": "https://example.test/registry"
+      },
+      "posture": {
+        "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "mint_authority_set": true,
+        "freeze_authority_set": true,
+        "extensions": []
+      },
+      "mint_authority": "GrNqiY9Zs5QUg11VKriDoJfNuL8pYqRoJ323ErqbbXWK",
+      "freeze_authority": "66B4vAmmVVwpkoLVde2sCBZaSuJKBeF63bujAxgbZipG",
+      "posture_matches_registry": false,
+      "posture_differences": ["freeze_authority_set", "extensions"],
+      "snapshot_date": "2026-12-01",
+      "meta": {
+        "slot": 312456789,
+        "commitment": "finalized",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

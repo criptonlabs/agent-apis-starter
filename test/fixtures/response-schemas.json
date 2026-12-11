@@ -1,0 +1,6113 @@
+{
+  "source": "openapi 0.38.0",
+  "routes": {
+    "/v1/xrpl/fee": {
+      "$ref": "#/components/FeeResponse"
+    },
+    "/v1/xrpl/health": {
+      "$ref": "#/components/HealthResponse"
+    },
+    "/v1/xrpl/network/health": {
+      "$ref": "#/components/HealthResponse"
+    },
+    "/v1/xrpl/health/history": {
+      "$ref": "#/components/HealthHistoryResponse"
+    },
+    "/v1/xrpl/ledger/latest": {
+      "$ref": "#/components/LedgerResponse"
+    },
+    "/v1/xrpl/orderbook": {
+      "$ref": "#/components/OrderbookResponse"
+    },
+    "/v1/xrpl/slippage": {
+      "$ref": "#/components/SlippageResponse"
+    },
+    "/v1/xrpl/amm/{a}/{b}": {
+      "$ref": "#/components/AmmResponse"
+    },
+    "/v1/xrpl/account/{address}/summary": {
+      "$ref": "#/components/AccountSummaryResponse"
+    },
+    "/v1/xrpl/account/{address}/lines": {
+      "$ref": "#/components/AccountLinesResponse"
+    },
+    "/v1/xrpl/account/{address}/transactions": {
+      "$ref": "#/components/AccountTransactionsResponse"
+    },
+    "/v1/xrpl/token/{asset}": {
+      "$ref": "#/components/TokenResponse"
+    },
+    "/v1/xrpl/payment-readiness": {
+      "$ref": "#/components/PaymentReadinessResponse"
+    },
+    "/v1/xrpl/paths": {
+      "$ref": "#/components/PathsResponse"
+    },
+    "/v1/xrpl/mpt/{mpt_issuance_id}": {
+      "$ref": "#/components/MptIssuanceResponse"
+    },
+    "/v1/xrpl/address/{address}/kind": {
+      "$ref": "#/components/XrplAddressKindResponse"
+    },
+    "/v1/xrpl/stablecoin/{asset}": {
+      "$ref": "#/components/XrplStablecoinResponse"
+    },
+    "/v1/xrpl/payment/verify": {
+      "$ref": "#/components/XrplPaymentVerifyResponse"
+    },
+    "/v1/xrpl/x402/preflight": {
+      "$ref": "#/components/XrplX402PreflightResponse"
+    },
+    "/v1/xrpl/domain/{domain_id}/eligibility": {
+      "$ref": "#/components/XrplDomainEligibilityResponse"
+    },
+    "/v1/xrpl/account/{address}/offers": {
+      "$ref": "#/components/XrplAccountOffersResponse"
+    },
+    "/v1/xrpl/account/{address}/commitments": {
+      "$ref": "#/components/XrplAccountCommitmentsResponse"
+    },
+    "/v1/xrpl/metrics/pressure": {
+      "$ref": "#/components/XrplMetricsPressureResponse"
+    },
+    "/v1/xrpl/metrics/peg": {
+      "$ref": "#/components/XrplMetricsPegResponse"
+    },
+    "/v1/xrpl/metrics/fx-basis": {
+      "$ref": "#/components/XrplMetricsFxBasisResponse"
+    },
+    "/v1/xrpl/metrics/arbitrage": {
+      "$ref": "#/components/XrplMetricsArbitrageResponse"
+    },
+    "/v1/xrpl/metrics/liquidity-stress": {
+      "$ref": "#/components/XrplMetricsLiquidityStressResponse"
+    },
+    "/v1/xrpl/metrics/amm-flow": {
+      "$ref": "#/components/XrplMetricsAmmFlowResponse"
+    },
+    "/v1/xrpl/metrics/network": {
+      "$ref": "#/components/XrplMetricsNetworkResponse"
+    },
+    "/v1/xrpl/metrics/book-trend": {
+      "$ref": "#/components/XrplMetricsBookTrendResponse"
+    },
+    "/v1/xrpl/metrics/network-history": {
+      "$ref": "#/components/XrplMetricsNetworkHistoryResponse"
+    },
+    "/v1/solana/transfer-readiness": {
+      "$ref": "#/components/SolanaTransferReadinessResponse"
+    },
+    "/v1/solana/token/{mint}": {
+      "$ref": "#/components/SolanaTokenResponse"
+    },
+    "/v1/solana/slot/latest": {
+      "$ref": "#/components/SolanaLatestSlotResponse"
+    },
+    "/v1/solana/health": {
+      "$ref": "#/components/SolanaHealthResponse"
+    },
+    "/v1/solana/health/history": {
+      "$ref": "#/components/SolanaHealthHistoryResponse"
+    },
+    "/v1/solana/account/{address}/fee-readiness": {
+      "$ref": "#/components/SolanaFeeReadinessResponse"
+    },
+    "/v1/solana/account/{address}/token-hygiene": {
+      "$ref": "#/components/SolanaTokenHygieneResponse"
+    },
+    "/v1/solana/address/{address}/kind": {
+      "$ref": "#/components/SolanaAddressKindResponse"
+    },
+    "/v1/solana/stablecoin/{mint}": {
+      "$ref": "#/components/SolanaStablecoinResponse"
+    },
+    "/v1/solana/payment/verify": {
+      "$ref": "#/components/SolanaPaymentVerifyResponse"
+    },
+    "/v1/solana/x402/preflight": {
+      "$ref": "#/components/SolanaX402PreflightResponse"
+    },
+    "/v1/solana/metrics/stablecoin-supply": {
+      "$ref": "#/components/SolanaMetricsStablecoinSupplyResponse"
+    },
+    "/v1/solana/metrics/fee-regime": {
+      "$ref": "#/components/SolanaMetricsFeeRegimeResponse"
+    },
+    "/v1/solana/transaction/expiry": {
+      "$ref": "#/components/SolanaTransactionExpiryResponse"
+    }
+  },
+  "components": {
+    "FeeResponse": {
+      "type": "object",
+      "properties": {
+        "fee": {
+          "type": "object",
+          "properties": {
+            "economy_drops": {
+              "type": "string"
+            },
+            "standard_drops": {
+              "type": "string"
+            },
+            "priority_drops": {
+              "type": "string"
+            }
+          },
+          "required": ["economy_drops", "standard_drops", "priority_drops"]
+        },
+        "congestion": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "band": {
+              "type": "string",
+              "enum": ["low", "medium", "high"]
+            },
+            "load_factor_assumed": {
+              "type": "boolean"
+            },
+            "load_factor_multiplier": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["score", "band", "load_factor_assumed", "load_factor_multiplier"]
+        },
+        "queue_full": {
+          "type": "boolean"
+        },
+        "escalation_multiplier": {
+          "type": "string"
+        },
+        "base_fee_drops": {
+          "type": "string"
+        },
+        "median_fee_drops": {
+          "type": "string"
+        },
+        "minimum_fee_drops": {
+          "type": "string"
+        },
+        "open_ledger_fee_drops": {
+          "type": "string"
+        },
+        "current_queue_size": {
+          "type": "integer"
+        },
+        "max_queue_size": {
+          "type": ["integer", "null"]
+        },
+        "current_ledger_size": {
+          "type": "integer"
+        },
+        "expected_ledger_size": {
+          "type": "integer"
+        },
+        "ledger_fill_ratio": {
+          "type": ["string", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "fee",
+        "congestion",
+        "queue_full",
+        "escalation_multiplier",
+        "base_fee_drops",
+        "median_fee_drops",
+        "minimum_fee_drops",
+        "open_ledger_fee_drops",
+        "current_queue_size",
+        "max_queue_size",
+        "current_ledger_size",
+        "expected_ledger_size",
+        "ledger_fill_ratio",
+        "meta"
+      ]
+    },
+    "Meta": {
+      "type": "object",
+      "properties": {
+        "ledger_index": {
+          "type": "integer"
+        },
+        "ledger_state": {
+          "type": "string",
+          "enum": ["validated", "open"]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache": {
+          "type": "string",
+          "enum": ["hit", "miss", "stale"]
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      },
+      "required": ["ledger_index", "ledger_state", "as_of", "age_seconds", "cache", "stale"]
+    },
+    "HealthResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["ok", "degraded", "down", "unknown"]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "member": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": ["up", "down"]
+              },
+              "latency_ms": {
+                "type": ["number", "null"]
+              },
+              "ledger_index": {
+                "type": ["integer", "null"]
+              },
+              "ledger_age_seconds": {
+                "type": ["number", "null"]
+              },
+              "load_factor_multiplier": {
+                "type": ["string", "null"]
+              },
+              "server_state": {
+                "type": ["string", "null"],
+                "enum": ["disconnected", "connected", "syncing", "tracking", "full", null]
+              },
+              "complete_ledgers": {
+                "type": ["array", "null"],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "first_ledger_index": {
+                      "type": "integer"
+                    },
+                    "last_ledger_index": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["first_ledger_index", "last_ledger_index"]
+                }
+              },
+              "amendment_blocked": {
+                "type": ["boolean", "null"]
+              },
+              "error": {
+                "type": ["string", "null"],
+                "pattern": "^[A-Za-z0-9_]{1,40}$"
+              },
+              "sampled_at": {
+                "type": "string",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              }
+            },
+            "required": [
+              "member",
+              "state",
+              "latency_ms",
+              "ledger_index",
+              "ledger_age_seconds",
+              "load_factor_multiplier",
+              "server_state",
+              "complete_ledgers",
+              "amendment_blocked",
+              "error",
+              "sampled_at"
+            ]
+          }
+        },
+        "median_latency_ms": {
+          "type": ["number", "null"]
+        },
+        "ledger_index": {
+          "type": ["integer", "null"]
+        },
+        "last_probe_at": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "meta": {
+          "$ref": "#/components/MetaNullableLedger"
+        }
+      },
+      "required": ["status", "nodes", "median_latency_ms", "ledger_index", "last_probe_at", "meta"]
+    },
+    "MetaNullableLedger": {
+      "type": "object",
+      "properties": {
+        "ledger_index": {
+          "type": ["integer", "null"]
+        },
+        "ledger_state": {
+          "type": "string",
+          "enum": ["validated", "open"]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache": {
+          "type": "string",
+          "enum": ["hit", "miss", "stale"]
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      },
+      "required": ["ledger_index", "ledger_state", "as_of", "age_seconds", "cache", "stale"]
+    },
+    "HealthHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "type": "string",
+          "enum": ["1h", "24h", "7d"]
+        },
+        "bucket_seconds": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "buckets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "member": {
+                      "type": "string"
+                    },
+                    "samples": {
+                      "type": "integer"
+                    },
+                    "up": {
+                      "type": "integer"
+                    },
+                    "uptime_pct": {
+                      "type": "string"
+                    },
+                    "avg_latency_ms": {
+                      "type": ["number", "null"]
+                    }
+                  },
+                  "required": ["member", "samples", "up", "uptime_pct", "avg_latency_ms"]
+                }
+              }
+            },
+            "required": ["start", "members"]
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "member": {
+                "type": "string"
+              },
+              "uptime_pct": {
+                "type": "string"
+              },
+              "median_latency_ms": {
+                "type": ["number", "null"]
+              }
+            },
+            "required": ["member", "uptime_pct", "median_latency_ms"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaNullableLedger"
+        }
+      },
+      "required": ["window", "bucket_seconds", "buckets", "nodes", "meta"]
+    },
+    "LedgerResponse": {
+      "type": "object",
+      "properties": {
+        "ledger_index": {
+          "type": "integer"
+        },
+        "close_time": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "ledger_hash": {
+          "type": ["string", "null"]
+        },
+        "close_age_seconds": {
+          "type": ["integer", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["ledger_index", "close_time", "ledger_hash", "close_age_seconds", "meta"]
+    },
+    "OrderbookResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "base_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "domain": {
+          "type": ["string", "null"]
+        },
+        "depth": {
+          "type": "integer"
+        },
+        "depth_effective": {
+          "type": "integer"
+        },
+        "asks_truncated": {
+          "type": "boolean"
+        },
+        "bids_truncated": {
+          "type": "boolean"
+        },
+        "best_bid": {
+          "type": ["string", "null"]
+        },
+        "best_ask": {
+          "type": ["string", "null"]
+        },
+        "mid": {
+          "type": ["string", "null"]
+        },
+        "spread_price": {
+          "type": ["string", "null"]
+        },
+        "spread_bps": {
+          "type": ["string", "null"]
+        },
+        "crossed": {
+          "type": ["boolean", "null"]
+        },
+        "funded_total": {
+          "type": "object",
+          "properties": {
+            "ask_depth": {
+              "type": "string"
+            },
+            "bid_depth": {
+              "type": "string"
+            }
+          },
+          "required": ["ask_depth", "bid_depth"]
+        },
+        "depth_bands": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "half_width_bps": {
+                "type": "string"
+              },
+              "ask_depth": {
+                "type": "string"
+              },
+              "bid_depth": {
+                "type": "string"
+              }
+            },
+            "required": ["half_width_bps", "ask_depth", "bid_depth"]
+          }
+        },
+        "asks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/BookLevel"
+          }
+        },
+        "bids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/BookLevel"
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "base",
+        "quote",
+        "domain",
+        "depth",
+        "depth_effective",
+        "asks_truncated",
+        "bids_truncated",
+        "best_bid",
+        "best_ask",
+        "mid",
+        "spread_price",
+        "spread_bps",
+        "crossed",
+        "funded_total",
+        "depth_bands",
+        "asks",
+        "bids",
+        "meta"
+      ]
+    },
+    "BookLevel": {
+      "type": "object",
+      "properties": {
+        "gets": {
+          "type": "string"
+        },
+        "pays": {
+          "type": "string"
+        },
+        "price": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        }
+      },
+      "required": ["gets", "pays", "price", "owner", "expires_at"]
+    },
+    "SlippageResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "base_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "domain": {
+          "type": ["string", "null"]
+        },
+        "side": {
+          "type": "string",
+          "enum": ["buy", "sell"]
+        },
+        "depth": {
+          "type": "integer"
+        },
+        "depth_effective": {
+          "type": "integer"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "filled": {
+          "type": "string"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "insufficient_liquidity": {
+          "type": "boolean"
+        },
+        "book_truncated": {
+          "type": "boolean"
+        },
+        "best_price": {
+          "type": ["string", "null"]
+        },
+        "worst_price": {
+          "type": ["string", "null"]
+        },
+        "avg_price": {
+          "type": ["string", "null"]
+        },
+        "slippage_pct": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_applied": {
+          "type": "boolean"
+        },
+        "transfer_fee_pct": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_issuer": {
+          "type": ["string", "null"]
+        },
+        "avg_price_after_fees": {
+          "type": ["string", "null"]
+        },
+        "venues": {
+          "type": "object",
+          "properties": {
+            "best": {
+              "type": ["string", "null"],
+              "enum": ["clob", "amm", null]
+            },
+            "amm_status": {
+              "type": "string",
+              "enum": ["ok", "stale", "no_pool", "frozen", "unavailable"]
+            },
+            "clob": {
+              "type": "object",
+              "properties": {
+                "avg_price": {
+                  "type": ["string", "null"]
+                },
+                "cost": {
+                  "type": ["string", "null"]
+                },
+                "slippage_pct": {
+                  "type": ["string", "null"]
+                },
+                "insufficient_liquidity": {
+                  "type": "boolean"
+                },
+                "avg_price_after_fees": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": [
+                "avg_price",
+                "cost",
+                "slippage_pct",
+                "insufficient_liquidity",
+                "avg_price_after_fees"
+              ]
+            },
+            "amm": {
+              "type": ["object", "null"],
+              "properties": {
+                "avg_price": {
+                  "type": ["string", "null"]
+                },
+                "cost": {
+                  "type": ["string", "null"]
+                },
+                "slippage_pct": {
+                  "type": ["string", "null"]
+                },
+                "insufficient_liquidity": {
+                  "type": "boolean"
+                },
+                "avg_price_after_fees": {
+                  "type": ["string", "null"]
+                },
+                "spot_price": {
+                  "type": "string"
+                },
+                "spot_price_with_fee": {
+                  "type": "string"
+                },
+                "trading_fee_pct": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "avg_price",
+                "cost",
+                "slippage_pct",
+                "insufficient_liquidity",
+                "avg_price_after_fees",
+                "spot_price",
+                "spot_price_with_fee",
+                "trading_fee_pct"
+              ]
+            },
+            "amm_ledger_index": {
+              "type": ["integer", "null"]
+            },
+            "amm_age_seconds": {
+              "type": ["integer", "null"]
+            }
+          },
+          "required": ["best", "amm_status", "clob", "amm", "amm_ledger_index", "amm_age_seconds"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "base",
+        "quote",
+        "domain",
+        "side",
+        "depth",
+        "depth_effective",
+        "amount",
+        "filled",
+        "partial",
+        "insufficient_liquidity",
+        "book_truncated",
+        "best_price",
+        "worst_price",
+        "avg_price",
+        "slippage_pct",
+        "transfer_fee_applied",
+        "transfer_fee_pct",
+        "transfer_fee_issuer",
+        "avg_price_after_fees",
+        "venues",
+        "meta"
+      ]
+    },
+    "AmmResponse": {
+      "type": "object",
+      "properties": {
+        "asset_a": {
+          "type": "string"
+        },
+        "asset_a_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "asset_b": {
+          "type": "string"
+        },
+        "asset_b_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "reserve_a": {
+          "type": "string"
+        },
+        "reserve_b": {
+          "type": "string"
+        },
+        "trading_fee_pct": {
+          "type": "string"
+        },
+        "spot_a_per_b": {
+          "type": ["string", "null"]
+        },
+        "spot_a_per_b_with_fee": {
+          "type": ["string", "null"]
+        },
+        "spot_b_per_a": {
+          "type": ["string", "null"]
+        },
+        "spot_b_per_a_with_fee": {
+          "type": ["string", "null"]
+        },
+        "lp_token": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            },
+            "issuer": {
+              "type": "string"
+            },
+            "supply": {
+              "type": "string"
+            }
+          },
+          "required": ["currency", "currency_ascii", "issuer", "supply"]
+        },
+        "a_per_lp_token": {
+          "type": ["string", "null"]
+        },
+        "b_per_lp_token": {
+          "type": ["string", "null"]
+        },
+        "auction_slot": {
+          "type": ["object", "null"],
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "auth_accounts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "discounted_fee_pct": {
+              "type": "string"
+            },
+            "price": {
+              "type": "string"
+            },
+            "outbid_price": {
+              "type": ["string", "null"]
+            },
+            "expires_at": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "time_interval": {
+              "type": ["integer", "null"]
+            }
+          },
+          "required": [
+            "account",
+            "auth_accounts",
+            "active",
+            "discounted_fee_pct",
+            "price",
+            "outbid_price",
+            "expires_at",
+            "time_interval"
+          ]
+        },
+        "auction_slot_minimum_price": {
+          "type": "string"
+        },
+        "a_frozen": {
+          "type": "boolean"
+        },
+        "b_frozen": {
+          "type": "boolean"
+        },
+        "vote_dispersion": {
+          "type": ["object", "null"],
+          "properties": {
+            "votes": {
+              "type": "integer"
+            },
+            "min_fee_pct": {
+              "type": "string"
+            },
+            "max_fee_pct": {
+              "type": "string"
+            },
+            "weighted_sd_pct": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["votes", "min_fee_pct", "max_fee_pct", "weighted_sd_pct"]
+        },
+        "vote_slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string"
+              },
+              "trading_fee_pct": {
+                "type": "string"
+              },
+              "vote_weight_ratio": {
+                "type": "string"
+              }
+            },
+            "required": ["account", "trading_fee_pct", "vote_weight_ratio"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "asset_a",
+        "asset_b",
+        "reserve_a",
+        "reserve_b",
+        "trading_fee_pct",
+        "spot_a_per_b",
+        "spot_a_per_b_with_fee",
+        "spot_b_per_a",
+        "spot_b_per_a_with_fee",
+        "lp_token",
+        "a_per_lp_token",
+        "b_per_lp_token",
+        "auction_slot",
+        "auction_slot_minimum_price",
+        "a_frozen",
+        "b_frozen",
+        "vote_dispersion",
+        "vote_slots",
+        "meta"
+      ]
+    },
+    "AccountSummaryResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "balance_xrp": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "owner_count": {
+          "type": "integer"
+        },
+        "ticket_count": {
+          "type": "integer"
+        },
+        "sponsored_owner_count": {
+          "type": ["integer", "null"]
+        },
+        "sponsoring_owner_count": {
+          "type": ["integer", "null"]
+        },
+        "sponsoring_account_count": {
+          "type": ["integer", "null"]
+        },
+        "transfer_fee_pct": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "object",
+          "properties": {
+            "require_dest_tag": {
+              "type": "boolean"
+            },
+            "deposit_auth": {
+              "type": "boolean"
+            },
+            "disallow_xrp": {
+              "type": "boolean"
+            },
+            "disallow_incoming": {
+              "type": "object",
+              "properties": {
+                "check": {
+                  "type": "boolean"
+                },
+                "nftoken_offer": {
+                  "type": "boolean"
+                },
+                "paychan": {
+                  "type": "boolean"
+                },
+                "trustline": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["check", "nftoken_offer", "paychan", "trustline"]
+            },
+            "require_auth": {
+              "type": "boolean"
+            },
+            "default_ripple": {
+              "type": "boolean"
+            },
+            "global_freeze": {
+              "type": "boolean"
+            },
+            "no_freeze": {
+              "type": "boolean"
+            },
+            "allow_clawback": {
+              "type": "boolean"
+            },
+            "disable_master": {
+              "type": "boolean"
+            },
+            "allow_trustline_locking": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "require_dest_tag",
+            "deposit_auth",
+            "disallow_xrp",
+            "disallow_incoming",
+            "require_auth",
+            "default_ripple",
+            "global_freeze",
+            "no_freeze",
+            "allow_clawback",
+            "disable_master",
+            "allow_trustline_locking"
+          ]
+        },
+        "regular_key": {
+          "type": ["string", "null"]
+        },
+        "signer_list_set": {
+          "type": "boolean"
+        },
+        "domain": {
+          "type": ["string", "null"]
+        },
+        "tick_size": {
+          "type": ["integer", "null"]
+        },
+        "amm_id": {
+          "type": ["string", "null"]
+        },
+        "vault_id": {
+          "type": ["string", "null"]
+        },
+        "loan_broker_id": {
+          "type": ["string", "null"]
+        },
+        "trust_lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "peer": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "currency_ascii": {
+                "type": ["string", "null"]
+              },
+              "role": {
+                "type": "string",
+                "enum": ["issuer", "holder"]
+              },
+              "balance": {
+                "type": "string"
+              },
+              "line_limit": {
+                "type": "string"
+              }
+            },
+            "required": ["peer", "currency", "role", "balance", "line_limit"]
+          }
+        },
+        "lines_truncated": {
+          "type": "boolean"
+        },
+        "is_issuer": {
+          "type": ["boolean", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "address",
+        "balance_xrp",
+        "sequence",
+        "owner_count",
+        "ticket_count",
+        "sponsored_owner_count",
+        "sponsoring_owner_count",
+        "sponsoring_account_count",
+        "transfer_fee_pct",
+        "flags",
+        "regular_key",
+        "signer_list_set",
+        "domain",
+        "tick_size",
+        "amm_id",
+        "vault_id",
+        "loan_broker_id",
+        "trust_lines",
+        "lines_truncated",
+        "is_issuer",
+        "meta"
+      ]
+    },
+    "AccountLinesResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "peer": {
+          "type": ["string", "null"]
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "peer": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "currency_ascii": {
+                "type": ["string", "null"]
+              },
+              "balance": {
+                "type": "string"
+              },
+              "line_limit": {
+                "type": "string"
+              },
+              "peer_line_limit": {
+                "type": "string"
+              },
+              "no_ripple": {
+                "type": "boolean"
+              },
+              "no_ripple_peer": {
+                "type": "boolean"
+              },
+              "freeze": {
+                "type": "boolean"
+              },
+              "freeze_peer": {
+                "type": "boolean"
+              },
+              "authorized": {
+                "type": "boolean"
+              },
+              "peer_authorized": {
+                "type": "boolean"
+              },
+              "role": {
+                "type": "string",
+                "enum": ["issuer", "holder"]
+              },
+              "headroom": {
+                "type": ["string", "null"]
+              },
+              "deep_freeze": {
+                "type": "boolean"
+              },
+              "deep_freeze_peer": {
+                "type": "boolean"
+              },
+              "quality_in_multiplier": {
+                "type": "string"
+              },
+              "quality_out_multiplier": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "peer",
+              "currency",
+              "balance",
+              "line_limit",
+              "peer_line_limit",
+              "no_ripple",
+              "no_ripple_peer",
+              "freeze",
+              "freeze_peer",
+              "authorized",
+              "peer_authorized",
+              "role",
+              "headroom",
+              "deep_freeze",
+              "deep_freeze_peer",
+              "quality_in_multiplier",
+              "quality_out_multiplier"
+            ]
+          }
+        },
+        "marker": {
+          "type": ["string", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["address", "limit", "peer", "lines", "marker", "meta"]
+    },
+    "AccountTransactionsResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "hash": {
+                "type": ["string", "null"]
+              },
+              "ledger_index": {
+                "type": ["integer", "null"]
+              },
+              "close_time": {
+                "type": ["string", "null"],
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              "type": {
+                "type": ["string", "null"]
+              },
+              "result": {
+                "type": ["string", "null"]
+              },
+              "counterparty": {
+                "type": ["string", "null"]
+              },
+              "delivered": {
+                "type": ["object", "null"],
+                "properties": {
+                  "asset": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": ["string", "null"]
+                  },
+                  "value_atomic": {
+                    "type": "string"
+                  },
+                  "currency_ascii": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["asset", "value"]
+              },
+              "delivered_unavailable": {
+                "type": "boolean"
+              },
+              "direction": {
+                "type": "string",
+                "enum": ["out", "in", "other"]
+              },
+              "fee_xrp": {
+                "type": ["string", "null"]
+              },
+              "partial_payment": {
+                "type": "boolean"
+              },
+              "destination_tag": {
+                "type": ["integer", "null"]
+              },
+              "source_tag": {
+                "type": ["integer", "null"]
+              },
+              "invoice_id": {
+                "type": ["string", "null"]
+              },
+              "balance_changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "asset": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": ["string", "null"]
+                    },
+                    "value_atomic": {
+                      "type": "string"
+                    },
+                    "currency_ascii": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["asset", "value"]
+                }
+              }
+            },
+            "required": [
+              "hash",
+              "ledger_index",
+              "close_time",
+              "type",
+              "result",
+              "counterparty",
+              "delivered",
+              "delivered_unavailable",
+              "direction",
+              "fee_xrp",
+              "partial_payment",
+              "destination_tag",
+              "source_tag",
+              "invoice_id",
+              "balance_changes"
+            ]
+          }
+        },
+        "marker": {
+          "type": ["string", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["address", "limit", "transactions", "marker", "meta"]
+    },
+    "TokenResponse": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "type": "string"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "amm_id": {
+          "type": ["string", "null"]
+        },
+        "vault_id": {
+          "type": ["string", "null"]
+        },
+        "loan_broker_id": {
+          "type": ["string", "null"]
+        },
+        "currency": {
+          "type": "string"
+        },
+        "currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "flags": {
+          "type": "object",
+          "properties": {
+            "require_dest_tag": {
+              "type": "boolean"
+            },
+            "deposit_auth": {
+              "type": "boolean"
+            },
+            "disallow_xrp": {
+              "type": "boolean"
+            },
+            "disallow_incoming": {
+              "type": "object",
+              "properties": {
+                "check": {
+                  "type": "boolean"
+                },
+                "nftoken_offer": {
+                  "type": "boolean"
+                },
+                "paychan": {
+                  "type": "boolean"
+                },
+                "trustline": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["check", "nftoken_offer", "paychan", "trustline"]
+            },
+            "require_auth": {
+              "type": "boolean"
+            },
+            "default_ripple": {
+              "type": "boolean"
+            },
+            "global_freeze": {
+              "type": "boolean"
+            },
+            "no_freeze": {
+              "type": "boolean"
+            },
+            "allow_clawback": {
+              "type": "boolean"
+            },
+            "disable_master": {
+              "type": "boolean"
+            },
+            "allow_trustline_locking": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "require_dest_tag",
+            "deposit_auth",
+            "disallow_xrp",
+            "disallow_incoming",
+            "require_auth",
+            "default_ripple",
+            "global_freeze",
+            "no_freeze",
+            "allow_clawback",
+            "disable_master",
+            "allow_trustline_locking"
+          ]
+        },
+        "tick_size": {
+          "type": ["integer", "null"]
+        },
+        "blackholed": {
+          "type": "boolean"
+        },
+        "domain": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_pct": {
+          "type": "string"
+        },
+        "obligations": {
+          "type": ["string", "null"]
+        },
+        "frozen_obligations": {
+          "type": ["string", "null"]
+        },
+        "locked_obligations": {
+          "type": ["string", "null"]
+        },
+        "obligations_status": {
+          "type": "string",
+          "enum": ["ok", "unavailable"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "asset",
+        "issuer",
+        "amm_id",
+        "vault_id",
+        "loan_broker_id",
+        "currency",
+        "flags",
+        "tick_size",
+        "blackholed",
+        "domain",
+        "transfer_fee_pct",
+        "obligations",
+        "frozen_obligations",
+        "locked_obligations",
+        "obligations_status",
+        "meta"
+      ]
+    },
+    "PaymentReadinessResponse": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["ready", "not_ready", "unknown"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "source_not_found",
+              "insufficient_xrp_balance",
+              "source_line_missing",
+              "insufficient_token_balance",
+              "source_line_frozen",
+              "destination_not_found",
+              "amount_below_destination_reserve",
+              "destination_tag_required",
+              "deposit_not_authorized",
+              "credentials_invalid",
+              "destination_line_missing",
+              "destination_line_limit_exceeded",
+              "destination_line_frozen",
+              "destination_line_unauthorized",
+              "issuer_not_found",
+              "issuer_global_freeze",
+              "issuer_rippling_disabled",
+              "destination_is_pseudo_account",
+              "mpt_issuance_not_found",
+              "source_mpt_missing",
+              "destination_mpt_missing",
+              "source_mpt_unauthorized",
+              "destination_mpt_unauthorized",
+              "mpt_locked",
+              "mpt_transfer_disabled",
+              "mpt_max_amount_exceeded"
+            ]
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "destination_will_be_created",
+              "transfer_fee",
+              "high_fee",
+              "network_degraded",
+              "credentials_unchecked"
+            ]
+          }
+        },
+        "checks_failed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "source_account",
+              "destination_account",
+              "deposit_authorized",
+              "source_line",
+              "destination_line",
+              "issuer",
+              "mpt_issuance",
+              "source_mpt",
+              "destination_mpt",
+              "fee",
+              "network_health"
+            ]
+          }
+        },
+        "spendable_xrp": {
+          "type": ["string", "null"]
+        },
+        "reserve_base_xrp": {
+          "type": ["string", "null"]
+        },
+        "reserve_inc_xrp": {
+          "type": ["string", "null"]
+        },
+        "source_owner_count": {
+          "type": ["integer", "null"]
+        },
+        "fee_drops": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_pct": {
+          "type": ["string", "null"]
+        },
+        "source_balance": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["asset", "value"]
+        },
+        "required_source_balance": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["asset", "value"]
+        },
+        "max_sendable": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["asset", "value"]
+        },
+        "source": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "asset_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "amount": {
+          "type": ["string", "null"]
+        },
+        "destination_tag": {
+          "type": ["integer", "null"]
+        },
+        "credentials": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaNullableLedger"
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons",
+        "warnings",
+        "checks_failed",
+        "spendable_xrp",
+        "reserve_base_xrp",
+        "reserve_inc_xrp",
+        "source_owner_count",
+        "fee_drops",
+        "transfer_fee_pct",
+        "source_balance",
+        "required_source_balance",
+        "max_sendable",
+        "source",
+        "destination",
+        "asset",
+        "amount",
+        "destination_tag",
+        "credentials",
+        "meta"
+      ]
+    },
+    "PathsResponse": {
+      "type": "object",
+      "properties": {
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_amount": {
+                "type": "object",
+                "properties": {
+                  "asset": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": ["string", "null"]
+                  },
+                  "value_atomic": {
+                    "type": "string"
+                  },
+                  "currency_ascii": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["asset", "value"]
+              },
+              "source_any_issuer": {
+                "type": "boolean"
+              },
+              "paths_count": {
+                "type": "integer"
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "string"
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "currency_ascii": {
+                        "type": ["string", "null"]
+                      },
+                      "issuer": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "effective_price": {
+                "type": "string"
+              },
+              "cheapest": {
+                "type": "boolean"
+              },
+              "suggested_send_max": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_amount",
+              "source_any_issuer",
+              "paths_count",
+              "paths",
+              "effective_price",
+              "cheapest",
+              "suggested_send_max"
+            ]
+          }
+        },
+        "paths_may_be_non_optimal": {
+          "type": "boolean",
+          "enum": [true]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["destination_not_found"]
+          }
+        },
+        "source": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "asset_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "amount": {
+          "type": "string"
+        },
+        "send_max_asset": {
+          "type": ["string", "null"]
+        },
+        "send_max_asset_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "send_max": {
+          "type": ["string", "null"]
+        },
+        "source_assets": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaNullableLedger"
+        }
+      },
+      "required": [
+        "alternatives",
+        "paths_may_be_non_optimal",
+        "warnings",
+        "source",
+        "destination",
+        "asset",
+        "amount",
+        "send_max_asset",
+        "send_max",
+        "source_assets",
+        "meta"
+      ]
+    },
+    "MptIssuanceResponse": {
+      "type": "object",
+      "properties": {
+        "mpt_issuance_id": {
+          "type": "string"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "asset_scale": {
+          "type": "integer"
+        },
+        "maximum_amount": {
+          "type": ["string", "null"]
+        },
+        "maximum_amount_atomic": {
+          "type": ["string", "null"]
+        },
+        "outstanding_amount": {
+          "type": "string"
+        },
+        "outstanding_amount_atomic": {
+          "type": "string"
+        },
+        "confidential_outstanding_amount": {
+          "type": "string"
+        },
+        "confidential_outstanding_amount_atomic": {
+          "type": "string"
+        },
+        "locked_amount": {
+          "type": ["string", "null"]
+        },
+        "locked_amount_atomic": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_pct": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "object",
+          "properties": {
+            "locked": {
+              "type": "boolean"
+            },
+            "can_lock": {
+              "type": "boolean"
+            },
+            "require_auth": {
+              "type": "boolean"
+            },
+            "can_escrow": {
+              "type": "boolean"
+            },
+            "can_trade": {
+              "type": "boolean"
+            },
+            "can_transfer": {
+              "type": "boolean"
+            },
+            "can_clawback": {
+              "type": "boolean"
+            },
+            "can_hold_confidential_balance": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "locked",
+            "can_lock",
+            "require_auth",
+            "can_escrow",
+            "can_trade",
+            "can_transfer",
+            "can_clawback",
+            "can_hold_confidential_balance"
+          ]
+        },
+        "immutable_flags": {
+          "type": "object",
+          "properties": {
+            "can_lock": {
+              "type": "boolean"
+            },
+            "require_auth": {
+              "type": "boolean"
+            },
+            "can_escrow": {
+              "type": "boolean"
+            },
+            "can_trade": {
+              "type": "boolean"
+            },
+            "can_transfer": {
+              "type": "boolean"
+            },
+            "can_clawback": {
+              "type": "boolean"
+            },
+            "can_hold_confidential_balance": {
+              "type": "boolean"
+            },
+            "metadata": {
+              "type": "boolean"
+            },
+            "transfer_fee": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "can_lock",
+            "require_auth",
+            "can_escrow",
+            "can_trade",
+            "can_transfer",
+            "can_clawback",
+            "can_hold_confidential_balance",
+            "metadata",
+            "transfer_fee"
+          ]
+        },
+        "utilization_ratio": {
+          "type": ["string", "null"]
+        },
+        "headroom": {
+          "type": "string"
+        },
+        "headroom_atomic": {
+          "type": "string"
+        },
+        "transferable": {
+          "type": "boolean"
+        },
+        "metadata_present": {
+          "type": "boolean"
+        },
+        "issuer_encryption_key_present": {
+          "type": "boolean"
+        },
+        "auditor_encryption_key_present": {
+          "type": "boolean"
+        },
+        "domain_id": {
+          "type": ["string", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "mpt_issuance_id",
+        "issuer",
+        "asset_scale",
+        "maximum_amount",
+        "maximum_amount_atomic",
+        "outstanding_amount",
+        "outstanding_amount_atomic",
+        "confidential_outstanding_amount",
+        "confidential_outstanding_amount_atomic",
+        "locked_amount",
+        "locked_amount_atomic",
+        "transfer_fee_pct",
+        "flags",
+        "immutable_flags",
+        "utilization_ratio",
+        "headroom",
+        "headroom_atomic",
+        "transferable",
+        "metadata_present",
+        "issuer_encryption_key_present",
+        "auditor_encryption_key_present",
+        "domain_id",
+        "meta"
+      ]
+    },
+    "XrplAddressKindResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["not_found", "amm", "vault", "loan_broker", "account"]
+        },
+        "amm_id": {
+          "type": ["string", "null"]
+        },
+        "vault_id": {
+          "type": ["string", "null"]
+        },
+        "loan_broker_id": {
+          "type": ["string", "null"]
+        },
+        "flags": {
+          "type": ["object", "null"],
+          "properties": {
+            "require_dest_tag": {
+              "type": "boolean"
+            },
+            "deposit_auth": {
+              "type": "boolean"
+            },
+            "disallow_xrp": {
+              "type": "boolean"
+            },
+            "disallow_incoming": {
+              "type": "object",
+              "properties": {
+                "check": {
+                  "type": "boolean"
+                },
+                "nftoken_offer": {
+                  "type": "boolean"
+                },
+                "paychan": {
+                  "type": "boolean"
+                },
+                "trustline": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["check", "nftoken_offer", "paychan", "trustline"]
+            },
+            "require_auth": {
+              "type": "boolean"
+            },
+            "default_ripple": {
+              "type": "boolean"
+            },
+            "global_freeze": {
+              "type": "boolean"
+            },
+            "no_freeze": {
+              "type": "boolean"
+            },
+            "allow_clawback": {
+              "type": "boolean"
+            },
+            "disable_master": {
+              "type": "boolean"
+            },
+            "allow_trustline_locking": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "require_dest_tag",
+            "deposit_auth",
+            "disallow_xrp",
+            "disallow_incoming",
+            "require_auth",
+            "default_ripple",
+            "global_freeze",
+            "no_freeze",
+            "allow_clawback",
+            "disable_master",
+            "allow_trustline_locking"
+          ]
+        },
+        "regular_key": {
+          "type": ["string", "null"]
+        },
+        "signer_list_set": {
+          "type": ["boolean", "null"]
+        },
+        "blackholed": {
+          "type": ["boolean", "null"]
+        },
+        "payment_hints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "destination_tag_required",
+              "deposit_preauth_required",
+              "xrp_not_wanted",
+              "pseudo_account_rejects_payments",
+              "blackholed_account"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "address",
+        "kind",
+        "amm_id",
+        "vault_id",
+        "loan_broker_id",
+        "flags",
+        "regular_key",
+        "signer_list_set",
+        "blackholed",
+        "payment_hints",
+        "meta"
+      ]
+    },
+    "XrplStablecoinResponse": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "type": "string"
+        },
+        "asset_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "canonical": {
+          "type": "boolean"
+        },
+        "registry_entry": {
+          "type": ["object", "null"],
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "peg": {
+              "type": "string",
+              "enum": ["USD", "EUR"]
+            },
+            "issuer_name": {
+              "type": "string"
+            },
+            "source_url": {
+              "type": "string"
+            }
+          },
+          "required": ["symbol", "peg", "issuer_name", "source_url"]
+        },
+        "posture": {
+          "type": ["object", "null"],
+          "properties": {
+            "global_freeze": {
+              "type": "boolean"
+            },
+            "allow_clawback": {
+              "type": "boolean"
+            },
+            "require_auth": {
+              "type": "boolean"
+            },
+            "no_freeze": {
+              "type": "boolean"
+            },
+            "transfer_fee_pct": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "global_freeze",
+            "allow_clawback",
+            "require_auth",
+            "no_freeze",
+            "transfer_fee_pct"
+          ]
+        },
+        "issuer_key_control": {
+          "type": ["object", "null"],
+          "properties": {
+            "disable_master": {
+              "type": "boolean"
+            },
+            "regular_key": {
+              "type": ["string", "null"]
+            },
+            "signer_list_set": {
+              "type": "boolean"
+            }
+          },
+          "required": ["disable_master", "regular_key", "signer_list_set"]
+        },
+        "posture_matches_registry": {
+          "type": ["boolean", "null"]
+        },
+        "posture_differences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "snapshot_date": {
+          "type": ["string", "null"]
+        },
+        "impersonation_risk": {
+          "type": "boolean"
+        },
+        "canonical_issuer": {
+          "type": ["string", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "asset",
+        "canonical",
+        "registry_entry",
+        "posture",
+        "issuer_key_control",
+        "posture_matches_registry",
+        "posture_differences",
+        "snapshot_date",
+        "impersonation_risk",
+        "canonical_issuer",
+        "meta"
+      ]
+    },
+    "XrplPaymentVerifyResponse": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "not_found",
+            "not_found_recent",
+            "beyond_history",
+            "not_final",
+            "not_a_payment",
+            "failed",
+            "wrong_recipient",
+            "wrong_sender",
+            "wrong_destination_tag",
+            "unverifiable",
+            "wrong_asset",
+            "underpaid",
+            "paid"
+          ]
+        },
+        "failure_code": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9_]{1,40}$"
+        },
+        "expected": {
+          "type": "object",
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["asset", "value"]
+        },
+        "delivered": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["asset", "value"]
+        },
+        "excess": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["asset", "value"]
+        },
+        "sender": {
+          "type": ["string", "null"]
+        },
+        "partial_payment": {
+          "type": ["boolean", "null"]
+        },
+        "transaction_destination_tag": {
+          "type": ["integer", "null"]
+        },
+        "invoice_id": {
+          "type": ["string", "null"]
+        },
+        "ledger_index": {
+          "type": ["integer", "null"]
+        },
+        "settled_at": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "valuation": {
+          "type": ["object", "null"],
+          "properties": {
+            "value_usd": {
+              "type": "string"
+            },
+            "value_eur": {
+              "type": "string"
+            },
+            "usd_per_eur": {
+              "type": "string"
+            },
+            "fx_rate_date": {
+              "type": "string"
+            },
+            "flag": {
+              "type": "string",
+              "enum": ["assumed_parity", "eur_parity"]
+            },
+            "data_source": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value_usd",
+            "value_eur",
+            "usd_per_eur",
+            "fx_rate_date",
+            "flag",
+            "data_source",
+            "note"
+          ]
+        },
+        "hash": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "destination_tag": {
+          "type": ["integer", "null"]
+        },
+        "source": {
+          "type": ["string", "null"]
+        },
+        "last_ledger_sequence": {
+          "type": ["integer", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/MetaNullableLedger"
+        }
+      },
+      "required": [
+        "verdict",
+        "failure_code",
+        "expected",
+        "delivered",
+        "excess",
+        "sender",
+        "partial_payment",
+        "transaction_destination_tag",
+        "invoice_id",
+        "ledger_index",
+        "settled_at",
+        "valuation",
+        "hash",
+        "destination",
+        "destination_tag",
+        "source",
+        "last_ledger_sequence",
+        "meta"
+      ]
+    },
+    "XrplX402PreflightResponse": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["ok", "warn", "block"]
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readiness": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": ["ready", "not_ready", "unknown"]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "source_not_found",
+                  "insufficient_xrp_balance",
+                  "source_line_missing",
+                  "insufficient_token_balance",
+                  "source_line_frozen",
+                  "destination_not_found",
+                  "amount_below_destination_reserve",
+                  "destination_tag_required",
+                  "deposit_not_authorized",
+                  "credentials_invalid",
+                  "destination_line_missing",
+                  "destination_line_limit_exceeded",
+                  "destination_line_frozen",
+                  "destination_line_unauthorized",
+                  "issuer_not_found",
+                  "issuer_global_freeze",
+                  "issuer_rippling_disabled",
+                  "destination_is_pseudo_account",
+                  "mpt_issuance_not_found",
+                  "source_mpt_missing",
+                  "destination_mpt_missing",
+                  "source_mpt_unauthorized",
+                  "destination_mpt_unauthorized",
+                  "mpt_locked",
+                  "mpt_transfer_disabled",
+                  "mpt_max_amount_exceeded"
+                ]
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "destination_will_be_created",
+                  "transfer_fee",
+                  "high_fee",
+                  "network_degraded",
+                  "credentials_unchecked"
+                ]
+              }
+            },
+            "checks_failed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "source_account",
+                  "destination_account",
+                  "deposit_authorized",
+                  "source_line",
+                  "destination_line",
+                  "issuer",
+                  "mpt_issuance",
+                  "source_mpt",
+                  "destination_mpt",
+                  "fee",
+                  "network_health"
+                ]
+              }
+            },
+            "spendable_xrp": {
+              "type": ["string", "null"]
+            },
+            "reserve_base_xrp": {
+              "type": ["string", "null"]
+            },
+            "reserve_inc_xrp": {
+              "type": ["string", "null"]
+            },
+            "source_owner_count": {
+              "type": ["integer", "null"]
+            },
+            "fee_drops": {
+              "type": ["string", "null"]
+            },
+            "transfer_fee_pct": {
+              "type": ["string", "null"]
+            },
+            "source_balance": {
+              "type": ["object", "null"],
+              "properties": {
+                "asset": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": ["string", "null"]
+                },
+                "value_atomic": {
+                  "type": "string"
+                },
+                "currency_ascii": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["asset", "value"]
+            },
+            "required_source_balance": {
+              "type": ["object", "null"],
+              "properties": {
+                "asset": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": ["string", "null"]
+                },
+                "value_atomic": {
+                  "type": "string"
+                },
+                "currency_ascii": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["asset", "value"]
+            },
+            "max_sendable": {
+              "type": ["object", "null"],
+              "properties": {
+                "asset": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": ["string", "null"]
+                },
+                "value_atomic": {
+                  "type": "string"
+                },
+                "currency_ascii": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["asset", "value"]
+            },
+            "source": {
+              "type": "string"
+            },
+            "destination": {
+              "type": "string"
+            },
+            "asset": {
+              "type": "string"
+            },
+            "asset_currency_ascii": {
+              "type": ["string", "null"]
+            },
+            "amount": {
+              "type": ["string", "null"]
+            },
+            "destination_tag": {
+              "type": ["integer", "null"]
+            },
+            "credentials": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "verdict",
+            "reasons",
+            "warnings",
+            "checks_failed",
+            "spendable_xrp",
+            "reserve_base_xrp",
+            "reserve_inc_xrp",
+            "source_owner_count",
+            "fee_drops",
+            "transfer_fee_pct",
+            "source_balance",
+            "required_source_balance",
+            "max_sendable",
+            "source",
+            "destination",
+            "asset",
+            "amount",
+            "destination_tag",
+            "credentials"
+          ]
+        },
+        "meta": {
+          "$ref": "#/components/MetaNullableLedger"
+        }
+      },
+      "required": ["verdict", "blockers", "warnings", "readiness", "meta"]
+    },
+    "XrplDomainEligibilityResponse": {
+      "type": "object",
+      "properties": {
+        "domain_id": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "permissioned_domain": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string"
+            },
+            "accepted_credentials": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "issuer": {
+                    "type": "string"
+                  },
+                  "credential_type": {
+                    "type": "string"
+                  },
+                  "credential_type_ascii": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["issuer", "credential_type", "credential_type_ascii"]
+              }
+            }
+          },
+          "required": ["owner", "accepted_credentials"]
+        },
+        "dex_verdict": {
+          "type": "string",
+          "enum": ["eligible", "not_eligible", "unknown"]
+        },
+        "dex_membership": {
+          "type": ["string", "null"],
+          "enum": ["owner", "credential", null]
+        },
+        "credential_verdict": {
+          "type": "string",
+          "enum": ["eligible", "not_eligible", "unknown"]
+        },
+        "matched_credential": {
+          "type": ["object", "null"],
+          "properties": {
+            "issuer": {
+              "type": "string"
+            },
+            "credential_type": {
+              "type": "string"
+            },
+            "credential_type_ascii": {
+              "type": ["string", "null"]
+            },
+            "credential_id": {
+              "type": "string"
+            },
+            "expires_at": {
+              "type": ["string", "null"],
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "uri": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": [
+            "issuer",
+            "credential_type",
+            "credential_type_ascii",
+            "credential_id",
+            "expires_at",
+            "uri"
+          ]
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "issuer": {
+                "type": "string"
+              },
+              "credential_type": {
+                "type": "string"
+              },
+              "credential_type_ascii": {
+                "type": ["string", "null"]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["missing", "not_accepted", "expired", "valid", "unknown"]
+              },
+              "credential_id": {
+                "type": ["string", "null"]
+              },
+              "expires_at": {
+                "type": ["string", "null"],
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              "uri": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": [
+              "issuer",
+              "credential_type",
+              "credential_type_ascii",
+              "status",
+              "credential_id",
+              "expires_at",
+              "uri"
+            ]
+          }
+        },
+        "checks_failed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "domain_id",
+        "account",
+        "permissioned_domain",
+        "dex_verdict",
+        "dex_membership",
+        "credential_verdict",
+        "matched_credential",
+        "credentials",
+        "checks_failed",
+        "meta"
+      ]
+    },
+    "XrplAccountOffersResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer"
+              },
+              "sells": {
+                "type": "object",
+                "properties": {
+                  "asset": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": ["string", "null"]
+                  },
+                  "value_atomic": {
+                    "type": "string"
+                  },
+                  "currency_ascii": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["asset", "value"]
+              },
+              "buys": {
+                "type": "object",
+                "properties": {
+                  "asset": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": ["string", "null"]
+                  },
+                  "value_atomic": {
+                    "type": "string"
+                  },
+                  "currency_ascii": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["asset", "value"]
+              },
+              "price": {
+                "type": ["string", "null"]
+              },
+              "funded_ratio": {
+                "type": ["string", "null"]
+              },
+              "expires_at": {
+                "type": ["string", "null"],
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              "expired": {
+                "type": ["boolean", "null"]
+              },
+              "passive": {
+                "type": "boolean"
+              },
+              "sell": {
+                "type": "boolean"
+              },
+              "hybrid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "seq",
+              "sells",
+              "buys",
+              "price",
+              "funded_ratio",
+              "expires_at",
+              "expired",
+              "passive",
+              "sell",
+              "hybrid"
+            ]
+          }
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "offer_count": {
+              "type": "integer"
+            },
+            "unfunded": {
+              "type": "integer"
+            }
+          },
+          "required": ["offer_count", "unfunded"]
+        },
+        "marker": {
+          "type": ["string", "null"]
+        },
+        "checks_failed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["address", "limit", "offers", "totals", "marker", "checks_failed", "meta"]
+    },
+    "XrplAccountCommitmentsResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "escrows": {
+          "type": "object",
+          "properties": {
+            "out": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "asset_totals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "asset": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": ["string", "null"]
+                      },
+                      "value_atomic": {
+                        "type": "string"
+                      },
+                      "currency_ascii": {
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": ["asset", "value"]
+                  }
+                },
+                "next_release_at": {
+                  "type": ["string", "null"],
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                },
+                "finishable_now": {
+                  "type": ["integer", "null"]
+                },
+                "cancelable_now": {
+                  "type": ["integer", "null"]
+                }
+              },
+              "required": [
+                "count",
+                "asset_totals",
+                "next_release_at",
+                "finishable_now",
+                "cancelable_now"
+              ]
+            },
+            "in": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "asset_totals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "asset": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": ["string", "null"]
+                      },
+                      "value_atomic": {
+                        "type": "string"
+                      },
+                      "currency_ascii": {
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": ["asset", "value"]
+                  }
+                },
+                "next_release_at": {
+                  "type": ["string", "null"],
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                },
+                "finishable_now": {
+                  "type": ["integer", "null"]
+                },
+                "cancelable_now": {
+                  "type": ["integer", "null"]
+                }
+              },
+              "required": [
+                "count",
+                "asset_totals",
+                "next_release_at",
+                "finishable_now",
+                "cancelable_now"
+              ]
+            }
+          },
+          "required": ["out", "in"]
+        },
+        "payment_channels": {
+          "type": "object",
+          "properties": {
+            "out": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "remaining_xrp": {
+                  "type": "string"
+                },
+                "closing_within_24h": {
+                  "type": ["integer", "null"]
+                }
+              },
+              "required": ["count", "remaining_xrp", "closing_within_24h"]
+            },
+            "in": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "remaining_xrp": {
+                  "type": "string"
+                },
+                "closing_within_24h": {
+                  "type": ["integer", "null"]
+                }
+              },
+              "required": ["count", "remaining_xrp", "closing_within_24h"]
+            }
+          },
+          "required": ["out", "in"]
+        },
+        "checks": {
+          "type": "object",
+          "properties": {
+            "out": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "asset_totals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "asset": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": ["string", "null"]
+                      },
+                      "value_atomic": {
+                        "type": "string"
+                      },
+                      "currency_ascii": {
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": ["asset", "value"]
+                  }
+                },
+                "expiring_within_24h": {
+                  "type": ["integer", "null"]
+                },
+                "expired_count": {
+                  "type": ["integer", "null"]
+                }
+              },
+              "required": ["count", "asset_totals", "expiring_within_24h", "expired_count"]
+            },
+            "in": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer"
+                },
+                "asset_totals": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "asset": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": ["string", "null"]
+                      },
+                      "value_atomic": {
+                        "type": "string"
+                      },
+                      "currency_ascii": {
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": ["asset", "value"]
+                  }
+                },
+                "expiring_within_24h": {
+                  "type": ["integer", "null"]
+                },
+                "expired_count": {
+                  "type": ["integer", "null"]
+                }
+              },
+              "required": ["count", "asset_totals", "expiring_within_24h", "expired_count"]
+            }
+          },
+          "required": ["out", "in"]
+        },
+        "deposit_preauths": {
+          "type": "object",
+          "properties": {
+            "by_account": {
+              "type": "integer"
+            },
+            "by_credentials": {
+              "type": "integer"
+            }
+          },
+          "required": ["by_account", "by_credentials"]
+        },
+        "tickets": {
+          "type": ["integer", "null"]
+        },
+        "owner_reserve_xrp": {
+          "type": ["string", "null"]
+        },
+        "deletion_blockers": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer"
+            },
+            "by_type": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "lower_bound": {
+              "type": "boolean"
+            }
+          },
+          "required": ["total", "by_type", "lower_bound"]
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "checks_failed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "address",
+        "escrows",
+        "payment_channels",
+        "checks",
+        "deposit_preauths",
+        "tickets",
+        "owner_reserve_xrp",
+        "deletion_blockers",
+        "truncated",
+        "checks_failed",
+        "meta"
+      ]
+    },
+    "XrplMetricsPressureResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "base_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "best_bid": {
+          "type": ["string", "null"]
+        },
+        "best_ask": {
+          "type": ["string", "null"]
+        },
+        "mid": {
+          "type": ["string", "null"]
+        },
+        "spread_bps": {
+          "type": ["string", "null"]
+        },
+        "bands": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "half_width_bps": {
+                "type": "string"
+              },
+              "bid_depth": {
+                "type": "string"
+              },
+              "ask_depth": {
+                "type": "string"
+              },
+              "imbalance_ratio": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["half_width_bps", "bid_depth", "ask_depth", "imbalance_ratio"]
+          }
+        },
+        "score": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "band": {
+          "type": ["string", "null"],
+          "enum": ["sell_pressure", "balanced", "buy_pressure", null]
+        },
+        "baseline": {
+          "type": ["object", "null"],
+          "properties": {
+            "window": {
+              "type": "string",
+              "enum": ["7d"]
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "figure": {
+                    "type": "string",
+                    "enum": [
+                      "spread_bps",
+                      "depth_bid_10",
+                      "depth_ask_10",
+                      "depth_bid_50",
+                      "depth_ask_50",
+                      "depth_bid_100",
+                      "depth_ask_100"
+                    ]
+                  },
+                  "points": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gaps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median": {
+                    "type": ["string", "null"]
+                  },
+                  "mean": {
+                    "type": ["string", "null"]
+                  },
+                  "stddev": {
+                    "type": ["string", "null"]
+                  },
+                  "live": {
+                    "type": ["string", "null"]
+                  },
+                  "zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "robust_zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "truncated_points": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "figure",
+                  "points",
+                  "gaps",
+                  "median",
+                  "mean",
+                  "stddev",
+                  "live",
+                  "zscore",
+                  "robust_zscore",
+                  "truncated_points"
+                ]
+              }
+            }
+          },
+          "required": ["window", "figures"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "one_sided_book",
+              "no_depth_within_band",
+              "warming_up",
+              "not_tracked",
+              "baseline_unavailable"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "base",
+        "quote",
+        "best_bid",
+        "best_ask",
+        "mid",
+        "spread_bps",
+        "bands",
+        "score",
+        "band",
+        "baseline",
+        "reasons",
+        "meta"
+      ]
+    },
+    "XrplMetricsPegResponse": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "type": "string"
+        },
+        "asset_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "against": {
+          "type": "string"
+        },
+        "against_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "expected_price": {
+          "type": ["string", "null"]
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "route": {
+                "type": "string",
+                "enum": ["clob_direct", "amm_direct", "via_xrp"]
+              },
+              "observed_price": {
+                "type": "string"
+              },
+              "deviation_bps": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["route", "observed_price", "deviation_bps"]
+          }
+        },
+        "deviation_bps": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["on_peg", "drifting", "off_peg", "unknown"]
+        },
+        "bid_depth_at_peg_50": {
+          "type": ["string", "null"]
+        },
+        "ask_depth_at_peg_50": {
+          "type": ["string", "null"]
+        },
+        "depth_at_peg_50": {
+          "type": ["string", "null"]
+        },
+        "reference_rate": {
+          "type": ["object", "null"],
+          "properties": {
+            "rate_date": {
+              "type": "string"
+            },
+            "usd_per_eur": {
+              "type": "string"
+            },
+            "age_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data_source": {
+              "type": "string"
+            }
+          },
+          "required": ["rate_date", "usd_per_eur", "age_days", "data_source"]
+        },
+        "baseline": {
+          "type": ["object", "null"],
+          "properties": {
+            "window": {
+              "type": "string",
+              "enum": ["7d"]
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "figure": {
+                    "type": "string",
+                    "enum": [
+                      "spread_bps",
+                      "depth_bid_10",
+                      "depth_ask_10",
+                      "depth_bid_50",
+                      "depth_ask_50",
+                      "depth_bid_100",
+                      "depth_ask_100"
+                    ]
+                  },
+                  "points": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gaps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median": {
+                    "type": ["string", "null"]
+                  },
+                  "mean": {
+                    "type": ["string", "null"]
+                  },
+                  "stddev": {
+                    "type": ["string", "null"]
+                  },
+                  "live": {
+                    "type": ["string", "null"]
+                  },
+                  "zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "robust_zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "truncated_points": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "figure",
+                  "points",
+                  "gaps",
+                  "median",
+                  "mean",
+                  "stddev",
+                  "live",
+                  "zscore",
+                  "robust_zscore",
+                  "truncated_points"
+                ]
+              }
+            }
+          },
+          "required": ["window", "figures"]
+        },
+        "time_in_band": {
+          "type": ["object", "null"],
+          "properties": {
+            "window": {
+              "type": "string",
+              "enum": ["7d"]
+            },
+            "points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gaps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "on_peg_ratio": {
+              "type": "string"
+            },
+            "drifting_ratio": {
+              "type": "string"
+            },
+            "off_peg_ratio": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "window",
+            "points",
+            "gaps",
+            "on_peg_ratio",
+            "drifting_ratio",
+            "off_peg_ratio"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["warming_up", "not_tracked", "baseline_unavailable"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "asset",
+        "against",
+        "expected_price",
+        "routes",
+        "deviation_bps",
+        "status",
+        "bid_depth_at_peg_50",
+        "ask_depth_at_peg_50",
+        "depth_at_peg_50",
+        "reference_rate",
+        "baseline",
+        "reasons",
+        "meta"
+      ]
+    },
+    "XrplMetricsFxBasisResponse": {
+      "type": "object",
+      "properties": {
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "usd_asset": {
+                "type": "string"
+              },
+              "usd_asset_currency_ascii": {
+                "type": ["string", "null"]
+              },
+              "implied_usd_per_eur": {
+                "type": ["string", "null"]
+              },
+              "routes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "route": {
+                      "type": "string",
+                      "enum": ["clob_direct", "amm_direct", "via_xrp"]
+                    },
+                    "observed_price": {
+                      "type": "string"
+                    },
+                    "deviation_bps": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["route", "observed_price", "deviation_bps"]
+                }
+              },
+              "basis_bps": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["usd_asset", "implied_usd_per_eur", "routes", "basis_bps"]
+          }
+        },
+        "usd_leg_spread_bps": {
+          "type": ["string", "null"]
+        },
+        "reference_rate": {
+          "type": ["object", "null"],
+          "properties": {
+            "rate_date": {
+              "type": "string"
+            },
+            "usd_per_eur": {
+              "type": "string"
+            },
+            "age_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data_source": {
+              "type": "string"
+            }
+          },
+          "required": ["rate_date", "usd_per_eur", "age_days", "data_source"]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["stale_reference"]
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["no_route", "reference_rate_unavailable"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["legs", "usd_leg_spread_bps", "reference_rate", "warnings", "reasons", "meta"]
+    },
+    "XrplMetricsArbitrageResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "base_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "amm_spot_price": {
+          "type": ["string", "null"]
+        },
+        "trading_fee_pct": {
+          "type": ["string", "null"]
+        },
+        "amm_to_clob": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["open", "no_opportunity"]
+            },
+            "best_bid": {
+              "type": ["string", "null"]
+            },
+            "gap_bps": {
+              "type": ["string", "null"]
+            },
+            "executable_base": {
+              "type": "string"
+            },
+            "net_quote_profit": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["status", "best_bid", "gap_bps", "executable_base", "net_quote_profit"]
+        },
+        "clob_to_amm": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["open", "no_opportunity"]
+            },
+            "best_ask": {
+              "type": ["string", "null"]
+            },
+            "gap_bps": {
+              "type": ["string", "null"]
+            },
+            "executable_base": {
+              "type": "string"
+            },
+            "net_quote_profit": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["status", "best_ask", "gap_bps", "executable_base", "net_quote_profit"]
+        },
+        "triangles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "input_asset": {
+                      "type": "string"
+                    },
+                    "input_asset_currency_ascii": {
+                      "type": ["string", "null"]
+                    },
+                    "output_asset": {
+                      "type": "string"
+                    },
+                    "output_asset_currency_ascii": {
+                      "type": ["string", "null"]
+                    },
+                    "price_after_fees": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["input_asset", "output_asset", "price_after_fees"]
+                }
+              },
+              "gap_bps": {
+                "type": ["string", "null"]
+              },
+              "top_size_xrp": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["path", "legs", "gap_bps", "top_size_xrp"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "base",
+        "quote",
+        "amm_spot_price",
+        "trading_fee_pct",
+        "amm_to_clob",
+        "clob_to_amm",
+        "meta"
+      ]
+    },
+    "XrplMetricsLiquidityStressResponse": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "type": "string"
+        },
+        "asset_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": ["peg", "spread", "depth", "amm_gap"]
+              },
+              "input_bps": {
+                "type": ["string", "null"]
+              },
+              "input_depth": {
+                "type": ["string", "null"]
+              },
+              "input_missing": {
+                "type": "boolean"
+              },
+              "value_ratio": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "integer"
+              },
+              "contribution": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "input_bps",
+              "input_depth",
+              "input_missing",
+              "value_ratio",
+              "weight",
+              "contribution"
+            ]
+          }
+        },
+        "score": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "band": {
+          "type": ["string", "null"],
+          "enum": ["low", "elevated", "high", "severe", null]
+        },
+        "baseline": {
+          "type": ["object", "null"],
+          "properties": {
+            "window": {
+              "type": "string",
+              "enum": ["7d"]
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "figure": {
+                    "type": "string",
+                    "enum": [
+                      "spread_bps",
+                      "depth_bid_10",
+                      "depth_ask_10",
+                      "depth_bid_50",
+                      "depth_ask_50",
+                      "depth_bid_100",
+                      "depth_ask_100"
+                    ]
+                  },
+                  "points": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gaps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median": {
+                    "type": ["string", "null"]
+                  },
+                  "mean": {
+                    "type": ["string", "null"]
+                  },
+                  "stddev": {
+                    "type": ["string", "null"]
+                  },
+                  "live": {
+                    "type": ["string", "null"]
+                  },
+                  "zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "robust_zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "truncated_points": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "figure",
+                  "points",
+                  "gaps",
+                  "median",
+                  "mean",
+                  "stddev",
+                  "live",
+                  "zscore",
+                  "robust_zscore",
+                  "truncated_points"
+                ]
+              }
+            }
+          },
+          "required": ["window", "figures"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "issuer_global_freeze",
+              "no_route",
+              "warming_up",
+              "not_tracked",
+              "baseline_unavailable"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["asset", "components", "score", "band", "baseline", "reasons", "meta"]
+    },
+    "XrplMetricsAmmFlowResponse": {
+      "type": "object",
+      "properties": {
+        "asset_a": {
+          "type": "string"
+        },
+        "asset_a_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "asset_b": {
+          "type": "string"
+        },
+        "asset_b_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "window_range": {
+          "type": ["object", "null"],
+          "properties": {
+            "from_ledger": {
+              "type": "integer"
+            },
+            "to_ledger": {
+              "type": "integer"
+            },
+            "from_close_time": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "to_close_time": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "seconds": {
+              "type": "integer"
+            }
+          },
+          "required": ["from_ledger", "to_ledger", "from_close_time", "to_close_time", "seconds"]
+        },
+        "now_ledger": {
+          "type": "integer"
+        },
+        "reserves": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": ["string", "null"]
+                },
+                "now": {
+                  "type": "string"
+                },
+                "change": {
+                  "type": ["string", "null"]
+                },
+                "per_lp_token_change_pct": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["start", "now", "change", "per_lp_token_change_pct"]
+            },
+            "b": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": ["string", "null"]
+                },
+                "now": {
+                  "type": "string"
+                },
+                "change": {
+                  "type": ["string", "null"]
+                },
+                "per_lp_token_change_pct": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["start", "now", "change", "per_lp_token_change_pct"]
+            }
+          },
+          "required": ["a", "b"]
+        },
+        "lp_supply": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string"
+            },
+            "currency_ascii": {
+              "type": ["string", "null"]
+            },
+            "start": {
+              "type": ["string", "null"]
+            },
+            "now": {
+              "type": "string"
+            },
+            "change": {
+              "type": ["string", "null"]
+            },
+            "change_pct": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["currency", "currency_ascii", "start", "now", "change", "change_pct"]
+        },
+        "flows": {
+          "type": ["object", "null"],
+          "properties": {
+            "a": {
+              "type": "object",
+              "properties": {
+                "liquidity": {
+                  "type": "string"
+                },
+                "trades": {
+                  "type": "string"
+                }
+              },
+              "required": ["liquidity", "trades"]
+            },
+            "b": {
+              "type": "object",
+              "properties": {
+                "liquidity": {
+                  "type": "string"
+                },
+                "trades": {
+                  "type": "string"
+                }
+              },
+              "required": ["liquidity", "trades"]
+            }
+          },
+          "required": ["a", "b"]
+        },
+        "trading_fee_pct": {
+          "type": "string"
+        },
+        "start_trading_fee_pct": {
+          "type": ["string", "null"]
+        },
+        "drain": {
+          "type": ["object", "null"],
+          "properties": {
+            "lp_supply_change_1h_pct": {
+              "type": "string"
+            },
+            "band": {
+              "type": "string",
+              "enum": ["normal", "draining", "severe"]
+            },
+            "window_range": {
+              "type": "object",
+              "properties": {
+                "from_ledger": {
+                  "type": "integer"
+                },
+                "to_ledger": {
+                  "type": "integer"
+                },
+                "from_close_time": {
+                  "type": "string",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                },
+                "to_close_time": {
+                  "type": "string",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                },
+                "seconds": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "from_ledger",
+                "to_ledger",
+                "from_close_time",
+                "to_close_time",
+                "seconds"
+              ]
+            }
+          },
+          "required": ["lp_supply_change_1h_pct", "band", "window_range"]
+        },
+        "baseline": {
+          "type": ["object", "null"],
+          "properties": {
+            "window": {
+              "type": "string",
+              "enum": ["7d"]
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "figure": {
+                    "type": "string",
+                    "enum": ["reserve_a", "reserve_b", "lp_supply", "trading_fee_pct"]
+                  },
+                  "points": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gaps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median": {
+                    "type": ["string", "null"]
+                  },
+                  "mean": {
+                    "type": ["string", "null"]
+                  },
+                  "stddev": {
+                    "type": ["string", "null"]
+                  },
+                  "live": {
+                    "type": ["string", "null"]
+                  },
+                  "zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "robust_zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "truncated_points": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "figure",
+                  "points",
+                  "gaps",
+                  "median",
+                  "mean",
+                  "stddev",
+                  "live",
+                  "zscore",
+                  "robust_zscore",
+                  "truncated_points"
+                ]
+              }
+            }
+          },
+          "required": ["window", "figures"]
+        },
+        "yield": {
+          "type": "object",
+          "properties": {
+            "lp_token_growth_pct": {
+              "type": ["string", "null"]
+            },
+            "lp_token_growth_annualized_pct": {
+              "type": ["string", "null"]
+            },
+            "impermanent_loss_pct": {
+              "type": ["string", "null"]
+            },
+            "lp_vs_hold_pct": {
+              "type": ["string", "null"]
+            },
+            "close_time_error_ratio": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": [
+            "lp_token_growth_pct",
+            "lp_token_growth_annualized_pct",
+            "impermanent_loss_pct",
+            "lp_vs_hold_pct",
+            "close_time_error_ratio"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "beyond_history",
+              "no_pool_at_window_start",
+              "close_time_no_consensus",
+              "annualization_window_too_short",
+              "warming_up",
+              "not_tracked",
+              "baseline_unavailable"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "asset_a",
+        "asset_b",
+        "window_range",
+        "now_ledger",
+        "reserves",
+        "lp_supply",
+        "flows",
+        "trading_fee_pct",
+        "start_trading_fee_pct",
+        "drain",
+        "baseline",
+        "yield",
+        "reasons",
+        "meta"
+      ]
+    },
+    "XrplMetricsNetworkResponse": {
+      "type": "object",
+      "properties": {
+        "window_range": {
+          "type": ["object", "null"],
+          "properties": {
+            "from_ledger": {
+              "type": "integer"
+            },
+            "to_ledger": {
+              "type": "integer"
+            },
+            "from_close_time": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "to_close_time": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "seconds": {
+              "type": "integer"
+            }
+          },
+          "required": ["from_ledger", "to_ledger", "from_close_time", "to_close_time", "seconds"]
+        },
+        "burn": {
+          "type": ["object", "null"],
+          "properties": {
+            "total_coins_start_xrp": {
+              "type": "string"
+            },
+            "total_coins_end_xrp": {
+              "type": "string"
+            },
+            "burned_xrp": {
+              "type": "string"
+            },
+            "burned_xrp_per_hour": {
+              "type": ["string", "null"]
+            },
+            "close_time_error_ratio": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": [
+            "total_coins_start_xrp",
+            "total_coins_end_xrp",
+            "burned_xrp",
+            "burned_xrp_per_hour",
+            "close_time_error_ratio"
+          ]
+        },
+        "fee": {
+          "type": "object",
+          "properties": {
+            "open_ledger_fee_drops": {
+              "type": "string"
+            },
+            "current_ledger_size": {
+              "type": "integer"
+            },
+            "expected_ledger_size": {
+              "type": "integer"
+            },
+            "ledger_fill_ratio": {
+              "type": ["string", "null"]
+            },
+            "queue_size": {
+              "type": "integer"
+            },
+            "escalated": {
+              "type": "boolean"
+            },
+            "open_ledger_fee_multiplier": {
+              "type": "string"
+            },
+            "queue_fill_ratio": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": [
+            "open_ledger_fee_drops",
+            "current_ledger_size",
+            "expected_ledger_size",
+            "ledger_fill_ratio",
+            "queue_size",
+            "escalated",
+            "open_ledger_fee_multiplier",
+            "queue_fill_ratio"
+          ]
+        },
+        "fee_regime": {
+          "type": ["string", "null"],
+          "enum": ["normal", "elevated", "spike", null]
+        },
+        "baseline": {
+          "type": ["object", "null"],
+          "properties": {
+            "window": {
+              "type": "string",
+              "enum": ["7d"]
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "figure": {
+                    "type": "string",
+                    "enum": ["open_ledger_fee_drops", "ledger_fill_ratio"]
+                  },
+                  "points": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "gaps": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median": {
+                    "type": ["string", "null"]
+                  },
+                  "mean": {
+                    "type": ["string", "null"]
+                  },
+                  "stddev": {
+                    "type": ["string", "null"]
+                  },
+                  "live": {
+                    "type": ["string", "null"]
+                  },
+                  "zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "robust_zscore": {
+                    "type": ["string", "null"]
+                  },
+                  "truncated_points": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "figure",
+                  "points",
+                  "gaps",
+                  "median",
+                  "mean",
+                  "stddev",
+                  "live",
+                  "zscore",
+                  "robust_zscore",
+                  "truncated_points"
+                ]
+              }
+            }
+          },
+          "required": ["window", "figures"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "beyond_history",
+              "close_time_no_consensus",
+              "warming_up",
+              "baseline_unavailable"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["window_range", "burn", "fee", "fee_regime", "baseline", "reasons", "meta"]
+    },
+    "XrplMetricsBookTrendResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "base_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "quote": {
+          "type": "string"
+        },
+        "quote_currency_ascii": {
+          "type": ["string", "null"]
+        },
+        "window": {
+          "type": "string",
+          "enum": ["7d", "30d", "1y"]
+        },
+        "figures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "spread_bps",
+              "depth_bid_10",
+              "depth_ask_10",
+              "depth_bid_50",
+              "depth_ask_50",
+              "depth_bid_100",
+              "depth_ask_100"
+            ]
+          }
+        },
+        "bucket_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "buckets": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "profile_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hourly_profile": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["not_tracked", "warming_up"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": [
+        "base",
+        "quote",
+        "window",
+        "figures",
+        "bucket_columns",
+        "buckets",
+        "profile_columns",
+        "hourly_profile",
+        "reasons",
+        "meta"
+      ]
+    },
+    "XrplMetricsNetworkHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "type": "string",
+          "enum": ["30d", "1y"]
+        },
+        "day_columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["warming_up", "beyond_raw_retention", "gap"]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["warming_up"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/Meta"
+        }
+      },
+      "required": ["window", "day_columns", "days", "reasons", "meta"]
+    },
+    "SolanaTransferReadinessResponse": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "mint": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "amount_atomic": {
+          "type": "string"
+        },
+        "source_balance": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "value_atomic": {
+              "type": "string"
+            }
+          },
+          "required": ["asset", "value", "value_atomic"]
+        },
+        "decimals": {
+          "type": "integer"
+        },
+        "token_program": {
+          "type": ["string", "null"]
+        },
+        "source_token_account": {
+          "type": ["string", "null"]
+        },
+        "destination_token_account": {
+          "type": ["string", "null"]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["ready", "not_ready", "unknown"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "insufficient_balance",
+              "insufficient_sol_for_fees",
+              "source_below_rent_exempt",
+              "destination_below_rent_exempt",
+              "source_frozen",
+              "destination_frozen",
+              "non_transferable",
+              "mint_paused",
+              "destination_ata_occupied",
+              "destination_frozen_on_creation",
+              "destination_not_wallet",
+              "destination_ata_owner_mismatch",
+              "source_not_system_account",
+              "destination_confidential_only"
+            ]
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "destination_off_curve",
+              "memo_required",
+              "destination_program_owned",
+              "ui_amount_scaled",
+              "transfer_fee_changing"
+            ]
+          }
+        },
+        "checks_failed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["source_token_account", "destination_token_account"]
+          }
+        },
+        "requires_ata_creation": {
+          "type": "boolean"
+        },
+        "ata_creation_lamports": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_atomic": {
+          "type": ["string", "null"]
+        },
+        "net_amount_atomic": {
+          "type": "string"
+        },
+        "destination_kind": {
+          "type": "string",
+          "enum": [
+            "not_found",
+            "wallet",
+            "nonce",
+            "token_account",
+            "mint",
+            "token_multisig",
+            "program",
+            "stake",
+            "vote",
+            "other"
+          ]
+        },
+        "ui_multiplier": {
+          "type": ["string", "null"]
+        },
+        "interest_rate_pct": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_next": {
+          "type": ["object", "null"],
+          "properties": {
+            "transfer_fee_pct": {
+              "type": "string"
+            },
+            "transfer_fee_max": {
+              "type": "string"
+            },
+            "epoch": {
+              "type": "integer"
+            }
+          },
+          "required": ["transfer_fee_pct", "transfer_fee_max", "epoch"]
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": [
+        "source",
+        "destination",
+        "mint",
+        "amount",
+        "amount_atomic",
+        "source_balance",
+        "decimals",
+        "token_program",
+        "source_token_account",
+        "destination_token_account",
+        "verdict",
+        "reasons",
+        "warnings",
+        "checks_failed",
+        "requires_ata_creation",
+        "ata_creation_lamports",
+        "transfer_fee_atomic",
+        "net_amount_atomic",
+        "destination_kind",
+        "ui_multiplier",
+        "interest_rate_pct",
+        "transfer_fee_next",
+        "meta"
+      ]
+    },
+    "MetaSolanaNullableSlot": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": ["integer", "null"]
+        },
+        "commitment": {
+          "type": "string",
+          "enum": ["finalized"]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache": {
+          "type": "string",
+          "enum": ["hit", "miss", "stale"]
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      },
+      "required": ["slot", "commitment", "as_of", "age_seconds", "cache", "stale"]
+    },
+    "SolanaTokenResponse": {
+      "type": "object",
+      "properties": {
+        "mint": {
+          "type": "string"
+        },
+        "token_program": {
+          "type": "string"
+        },
+        "decimals": {
+          "type": "integer"
+        },
+        "supply_atomic": {
+          "type": "string"
+        },
+        "supply": {
+          "type": "string"
+        },
+        "mint_authority": {
+          "type": ["string", "null"]
+        },
+        "freeze_authority": {
+          "type": ["string", "null"]
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "transfer_fee_pct": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_max": {
+          "type": ["string", "null"]
+        },
+        "transfer_fee_next": {
+          "type": ["object", "null"],
+          "properties": {
+            "transfer_fee_pct": {
+              "type": "string"
+            },
+            "transfer_fee_max": {
+              "type": "string"
+            },
+            "epoch": {
+              "type": "integer"
+            }
+          },
+          "required": ["transfer_fee_pct", "transfer_fee_max", "epoch"]
+        },
+        "transfer_fee_authority": {
+          "type": ["string", "null"]
+        },
+        "paused": {
+          "type": ["boolean", "null"]
+        },
+        "default_account_state": {
+          "type": ["string", "null"],
+          "enum": ["initialized", "frozen", null]
+        },
+        "interest_rate_pct": {
+          "type": ["string", "null"]
+        },
+        "ui_multiplier": {
+          "type": ["string", "null"]
+        },
+        "ui_multiplier_next": {
+          "type": ["string", "null"]
+        },
+        "ui_multiplier_next_at": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "permanent_delegate": {
+          "type": ["string", "null"]
+        },
+        "transfer_hook_program_id": {
+          "type": ["string", "null"]
+        },
+        "mint_close_authority": {
+          "type": ["string", "null"]
+        },
+        "metadata_address": {
+          "type": ["string", "null"]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["safe", "warn", "danger"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "permanent_delegate",
+              "transfer_hook",
+              "pausable",
+              "default_account_frozen",
+              "mint_authority_set",
+              "freeze_authority_set",
+              "transfer_fee",
+              "mint_close_authority",
+              "unknown_extension",
+              "scaled_ui_amount",
+              "interest_bearing",
+              "confidential_transfer",
+              "transfer_hook_authority",
+              "permissioned_burn",
+              "non_transferable"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": [
+        "mint",
+        "token_program",
+        "decimals",
+        "supply_atomic",
+        "supply",
+        "mint_authority",
+        "freeze_authority",
+        "extensions",
+        "transfer_fee_pct",
+        "transfer_fee_max",
+        "transfer_fee_next",
+        "transfer_fee_authority",
+        "paused",
+        "default_account_state",
+        "interest_rate_pct",
+        "ui_multiplier",
+        "ui_multiplier_next",
+        "ui_multiplier_next_at",
+        "permanent_delegate",
+        "transfer_hook_program_id",
+        "mint_close_authority",
+        "metadata_address",
+        "verdict",
+        "reasons",
+        "meta"
+      ]
+    },
+    "SolanaLatestSlotResponse": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "integer"
+        },
+        "block_time": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolana"
+        }
+      },
+      "required": ["slot", "block_time", "meta"]
+    },
+    "MetaSolana": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "integer"
+        },
+        "commitment": {
+          "type": "string",
+          "enum": ["finalized"]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache": {
+          "type": "string",
+          "enum": ["hit", "miss", "stale"]
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      },
+      "required": ["slot", "commitment", "as_of", "age_seconds", "cache", "stale"]
+    },
+    "SolanaHealthResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["up", "down", "unknown", "unavailable"]
+        },
+        "slot": {
+          "type": ["integer", "null"]
+        },
+        "latency_ms": {
+          "type": ["number", "null"]
+        },
+        "last_probe_at": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaHealth"
+        }
+      },
+      "required": ["status", "slot", "latency_ms", "last_probe_at", "meta"]
+    },
+    "MetaSolanaHealth": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": ["integer", "null"]
+        },
+        "commitment": {
+          "type": "string",
+          "enum": ["finalized"]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache": {
+          "type": "string",
+          "enum": ["hit", "miss", "stale"]
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      },
+      "required": ["slot", "commitment", "as_of", "age_seconds", "cache", "stale"]
+    },
+    "SolanaHealthHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "type": "string",
+          "enum": ["1h", "24h", "7d"]
+        },
+        "bucket_seconds": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "buckets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              "samples": {
+                "type": "integer"
+              },
+              "up": {
+                "type": "integer"
+              },
+              "uptime_pct": {
+                "type": "string"
+              },
+              "avg_latency_ms": {
+                "type": ["number", "null"]
+              }
+            },
+            "required": ["start", "samples", "up", "uptime_pct", "avg_latency_ms"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaHealth"
+        }
+      },
+      "required": ["window", "bucket_seconds", "buckets", "meta"]
+    },
+    "SolanaFeeReadinessResponse": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["ready", "not_ready"]
+        },
+        "account_kind": {
+          "type": "string",
+          "enum": ["none", "system", "nonce", "other"]
+        },
+        "required_fee_sol": {
+          "type": "string"
+        },
+        "rent_exempt_minimum_sol": {
+          "type": ["string", "null"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["account_not_found", "not_fee_payer", "insufficient_sol_for_fees"]
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["nonce_account"]
+          }
+        },
+        "address": {
+          "type": "string"
+        },
+        "transaction_count": {
+          "type": "integer"
+        },
+        "signatures": {
+          "type": "integer"
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": [
+        "verdict",
+        "account_kind",
+        "required_fee_sol",
+        "rent_exempt_minimum_sol",
+        "reasons",
+        "warnings",
+        "address",
+        "transaction_count",
+        "signatures",
+        "meta"
+      ]
+    },
+    "SolanaTokenHygieneResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "token_accounts_scanned": {
+          "type": "integer"
+        },
+        "closable_accounts": {
+          "type": "integer"
+        },
+        "reclaimable_rent_sol": {
+          "type": "string"
+        },
+        "close_blocked": {
+          "type": "object",
+          "properties": {
+            "withheld_transfer_fees": {
+              "type": "integer"
+            },
+            "confidential_balance": {
+              "type": "integer"
+            },
+            "foreign_close_authority": {
+              "type": "integer"
+            }
+          },
+          "required": ["withheld_transfer_fees", "confidential_balance", "foreign_close_authority"]
+        },
+        "delegated_accounts": {
+          "type": "integer"
+        },
+        "frozen_accounts": {
+          "type": "integer"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["risk", "action_available", "clean"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "active_token_delegates",
+              "frozen_token_accounts",
+              "reclaimable_rent",
+              "close_blocked",
+              "scan_truncated"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": [
+        "address",
+        "token_accounts_scanned",
+        "closable_accounts",
+        "reclaimable_rent_sol",
+        "close_blocked",
+        "delegated_accounts",
+        "frozen_accounts",
+        "truncated",
+        "verdict",
+        "reasons",
+        "meta"
+      ]
+    },
+    "SolanaAddressKindResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "not_found",
+            "wallet",
+            "nonce",
+            "token_account",
+            "mint",
+            "token_multisig",
+            "program",
+            "stake",
+            "vote",
+            "other"
+          ]
+        },
+        "on_curve": {
+          "type": ["boolean", "null"]
+        },
+        "token_owner": {
+          "type": ["string", "null"]
+        },
+        "mint": {
+          "type": ["string", "null"]
+        },
+        "token_program": {
+          "type": ["string", "null"]
+        },
+        "is_ata": {
+          "type": ["boolean", "null"]
+        },
+        "frozen": {
+          "type": ["boolean", "null"]
+        },
+        "owner_program": {
+          "type": ["string", "null"]
+        },
+        "payment_hints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pay_token_owner",
+              "not_a_payment_destination",
+              "program_owned_destination",
+              "pda_wallet"
+            ]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": [
+        "address",
+        "kind",
+        "on_curve",
+        "token_owner",
+        "mint",
+        "token_program",
+        "is_ata",
+        "frozen",
+        "owner_program",
+        "payment_hints",
+        "meta"
+      ]
+    },
+    "SolanaStablecoinResponse": {
+      "type": "object",
+      "properties": {
+        "mint": {
+          "type": "string"
+        },
+        "canonical": {
+          "type": "boolean"
+        },
+        "registry_entry": {
+          "type": ["object", "null"],
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "peg": {
+              "type": "string",
+              "enum": ["USD", "EUR"]
+            },
+            "issuer_name": {
+              "type": "string"
+            },
+            "source_url": {
+              "type": "string"
+            }
+          },
+          "required": ["symbol", "peg", "issuer_name", "source_url"]
+        },
+        "posture": {
+          "type": ["object", "null"],
+          "properties": {
+            "token_program": {
+              "type": "string"
+            },
+            "mint_authority_set": {
+              "type": "boolean"
+            },
+            "freeze_authority_set": {
+              "type": "boolean"
+            },
+            "extensions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": ["token_program", "mint_authority_set", "freeze_authority_set", "extensions"]
+        },
+        "mint_authority": {
+          "type": ["string", "null"]
+        },
+        "freeze_authority": {
+          "type": ["string", "null"]
+        },
+        "posture_matches_registry": {
+          "type": ["boolean", "null"]
+        },
+        "posture_differences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "snapshot_date": {
+          "type": ["string", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": [
+        "mint",
+        "canonical",
+        "registry_entry",
+        "posture",
+        "mint_authority",
+        "freeze_authority",
+        "posture_matches_registry",
+        "posture_differences",
+        "snapshot_date",
+        "meta"
+      ]
+    },
+    "SolanaPaymentVerifyResponse": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "not_found",
+            "not_final",
+            "failed",
+            "unverifiable",
+            "reference_mismatch",
+            "wrong_sender",
+            "paid",
+            "underpaid",
+            "wrong_asset",
+            "wrong_recipient"
+          ]
+        },
+        "failure_code": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9_]{1,40}$"
+        },
+        "expected": {
+          "type": "object",
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "value_atomic": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["asset", "value", "value_atomic"]
+        },
+        "delivered": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            }
+          },
+          "required": ["asset", "value", "value_atomic"]
+        },
+        "excess": {
+          "type": ["object", "null"],
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "value_atomic": {
+              "type": "string"
+            }
+          },
+          "required": ["asset", "value", "value_atomic"]
+        },
+        "slot": {
+          "type": ["integer", "null"]
+        },
+        "settled_at": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "valuation": {
+          "type": ["object", "null"],
+          "properties": {
+            "value_usd": {
+              "type": "string"
+            },
+            "value_eur": {
+              "type": "string"
+            },
+            "usd_per_eur": {
+              "type": "string"
+            },
+            "fx_rate_date": {
+              "type": "string"
+            },
+            "flag": {
+              "type": "string",
+              "enum": ["assumed_parity", "eur_parity"]
+            },
+            "data_source": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value_usd",
+            "value_eur",
+            "usd_per_eur",
+            "fx_rate_date",
+            "flag",
+            "data_source",
+            "note"
+          ]
+        },
+        "signature": {
+          "type": "string"
+        },
+        "recipient": {
+          "type": "string"
+        },
+        "reference": {
+          "type": ["string", "null"]
+        },
+        "source": {
+          "type": ["string", "null"]
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": [
+        "verdict",
+        "failure_code",
+        "expected",
+        "delivered",
+        "excess",
+        "slot",
+        "settled_at",
+        "valuation",
+        "signature",
+        "recipient",
+        "reference",
+        "source",
+        "meta"
+      ]
+    },
+    "SolanaX402PreflightResponse": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["ok", "warn", "block"]
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readiness": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "destination": {
+              "type": "string"
+            },
+            "mint": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "string"
+            },
+            "amount_atomic": {
+              "type": "string"
+            },
+            "source_balance": {
+              "type": ["object", "null"],
+              "properties": {
+                "asset": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "value_atomic": {
+                  "type": "string"
+                }
+              },
+              "required": ["asset", "value", "value_atomic"]
+            },
+            "decimals": {
+              "type": "integer"
+            },
+            "token_program": {
+              "type": ["string", "null"]
+            },
+            "source_token_account": {
+              "type": ["string", "null"]
+            },
+            "destination_token_account": {
+              "type": ["string", "null"]
+            },
+            "verdict": {
+              "type": "string",
+              "enum": ["ready", "not_ready", "unknown"]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "insufficient_balance",
+                  "insufficient_sol_for_fees",
+                  "source_below_rent_exempt",
+                  "destination_below_rent_exempt",
+                  "source_frozen",
+                  "destination_frozen",
+                  "non_transferable",
+                  "mint_paused",
+                  "destination_ata_occupied",
+                  "destination_frozen_on_creation",
+                  "destination_not_wallet",
+                  "destination_ata_owner_mismatch",
+                  "source_not_system_account",
+                  "destination_confidential_only"
+                ]
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "destination_off_curve",
+                  "memo_required",
+                  "destination_program_owned",
+                  "ui_amount_scaled",
+                  "transfer_fee_changing"
+                ]
+              }
+            },
+            "checks_failed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["source_token_account", "destination_token_account"]
+              }
+            },
+            "requires_ata_creation": {
+              "type": "boolean"
+            },
+            "ata_creation_lamports": {
+              "type": ["string", "null"]
+            },
+            "transfer_fee_atomic": {
+              "type": ["string", "null"]
+            },
+            "net_amount_atomic": {
+              "type": "string"
+            },
+            "destination_kind": {
+              "type": "string",
+              "enum": [
+                "not_found",
+                "wallet",
+                "nonce",
+                "token_account",
+                "mint",
+                "token_multisig",
+                "program",
+                "stake",
+                "vote",
+                "other"
+              ]
+            },
+            "ui_multiplier": {
+              "type": ["string", "null"]
+            },
+            "interest_rate_pct": {
+              "type": ["string", "null"]
+            },
+            "transfer_fee_next": {
+              "type": ["object", "null"],
+              "properties": {
+                "transfer_fee_pct": {
+                  "type": "string"
+                },
+                "transfer_fee_max": {
+                  "type": "string"
+                },
+                "epoch": {
+                  "type": "integer"
+                }
+              },
+              "required": ["transfer_fee_pct", "transfer_fee_max", "epoch"]
+            }
+          },
+          "required": [
+            "source",
+            "destination",
+            "mint",
+            "amount",
+            "amount_atomic",
+            "source_balance",
+            "decimals",
+            "token_program",
+            "source_token_account",
+            "destination_token_account",
+            "verdict",
+            "reasons",
+            "warnings",
+            "checks_failed",
+            "requires_ata_creation",
+            "ata_creation_lamports",
+            "transfer_fee_atomic",
+            "net_amount_atomic",
+            "destination_kind",
+            "ui_multiplier",
+            "interest_rate_pct",
+            "transfer_fee_next"
+          ]
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaNullableSlot"
+        }
+      },
+      "required": ["verdict", "blockers", "warnings", "readiness", "meta"]
+    },
+    "SolanaMetricsStablecoinSupplyResponse": {
+      "type": "object",
+      "properties": {
+        "mint": {
+          "type": "string"
+        },
+        "net_change": {
+          "type": ["object", "null"],
+          "properties": {
+            "value": {
+              "type": ["string", "null"]
+            },
+            "value_atomic": {
+              "type": "string"
+            }
+          },
+          "required": ["value", "value_atomic"]
+        },
+        "window_range": {
+          "type": ["object", "null"],
+          "properties": {
+            "from_time": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "to_time": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "seconds": {
+              "type": "integer"
+            }
+          },
+          "required": ["from_time", "to_time", "seconds"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["warming_up", "gap", "ui_amount_scaled"]
+          }
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolana"
+        }
+      },
+      "required": ["mint", "net_change", "window_range", "reasons", "meta"]
+    },
+    "SolanaMetricsFeeRegimeResponse": {
+      "type": "object",
+      "properties": {
+        "nonvote_tps_zscore": {
+          "type": ["string", "null"]
+        },
+        "slot_rate_zscore": {
+          "type": ["string", "null"]
+        },
+        "load_regime": {
+          "type": ["string", "null"],
+          "enum": ["normal", "elevated", "spike", null]
+        },
+        "slot_rate_regime": {
+          "type": ["string", "null"],
+          "enum": ["normal", "slow", "stalling", null]
+        },
+        "fee_regime": {
+          "type": ["string", "null"],
+          "enum": ["normal", "elevated", "spike", null]
+        },
+        "coverage": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "figure": {
+                "type": "string",
+                "enum": ["nonvote_tps", "slot_rate"]
+              },
+              "points": {
+                "type": "integer"
+              },
+              "gaps": {
+                "type": "integer"
+              }
+            },
+            "required": ["figure", "points", "gaps"]
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["warming_up", "baseline_unavailable", "sample_unavailable"]
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": ["integer", "null"]
+            },
+            "commitment": {
+              "type": "string",
+              "enum": ["finalized"]
+            },
+            "as_of": {
+              "type": "string",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "age_seconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache": {
+              "type": "string",
+              "enum": ["hit", "miss", "stale"]
+            },
+            "stale": {
+              "type": "boolean"
+            }
+          },
+          "required": ["slot", "commitment", "as_of", "age_seconds", "cache", "stale"]
+        }
+      },
+      "required": [
+        "nonvote_tps_zscore",
+        "slot_rate_zscore",
+        "load_regime",
+        "slot_rate_regime",
+        "fee_regime",
+        "coverage",
+        "reasons",
+        "meta"
+      ]
+    },
+    "SolanaTransactionExpiryResponse": {
+      "type": "object",
+      "properties": {
+        "signature": {
+          "type": "string"
+        },
+        "blockhash": {
+          "type": "string"
+        },
+        "last_valid_block_height": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "blockhash_valid": {
+          "type": "boolean"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["landed", "failed", "wait", "re_sign"]
+        },
+        "meta": {
+          "$ref": "#/components/MetaSolanaExpiry"
+        }
+      },
+      "required": [
+        "signature",
+        "blockhash",
+        "last_valid_block_height",
+        "blockhash_valid",
+        "verdict",
+        "meta"
+      ]
+    },
+    "MetaSolanaExpiry": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "integer"
+        },
+        "commitment": {
+          "type": "string",
+          "enum": ["finalized"]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache": {
+          "type": "string",
+          "enum": ["hit", "miss", "stale"]
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      },
+      "required": ["slot", "commitment", "as_of", "age_seconds", "cache", "stale"]
+    },
+    "PriceIndex": {
+      "type": "object",
+      "properties": {
+        "x402Version": {
+          "type": "number",
+          "enum": [2]
+        },
+        "payments_mode": {
+          "type": "string",
+          "enum": ["off", "gateway", "x402"]
+        },
+        "network": {
+          "type": "string"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "mint": {
+          "type": "string"
+        },
+        "vat_included": {
+          "type": "boolean",
+          "enum": [true]
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["credits", "both"]
+              },
+              "denominations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "denomination": {
+                      "type": "string",
+                      "enum": ["EUR", "USD"]
+                    },
+                    "debit": {
+                      "type": "string"
+                    },
+                    "approx_calls": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["denomination", "debit"]
+                }
+              },
+              "price_per_call": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string"
+                  },
+                  "asset": {
+                    "type": "string"
+                  }
+                },
+                "required": ["amount", "asset"]
+              },
+              "prices": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "asset": {
+                          "type": "string"
+                        },
+                        "mint": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["amount", "asset", "mint"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "asset": {
+                          "type": "string"
+                        },
+                        "network": {
+                          "type": ["string", "null"]
+                        },
+                        "issuer": {
+                          "type": ["string", "null"]
+                        },
+                        "currency": {
+                          "type": ["string", "null"]
+                        },
+                        "currency_ascii": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["amount", "asset", "network", "issuer", "currency"]
+                    }
+                  ]
+                }
+              },
+              "links": {
+                "type": "object",
+                "properties": {
+                  "requirements": {
+                    "type": "string"
+                  },
+                  "docs": {
+                    "type": "string"
+                  }
+                },
+                "required": ["requirements", "docs"]
+              }
+            },
+            "required": ["resource", "description", "links"]
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["credits", "both"]
+              },
+              "denominations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "denomination": {
+                      "type": "string",
+                      "enum": ["EUR", "USD"]
+                    },
+                    "debit": {
+                      "type": "string"
+                    },
+                    "approx_calls": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["denomination", "debit"]
+                }
+              },
+              "price_per_call": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string"
+                  },
+                  "asset": {
+                    "type": "string"
+                  }
+                },
+                "required": ["amount", "asset"]
+              },
+              "prices": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "asset": {
+                          "type": "string"
+                        },
+                        "mint": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["amount", "asset", "mint"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "asset": {
+                          "type": "string"
+                        },
+                        "network": {
+                          "type": ["string", "null"]
+                        },
+                        "issuer": {
+                          "type": ["string", "null"]
+                        },
+                        "currency": {
+                          "type": ["string", "null"]
+                        },
+                        "currency_ascii": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["amount", "asset", "network", "issuer", "currency"]
+                    }
+                  ]
+                }
+              },
+              "links": {
+                "type": "object",
+                "properties": {
+                  "requirements": {
+                    "type": "string"
+                  },
+                  "docs": {
+                    "type": "string"
+                  }
+                },
+                "required": ["requirements", "docs"]
+              }
+            },
+            "required": ["resource", "description", "links"]
+          }
+        },
+        "links": {
+          "type": "object",
+          "properties": {
+            "pro_docs": {
+              "type": "string"
+            },
+            "payments_guide": {
+              "type": "string"
+            }
+          },
+          "required": ["pro_docs", "payments_guide"]
+        }
+      },
+      "required": ["x402Version", "payments_mode", "routes", "tools", "links"]
+    }
+  }
+}

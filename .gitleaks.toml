@@ -1,0 +1,60 @@
+title = "gitleaks rules"
+
+# The default rules plus the rules for this template's payer keys and credit token.
+# A transaction signature looks like a base58 secret key: if you commit one, add an allowlist entry for it.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "xrpl-family-seed-secp256k1"
+description = "XRPL family seed (secp256k1): s + 28 base58 characters"
+regex = '''\bs[1-9A-HJ-NP-Za-km-z]{28}\b'''
+keywords = ["s"]
+
+[[rules]]
+id = "xrpl-family-seed-ed25519"
+description = "XRPL family seed (ed25519): sEd + 28 base58 characters"
+regex = '''\bsEd[1-9A-HJ-NP-Za-km-z]{28}\b'''
+keywords = ["sed"]
+
+[[rules]]
+id = "criptonlabs-prepaid-token"
+description = "Criptonlabs prepaid credit token: clc_<kid>.<rid>.<rnd>.<mac>, base64url parts"
+regex = '''\bclc_[A-Za-z0-9_-]{1,64}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}'''
+keywords = ["clc_"]
+
+[[rules]]
+id = "cripton-seed-or-secret-assignment"
+description = "CRIPTON_*_SEED= or CRIPTON_*_SECRET= assignment with a value"
+regex = '''(?i)\bCRIPTON_[A-Z0-9_]*(?:SEED|SECRET)[ \t]*=[ \t]*["']?[^\s"'#<]+'''
+keywords = ["cripton_"]
+
+[[rules]]
+id = "solana-keypair-base58"
+description = "Solana 64-byte keypair as a base58 secret key (87 or 88 characters)"
+regex = '''\b[1-9A-HJ-NP-Za-km-z]{87,88}\b'''
+
+[[rules]]
+id = "solana-keypair-json-array"
+description = "Solana 64-byte keypair as a JSON array of 64 integers"
+regex = '''\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]'''
+keywords = ["["]
+
+[[rules]]
+id = "cripton-key-assignment"
+description = "CRIPTON_*_KEY= assignment with a value (Solana payer key and future keys)"
+# A value starting with $ is a shell substitution (for example "$(cat id.json)"), not a secret.
+regex = '''(?i)\bCRIPTON_[A-Z0-9_]*_KEY[ \t]*=[ \t]*["']?[^\s"'#<$][^\s"'#<]*'''
+keywords = ["cripton_"]
+
+[[rules]]
+id = "openrouter-api-key"
+description = "OpenRouter API key: sk-or-v1- + 64 hex characters"
+regex = '''sk-or-v1-[0-9a-f]{64}'''
+keywords = ["sk-or-v1-"]
+
+[[rules]]
+id = "llm-api-key-assignment"
+description = "LLM_API_KEY= assignment with a literal value"
+regex = '''(?i)\bLLM_API_KEY[ \t]*=[ \t]*["']?[^\s"'#<$][^\s"'#<]*'''
+keywords = ["llm_api_key"]

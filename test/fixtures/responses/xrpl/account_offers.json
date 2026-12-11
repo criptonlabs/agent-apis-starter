@@ -1,0 +1,81 @@
+{
+  "steps": [
+    {
+      "address": "rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "limit": 20,
+      "offers": [
+        {
+          "seq": 41,
+          "sells": {
+            "asset": "XRP",
+            "value": "100"
+          },
+          "buys": {
+            "asset": "524C555344000000000000000000000000000000.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+            "value": "12.5",
+            "currency_ascii": "RLUSD"
+          },
+          "price": "0.125",
+          "funded_ratio": "1",
+          "expires_at": null,
+          "expired": false,
+          "passive": false,
+          "sell": false,
+          "hybrid": false
+        },
+        {
+          "seq": 44,
+          "sells": {
+            "asset": "XRP",
+            "value": "250.5"
+          },
+          "buys": {
+            "asset": "524C555344000000000000000000000000000000.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+            "value": "30",
+            "currency_ascii": "RLUSD"
+          },
+          "price": null,
+          "funded_ratio": null,
+          "expires_at": null,
+          "expired": null,
+          "passive": false,
+          "sell": false,
+          "hybrid": false
+        },
+        {
+          "seq": 40,
+          "sells": {
+            "asset": "XRP",
+            "value": "75"
+          },
+          "buys": {
+            "asset": "524C555344000000000000000000000000000000.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+            "value": "9",
+            "currency_ascii": "RLUSD"
+          },
+          "price": "0.12",
+          "funded_ratio": "0.4500",
+          "expires_at": "2026-12-01T00:00:00.000Z",
+          "expired": true,
+          "passive": false,
+          "sell": false,
+          "hybrid": false
+        }
+      ],
+      "totals": {
+        "offer_count": 3,
+        "unfunded": 1
+      },
+      "marker": null,
+      "checks_failed": [],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="848" height="608" viewBox="0 0 848 608">
+<title>pnpm agent answering the question xrpl fee now: the start banner with Orbi, the Plan section with each API route and its cost, then the Answer, Cost and Repeat lines and the disclaimer</title>
+<rect width="848" height="608" rx="12" fill="#0b1220"/>
+<rect x="0.5" y="0.5" width="847" height="607" rx="12" fill="none" stroke="#1c2a40"/>
+<g font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace' font-size="16" xml:space="preserve">
+<g shape-rendering="crispEdges">
+<rect x="54" y="34" width="10" height="10" fill="#2dd4bf"/>
+<rect x="64" y="34" width="10" height="10" fill="#2dd4bf"/>
+<rect x="74" y="24" width="10" height="20" fill="#2dd4bf"/>
+<rect x="84" y="24" width="10" height="20" fill="#2dd4bf"/>
+<rect x="94" y="24" width="10" height="20" fill="#2dd4bf"/>
+<rect x="104" y="24" width="10" height="20" fill="#2dd4bf"/>
+<rect x="114" y="34" width="10" height="10" fill="#2dd4bf"/>
+<rect x="124" y="34" width="10" height="10" fill="#2dd4bf"/>
+<rect x="94" y="44" width="20" height="20" fill="#0b1220"/>
+<rect x="44" y="44" width="10" height="20" fill="#2dd4bf"/>
+<rect x="54" y="44" width="10" height="20" fill="#2dd4bf"/>
+<rect x="64" y="44" width="10" height="10" fill="#2dd4bf"/>
+<rect x="84" y="54" width="10" height="10" fill="#f6f8fa"/>
+<rect x="94" y="44" width="10" height="10" fill="#f6f8fa"/>
+<rect x="104" y="44" width="10" height="10" fill="#f6f8fa"/>
+<rect x="114" y="54" width="10" height="10" fill="#f6f8fa"/>
+<rect x="94" y="64" width="20" height="20" fill="#f6f8fa"/>
+<rect x="44" y="64" width="10" height="20" fill="#2dd4bf"/>
+<rect x="54" y="64" width="10" height="20" fill="#2dd4bf"/>
+<rect x="64" y="74" width="10" height="10" fill="#2dd4bf"/>
+<rect x="84" y="64" width="10" height="10" fill="#f6f8fa"/>
+<rect x="94" y="64" width="10" height="10" fill="#0b1220"/>
+<rect x="104" y="64" width="10" height="10" fill="#0b1220"/>
+<rect x="114" y="64" width="10" height="10" fill="#f6f8fa"/>
+<rect x="54" y="84" width="10" height="10" fill="#2dd4bf"/>
+<rect x="64" y="84" width="10" height="10" fill="#2dd4bf"/>
+<rect x="74" y="84" width="10" height="20" fill="#2dd4bf"/>
+<rect x="84" y="84" width="10" height="20" fill="#2dd4bf"/>
+<rect x="94" y="84" width="10" height="20" fill="#2dd4bf"/>
+<rect x="104" y="84" width="10" height="20" fill="#2dd4bf"/>
+<rect x="114" y="84" width="10" height="10" fill="#2dd4bf"/>
+<rect x="124" y="84" width="10" height="10" fill="#2dd4bf"/>
+<rect x="54" y="174" width="10" height="10" fill="#2dd4bf"/>
+<rect x="64" y="174" width="10" height="10" fill="#2dd4bf"/>
+<rect x="74" y="164" width="10" height="20" fill="#2dd4bf"/>
+<rect x="84" y="164" width="10" height="20" fill="#2dd4bf"/>
+<rect x="94" y="164" width="10" height="20" fill="#2dd4bf"/>
+<rect x="104" y="164" width="10" height="20" fill="#2dd4bf"/>
+<rect x="114" y="174" width="10" height="10" fill="#2dd4bf"/>
+<rect x="124" y="174" width="10" height="10" fill="#2dd4bf"/>
+<rect x="44" y="184" width="10" height="20" fill="#2dd4bf"/>
+<rect x="54" y="184" width="10" height="20" fill="#2dd4bf"/>
+<rect x="64" y="184" width="10" height="10" fill="#2dd4bf"/>
+<rect x="94" y="194" width="10" height="10" fill="#f6f8fa"/>
+<rect x="104" y="194" width="10" height="10" fill="#f6f8fa"/>
+<rect x="44" y="204" width="10" height="20" fill="#2dd4bf"/>
+<rect x="54" y="204" width="10" height="20" fill="#2dd4bf"/>
+<rect x="64" y="214" width="10" height="10" fill="#2dd4bf"/>
+<rect x="84" y="204" width="10" height="10" fill="#f6f8fa"/>
+<rect x="114" y="204" width="10" height="10" fill="#f6f8fa"/>
+<rect x="54" y="224" width="10" height="10" fill="#2dd4bf"/>
+<rect x="64" y="224" width="10" height="10" fill="#2dd4bf"/>
+<rect x="74" y="224" width="10" height="20" fill="#2dd4bf"/>
+<rect x="84" y="224" width="10" height="20" fill="#2dd4bf"/>
+<rect x="94" y="224" width="10" height="20" fill="#2dd4bf"/>
+<rect x="104" y="224" width="10" height="20" fill="#2dd4bf"/>
+<rect x="114" y="224" width="10" height="10" fill="#2dd4bf"/>
+<rect x="124" y="224" width="10" height="10" fill="#2dd4bf"/>
+</g>
+<text x="164" y="39" fill="#f6f8fa" font-weight="700" textLength="110">criptonlabs</text>
+<text x="284" y="39" fill="#f6f8fa" font-weight="700" textLength="50">agent</text>
+<text x="354" y="39" fill="#9aa7b4" textLength="40">xrpl</text>
+<text x="404" y="39" fill="#9aa7b4">+</text>
+<text x="424" y="39" fill="#9aa7b4" textLength="60">solana</text>
+<text x="494" y="39" fill="#9aa7b4">·</text>
+<text x="514" y="39" fill="#9aa7b4" textLength="40">free</text>
+<text x="564" y="39" fill="#9aa7b4" textLength="40">tier</text>
+<text x="614" y="39" fill="#9aa7b4">·</text>
+<text x="634" y="39" fill="#9aa7b4" textLength="70">general</text>
+<text x="714" y="39" fill="#9aa7b4">·</text>
+<text x="734" y="39" fill="#9aa7b4" textLength="80">balanced</text>
+<text x="164" y="59" fill="#f6f8fa" textLength="60">Ready.</text>
+<text x="234" y="59" fill="#f6f8fa" textLength="30">Ask</text>
+<text x="274" y="59" fill="#f6f8fa" textLength="20">me</text>
+<text x="304" y="59" fill="#f6f8fa" textLength="50">about</text>
+<text x="364" y="59" fill="#f6f8fa" textLength="40">XRPL</text>
+<text x="414" y="59" fill="#f6f8fa" textLength="30">and</text>
+<text x="454" y="59" fill="#f6f8fa" textLength="70">Solana.</text>
+<text x="24" y="119" fill="#9aa7b4" textLength="720">────────────────────────────────────────────────────────────────────────</text>
+<text x="24" y="139" fill="#2dd4bf" textLength="30">ask</text>
+<text x="74" y="139" fill="#f6f8fa" textLength="40">xrpl</text>
+<text x="124" y="139" fill="#f6f8fa" textLength="30">fee</text>
+<text x="164" y="139" fill="#f6f8fa" textLength="30">now</text>
+<text x="164" y="179" fill="#f6f8fa" font-weight="700" textLength="110">criptonlabs</text>
+<text x="284" y="179" fill="#f6f8fa" font-weight="700" textLength="50">agent</text>
+<text x="354" y="179" fill="#9aa7b4" textLength="40">xrpl</text>
+<text x="404" y="179" fill="#9aa7b4">+</text>
+<text x="424" y="179" fill="#9aa7b4" textLength="60">solana</text>
+<text x="494" y="179" fill="#9aa7b4">·</text>
+<text x="514" y="179" fill="#9aa7b4" textLength="40">free</text>
+<text x="564" y="179" fill="#9aa7b4" textLength="40">tier</text>
+<text x="614" y="179" fill="#9aa7b4">·</text>
+<text x="634" y="179" fill="#9aa7b4" textLength="70">general</text>
+<text x="714" y="179" fill="#9aa7b4">·</text>
+<text x="734" y="179" fill="#9aa7b4" textLength="80">balanced</text>
+<text x="164" y="199" fill="#2dd4bf" textLength="40">Done</text>
+<text x="214" y="199" fill="#f6f8fa">·</text>
+<text x="234" y="199" fill="#f6f8fa">1</text>
+<text x="254" y="199" fill="#f6f8fa" textLength="70">request</text>
+<text x="334" y="199" fill="#f6f8fa">·</text>
+<text x="354" y="199" fill="#f6f8fa" textLength="20">no</text>
+<text x="384" y="199" fill="#f6f8fa" textLength="60">charge</text>
+<text x="24" y="279" fill="#9aa7b4" textLength="40">Plan</text>
+<text x="74" y="279" fill="#9aa7b4" textLength="670">───────────────────────────────────────────────────────────────────</text>
+<text x="44" y="299" fill="#f6f8fa" textLength="80">xrpl.fee</text>
+<text x="134" y="299" fill="#f6f8fa">·</text>
+<text x="154" y="299" fill="#f6f8fa" textLength="40">XRPL</text>
+<text x="204" y="299" fill="#f6f8fa" textLength="30">fee</text>
+<text x="244" y="299" fill="#f6f8fa" textLength="50">tiers</text>
+<text x="304" y="299" fill="#f6f8fa" textLength="30">and</text>
+<text x="344" y="299" fill="#f6f8fa" textLength="100">congestion</text>
+<text x="454" y="299" fill="#f6f8fa">·</text>
+<text x="474" y="299" fill="#f6f8fa" textLength="40">xrpl</text>
+<text x="524" y="299" fill="#f6f8fa">·</text>
+<text x="544" y="299" fill="#f6f8fa" textLength="60">chosen</text>
+<text x="614" y="299" fill="#f6f8fa" textLength="20">by</text>
+<text x="644" y="299" fill="#f6f8fa" textLength="50">rules</text>
+<text x="44" y="319" fill="#f6f8fa" textLength="120">/v1/xrpl/fee</text>
+<text x="184" y="319" fill="#9aa7b4" textLength="40">free</text>
+<text x="234" y="319" fill="#9aa7b4" textLength="60">(daily</text>
+<text x="304" y="319" fill="#9aa7b4" textLength="60">quota)</text>
+<text x="44" y="339" fill="#2dd4bf">●</text>
+<text x="64" y="339" fill="#f6f8fa" textLength="90">xrpl_fee:</text>
+<text x="164" y="339" fill="#f6f8fa" textLength="20">ok</text>
+<text x="24" y="379" fill="#9aa7b4" textLength="60">Answer</text>
+<text x="94" y="379" fill="#9aa7b4" textLength="650">─────────────────────────────────────────────────────────────────</text>
+<text x="44" y="399" fill="#f6f8fa" textLength="40">XRPL</text>
+<text x="94" y="399" fill="#f6f8fa" textLength="30">fee</text>
+<text x="134" y="399" fill="#f6f8fa" textLength="40">now:</text>
+<text x="184" y="399" fill="#f6f8fa" textLength="70">economy</text>
+<text x="264" y="399" fill="#f6f8fa" textLength="20">10</text>
+<text x="294" y="399" fill="#f6f8fa" textLength="60">drops,</text>
+<text x="364" y="399" fill="#f6f8fa" textLength="80">standard</text>
+<text x="454" y="399" fill="#f6f8fa" textLength="20">10</text>
+<text x="484" y="399" fill="#f6f8fa" textLength="60">drops,</text>
+<text x="554" y="399" fill="#f6f8fa" textLength="80">priority</text>
+<text x="644" y="399" fill="#f6f8fa" textLength="20">12</text>
+<text x="674" y="399" fill="#f6f8fa" textLength="60">drops.</text>
+<text x="744" y="399" fill="#f6f8fa" textLength="80">Congesti</text>
+<text x="24" y="419" fill="#f6f8fa" textLength="30">on:</text>
+<text x="64" y="419" fill="#f6f8fa" textLength="40">low.</text>
+<text x="114" y="419" fill="#f6f8fa" textLength="50">Queue</text>
+<text x="174" y="419" fill="#f6f8fa" textLength="50">full:</text>
+<text x="234" y="419" fill="#f6f8fa" textLength="30">no.</text>
+<text x="24" y="459" fill="#9aa7b4" textLength="40">Cost</text>
+<text x="74" y="459" fill="#9aa7b4" textLength="670">───────────────────────────────────────────────────────────────────</text>
+<text x="44" y="479" fill="#f6f8fa">1</text>
+<text x="64" y="479" fill="#f6f8fa" textLength="70">request</text>
+<text x="144" y="479" fill="#f6f8fa">·</text>
+<text x="164" y="479" fill="#f6f8fa" textLength="20">no</text>
+<text x="194" y="479" fill="#f6f8fa" textLength="60">charge</text>
+<text x="44" y="519" fill="#9aa7b4" textLength="60">Repeat</text>
+<text x="124" y="519" fill="#9aa7b4" textLength="40">pnpm</text>
+<text x="174" y="519" fill="#9aa7b4" textLength="50">agent</text>
+<text x="234" y="519" fill="#9aa7b4" textLength="60">--type</text>
+<text x="304" y="519" fill="#9aa7b4" textLength="80">xrpl.fee</text>
+<text x="24" y="559" fill="#9aa7b4" textLength="40">This</text>
+<text x="74" y="559" fill="#9aa7b4" textLength="50">agent</text>
+<text x="134" y="559" fill="#9aa7b4" textLength="40">only</text>
+<text x="184" y="559" fill="#9aa7b4" textLength="50">shows</text>
+<text x="244" y="559" fill="#9aa7b4" textLength="40">data</text>
+<text x="294" y="559" fill="#9aa7b4" textLength="40">from</text>
+<text x="344" y="559" fill="#9aa7b4" textLength="30">the</text>
+<text x="384" y="559" fill="#9aa7b4" textLength="110">Criptonlabs</text>
+<text x="504" y="559" fill="#9aa7b4" textLength="40">API.</text>
+<text x="554" y="559" fill="#9aa7b4" textLength="20">It</text>
+<text x="584" y="559" fill="#9aa7b4" textLength="60">cannot</text>
+<text x="654" y="559" fill="#9aa7b4" textLength="40">give</text>
+<text x="24" y="579" fill="#9aa7b4" textLength="110">investment,</text>
+<text x="144" y="579" fill="#9aa7b4" textLength="100">financial,</text>
+<text x="254" y="579" fill="#9aa7b4" textLength="50">legal</text>
+<text x="314" y="579" fill="#9aa7b4" textLength="20">or</text>
+<text x="344" y="579" fill="#9aa7b4" textLength="30">tax</text>
+<text x="384" y="579" fill="#9aa7b4" textLength="70">advice.</text>
+</g>
+</svg>

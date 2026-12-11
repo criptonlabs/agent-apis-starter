@@ -1,0 +1,75 @@
+{
+  "steps": [
+    {
+      "address": "rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "balance_xrp": "1523.45",
+      "sequence": 77,
+      "owner_count": 3,
+      "ticket_count": 0,
+      "sponsored_owner_count": null,
+      "sponsoring_owner_count": null,
+      "sponsoring_account_count": null,
+      "transfer_fee_pct": "0",
+      "flags": {
+        "require_dest_tag": false,
+        "deposit_auth": false,
+        "disallow_xrp": false,
+        "disallow_incoming": {
+          "check": false,
+          "nftoken_offer": false,
+          "paychan": false,
+          "trustline": false
+        },
+        "require_auth": false,
+        "default_ripple": true,
+        "global_freeze": false,
+        "no_freeze": false,
+        "allow_clawback": false,
+        "disable_master": false,
+        "allow_trustline_locking": false
+      },
+      "regular_key": null,
+      "signer_list_set": false,
+      "domain": null,
+      "tick_size": null,
+      "amm_id": null,
+      "vault_id": null,
+      "loan_broker_id": null,
+      "trust_lines": [
+        {
+          "peer": "rL16q76pfGNboFUrUCpggfvubZG662n6Z3",
+          "currency": "524C555344000000000000000000000000000000",
+          "currency_ascii": "RLUSD",
+          "role": "holder",
+          "balance": "150.25",
+          "line_limit": "10000"
+        },
+        {
+          "peer": "rMm15CZmzPnHQEt8RJyfdtXNH7kaj9jAbP",
+          "currency": "USD",
+          "role": "holder",
+          "balance": "0",
+          "line_limit": "500"
+        },
+        {
+          "peer": "rNmNTEr3g1zPh3uvLNhv54iWsA8RkFPHQP",
+          "currency": "4D59544F4B454E00000000000000000000000001",
+          "currency_ascii": null,
+          "role": "holder",
+          "balance": "7.5",
+          "line_limit": "100"
+        }
+      ],
+      "lines_truncated": false,
+      "is_issuer": false,
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

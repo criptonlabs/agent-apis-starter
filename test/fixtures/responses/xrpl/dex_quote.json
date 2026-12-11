@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "base": "XRP",
+      "quote": "USD.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "amount": "250",
+      "filled": "250",
+      "partial": false,
+      "insufficientLiquidity": false,
+      "bestVenue": "clob",
+      "ammStatus": "no_pool",
+      "avgPrice": "0.1008",
+      "slippagePct": "0.80",
+      "venues": {
+        "clob": {
+          "avg_price": "0.1008",
+          "cost": "25.2",
+          "slippage_pct": "0.80",
+          "insufficient_liquidity": false,
+          "avg_price_after_fees": null
+        },
+        "amm": null
+      },
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

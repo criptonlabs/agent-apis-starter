@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "verdict": "reference_mismatch",
+      "failure_code": null,
+      "expected": {
+        "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "value": "100.25",
+        "value_atomic": "100250000"
+      },
+      "delivered": {
+        "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "value": "100.25",
+        "value_atomic": "100250000"
+      },
+      "excess": {
+        "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "value": "0",
+        "value_atomic": "0"
+      },
+      "slot": 312456900,
+      "settled_at": "2026-12-10T09:41:12.000Z",
+      "valuation": {
+        "value_usd": "100.25",
+        "value_eur": "92.4",
+        "usd_per_eur": "1.085",
+        "fx_rate_date": "2026-12-09",
+        "flag": "assumed_parity",
+        "data_source": "example-feed",
+        "note": "sample note"
+      },
+      "signature": "<signature>",
+      "recipient": "<address>",
+      "reference": "91925Dz5KRUuJn5Bm33oT8LEd2sYTbqZ4eB3VtGRZ8uu",
+      "source": null,
+      "meta": {
+        "slot": 312456900,
+        "commitment": "finalized",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

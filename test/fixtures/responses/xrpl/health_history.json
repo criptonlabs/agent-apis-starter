@@ -1,0 +1,42 @@
+{
+  "steps": [
+    {
+      "window": "24h",
+      "bucket_seconds": 3600,
+      "buckets": [
+        {
+          "start": "2026-12-10T09:00:00.000Z",
+          "members": [
+            {
+              "member": "node-a.example.test",
+              "samples": 60,
+              "up": 60,
+              "uptime_pct": "100.00",
+              "avg_latency_ms": 82
+            }
+          ]
+        }
+      ],
+      "nodes": [
+        {
+          "member": "node-a.example.test",
+          "uptime_pct": "99.95",
+          "median_latency_ms": 81
+        },
+        {
+          "member": "node-b.example.test",
+          "uptime_pct": "97.10",
+          "median_latency_ms": null
+        }
+      ],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

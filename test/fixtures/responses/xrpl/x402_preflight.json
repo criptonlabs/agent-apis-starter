@@ -1,0 +1,47 @@
+{
+  "steps": [
+    {
+      "verdict": "block",
+      "blockers": ["destination_line_missing"],
+      "warnings": [],
+      "readiness": {
+        "verdict": "not_ready",
+        "reasons": ["destination_line_missing"],
+        "warnings": [],
+        "checks_failed": ["destination_line"],
+        "spendable_xrp": "1620.5",
+        "reserve_base_xrp": "1",
+        "reserve_inc_xrp": "0.2",
+        "source_owner_count": 3,
+        "fee_drops": "12",
+        "transfer_fee_pct": null,
+        "source_balance": {
+          "asset": "XRP",
+          "value": "1623.5"
+        },
+        "required_source_balance": {
+          "asset": "XRP",
+          "value": "500"
+        },
+        "max_sendable": {
+          "asset": "XRP",
+          "value": "1500.75"
+        },
+        "source": "rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+        "destination": "rL16q76pfGNboFUrUCpggfvubZG662n6Z3",
+        "asset": "XRP",
+        "amount": "500",
+        "destination_tag": null,
+        "credentials": null
+      },
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

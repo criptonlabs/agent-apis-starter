@@ -1,0 +1,81 @@
+{
+  "steps": [
+    {
+      "asset_a": "XRP",
+      "asset_b": "USD.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "window_range": {
+        "from_ledger": 91148167,
+        "to_ledger": 91234567,
+        "from_close_time": "2026-12-09T10:15:30.000Z",
+        "to_close_time": "2026-12-10T10:15:30.000Z",
+        "seconds": 86400
+      },
+      "now_ledger": 91234567,
+      "reserves": {
+        "a": {
+          "start": "51000",
+          "now": "52000.5",
+          "change": null,
+          "per_lp_token_change_pct": null
+        },
+        "b": {
+          "start": "5500",
+          "now": "5400.25",
+          "change": null,
+          "per_lp_token_change_pct": null
+        }
+      },
+      "lp_supply": {
+        "currency": "0300000000000000000000000000000000000000",
+        "currency_ascii": null,
+        "start": "16700",
+        "now": "16750.3",
+        "change": "50.3",
+        "change_pct": "0.35"
+      },
+      "flows": {
+        "a": {
+          "liquidity": "100",
+          "trades": "-20"
+        },
+        "b": {
+          "liquidity": "10",
+          "trades": "2"
+        }
+      },
+      "trading_fee_pct": "0.5",
+      "start_trading_fee_pct": null,
+      "drain": {
+        "lp_supply_change_1h_pct": "0.01",
+        "band": "normal",
+        "window_range": {
+          "from_ledger": 91148167,
+          "to_ledger": 91234567,
+          "from_close_time": "2026-12-09T10:15:30.000Z",
+          "to_close_time": "2026-12-10T10:15:30.000Z",
+          "seconds": 86400
+        }
+      },
+      "baseline": {
+        "window": "7d",
+        "figures": []
+      },
+      "yield": {
+        "lp_token_growth_pct": null,
+        "lp_token_growth_annualized_pct": null,
+        "impermanent_loss_pct": null,
+        "lp_vs_hold_pct": "1.2",
+        "close_time_error_ratio": null
+      },
+      "reasons": ["warming_up"],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

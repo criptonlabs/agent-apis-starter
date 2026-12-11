@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {
+      "source": "BbYx6VpT57DQhejQkZ1gjBKvJvtWyuWRcs3nZETbfjKz",
+      "destination": "<address>",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "5",
+      "amount_atomic": "5000000",
+      "source_balance": {
+        "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "value": "42.75",
+        "value_atomic": "42750000"
+      },
+      "decimals": 6,
+      "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "source_token_account": "<address-2>",
+      "destination_token_account": null,
+      "verdict": "not_ready",
+      "reasons": ["insufficient_balance", "destination_frozen"],
+      "warnings": ["memo_required"],
+      "checks_failed": ["destination_token_account"],
+      "requires_ata_creation": true,
+      "ata_creation_lamports": "2039280",
+      "transfer_fee_atomic": "25000",
+      "net_amount_atomic": "4975000",
+      "destination_kind": "wallet",
+      "ui_multiplier": null,
+      "interest_rate_pct": null,
+      "transfer_fee_next": {
+        "transfer_fee_pct": "0.50",
+        "transfer_fee_max": "100000",
+        "epoch": 812
+      },
+      "meta": {
+        "slot": 312456789,
+        "commitment": "finalized",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

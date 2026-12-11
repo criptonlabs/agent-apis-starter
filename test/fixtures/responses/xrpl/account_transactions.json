@@ -1,0 +1,79 @@
+{
+  "steps": [
+    {
+      "address": "rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "limit": 20,
+      "transactions": [
+        {
+          "hash": "99B39D1F035EB2F341D5202B744574061A989789641A381D02203FE88B3AA357",
+          "ledger_index": 91234000,
+          "close_time": "2026-12-10T09:58:01.000Z",
+          "type": "Payment",
+          "result": "tesSUCCESS",
+          "counterparty": "rL16q76pfGNboFUrUCpggfvubZG662n6Z3",
+          "delivered": {
+            "asset": "XRP",
+            "value": "25.5"
+          },
+          "delivered_unavailable": false,
+          "direction": "in",
+          "fee_xrp": "0.000012",
+          "partial_payment": false,
+          "destination_tag": null,
+          "source_tag": null,
+          "invoice_id": null,
+          "balance_changes": []
+        },
+        {
+          "hash": "64C8A4679C9FC5AB030759C86F28B8378D6C89C00B6F1254C7F699CF88E0A2B9",
+          "ledger_index": 91234000,
+          "close_time": "2026-12-10T09:40:12.000Z",
+          "type": "OfferCreate",
+          "result": "tesSUCCESS",
+          "counterparty": "rL16q76pfGNboFUrUCpggfvubZG662n6Z3",
+          "delivered": {
+            "asset": "XRP",
+            "value": null
+          },
+          "delivered_unavailable": true,
+          "direction": "out",
+          "fee_xrp": "0.000012",
+          "partial_payment": false,
+          "destination_tag": null,
+          "source_tag": null,
+          "invoice_id": null,
+          "balance_changes": []
+        },
+        {
+          "hash": "92449A8056C160687E5D126838B7E959CD3B2136B01F530BC542970E67C857F0",
+          "ledger_index": 91234000,
+          "close_time": "2026-12-09T22:03:45.000Z",
+          "type": null,
+          "result": "tecPATH_DRY",
+          "counterparty": "rL16q76pfGNboFUrUCpggfvubZG662n6Z3",
+          "delivered": {
+            "asset": "XRP",
+            "value": "0"
+          },
+          "delivered_unavailable": false,
+          "direction": "out",
+          "fee_xrp": "0.000012",
+          "partial_payment": false,
+          "destination_tag": null,
+          "source_tag": null,
+          "invoice_id": null,
+          "balance_changes": []
+        }
+      ],
+      "marker": null,
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

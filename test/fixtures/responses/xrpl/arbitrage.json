@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "base": "XRP",
+      "quote": "USD.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "amm_spot_price": "0.1002",
+      "trading_fee_pct": "0.5",
+      "amm_to_clob": {
+        "status": "open",
+        "best_bid": "0.0990",
+        "gap_bps": "12.5",
+        "executable_base": "5000",
+        "net_quote_profit": "3.25"
+      },
+      "clob_to_amm": {
+        "status": "no_opportunity",
+        "best_ask": "0.1001",
+        "gap_bps": null,
+        "executable_base": "0",
+        "net_quote_profit": null
+      },
+      "triangles": [
+        {
+          "path": ["XRP", "USD", "EUR", "XRP"],
+          "legs": [],
+          "gap_bps": "4.2",
+          "top_size_xrp": "1000"
+        },
+        {
+          "path": ["XRP", "USD", "GBP", "XRP"],
+          "legs": [],
+          "gap_bps": null,
+          "top_size_xrp": null
+        }
+      ],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

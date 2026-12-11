@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "xrpl": {
+      "command": "pnpm",
+      "args": ["exec", "agent-apis-xrpl", "mcp"],
+      "env": {
+        "CRIPTON_TIER": "free"
+      }
+    },
+    "solana": {
+      "command": "pnpm",
+      "args": ["exec", "agent-apis-solana", "mcp"],
+      "env": {
+        "CRIPTON_TIER": "free"
+      }
+    }
+  }
+}

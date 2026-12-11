@@ -1,0 +1,56 @@
+{
+  "steps": [
+    {
+      "base": "XRP",
+      "quote": "USD.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "domain": null,
+      "side": "buy",
+      "depth": 10,
+      "depth_effective": 10,
+      "amount": "250",
+      "filled": "250",
+      "partial": false,
+      "insufficient_liquidity": false,
+      "book_truncated": false,
+      "best_price": "0.1000",
+      "worst_price": "0.1030",
+      "avg_price": "0.1013",
+      "slippage_pct": "1.30",
+      "transfer_fee_applied": false,
+      "transfer_fee_pct": null,
+      "transfer_fee_issuer": null,
+      "avg_price_after_fees": null,
+      "venues": {
+        "best": "amm",
+        "amm_status": "ok",
+        "clob": {
+          "avg_price": "0.1013",
+          "cost": "25.325",
+          "slippage_pct": "1.30",
+          "insufficient_liquidity": false,
+          "avg_price_after_fees": null
+        },
+        "amm": {
+          "avg_price": "0.1008",
+          "cost": "25.2",
+          "slippage_pct": "1.00",
+          "insufficient_liquidity": false,
+          "avg_price_after_fees": null,
+          "spot_price": "0.0998",
+          "spot_price_with_fee": "0.1003",
+          "trading_fee_pct": "0.5"
+        },
+        "amm_ledger_index": 91234566,
+        "amm_age_seconds": 4
+      },
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

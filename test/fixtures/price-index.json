@@ -1,0 +1,254 @@
+{
+  "x402Version": 2,
+  "payments_mode": "x402",
+  "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+  "asset": "USDC",
+  "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "vat_included": true,
+  "routes": [
+    {
+      "resource": "/v1/pro/xrpl/fee",
+      "description": "XRPL fee levels and congestion.",
+      "mode": "both",
+      "denominations": [
+        {
+          "denomination": "EUR",
+          "debit": "0.0137",
+          "approx_calls": 182
+        },
+        {
+          "denomination": "USD",
+          "debit": "0.0158",
+          "approx_calls": 158
+        }
+      ],
+      "price_per_call": {
+        "amount": "0.0173",
+        "asset": "USDC"
+      },
+      "prices": [
+        {
+          "amount": "0.0173",
+          "asset": "USDC",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        {
+          "amount": "0.0169",
+          "asset": "EURC",
+          "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+        },
+        {
+          "amount": "0.0181",
+          "asset": "RLUSD",
+          "network": "xrpl:0",
+          "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+          "currency": "524C555344000000000000000000000000000000",
+          "currency_ascii": "RLUSD"
+        }
+      ],
+      "links": {
+        "requirements": "https://api.criptonlabs.com/v1/pro/requirements?resource=%2Fv1%2Fpro%2Fxrpl%2Ffee",
+        "docs": "https://api.criptonlabs.com/docs/xrpl-fee.md"
+      }
+    },
+    {
+      "resource": "/v1/pro/xrpl/payment-readiness",
+      "description": "Whether an XRPL payment can be sent.",
+      "mode": "both",
+      "denominations": [
+        {
+          "denomination": "EUR",
+          "debit": "0.0211",
+          "approx_calls": 118
+        },
+        {
+          "denomination": "USD",
+          "debit": "0.0243",
+          "approx_calls": 102
+        }
+      ],
+      "price_per_call": {
+        "amount": "0.0262",
+        "asset": "USDC"
+      },
+      "prices": [
+        {
+          "amount": "0.0262",
+          "asset": "USDC",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        {
+          "amount": "0.0257",
+          "asset": "EURC",
+          "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+        },
+        {
+          "amount": "0.0268",
+          "asset": "RLUSD",
+          "network": "xrpl:0",
+          "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+          "currency": "524C555344000000000000000000000000000000",
+          "currency_ascii": "RLUSD"
+        }
+      ],
+      "links": {
+        "requirements": "https://api.criptonlabs.com/v1/pro/requirements?resource=%2Fv1%2Fpro%2Fxrpl%2Fpayment-readiness",
+        "docs": "https://api.criptonlabs.com/docs/xrpl-payment-readiness.md"
+      }
+    },
+    {
+      "resource": "/v1/pro/xrpl/paths",
+      "description": "XRPL payment paths.",
+      "mode": "both",
+      "denominations": [
+        {
+          "denomination": "EUR",
+          "debit": "0.0318"
+        },
+        {
+          "denomination": "USD",
+          "debit": "0.0366"
+        }
+      ],
+      "price_per_call": {
+        "amount": "0.0391",
+        "asset": "USDC"
+      },
+      "prices": [
+        {
+          "amount": "0.0391",
+          "asset": "USDC",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        {
+          "amount": "0.0384",
+          "asset": "EURC",
+          "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+        },
+        {
+          "amount": "0.0397",
+          "asset": "RLUSD",
+          "network": "xrpl:0",
+          "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+          "currency": "524C555344000000000000000000000000000000",
+          "currency_ascii": "RLUSD"
+        }
+      ],
+      "links": {
+        "requirements": "https://api.criptonlabs.com/v1/pro/requirements?resource=%2Fv1%2Fpro%2Fxrpl%2Fpaths",
+        "docs": "https://api.criptonlabs.com/docs/xrpl-paths.md"
+      }
+    },
+    {
+      "resource": "/v1/pro/solana/health",
+      "description": "Solana network health.",
+      "mode": "both",
+      "denominations": [
+        {
+          "denomination": "EUR",
+          "debit": "0.0094",
+          "approx_calls": 265
+        },
+        {
+          "denomination": "USD",
+          "debit": "0.0109",
+          "approx_calls": 229
+        }
+      ],
+      "price_per_call": {
+        "amount": "0.0117",
+        "asset": "USDC"
+      },
+      "prices": [
+        {
+          "amount": "0.0117",
+          "asset": "USDC",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        {
+          "amount": "0.0112",
+          "asset": "EURC",
+          "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+        },
+        {
+          "amount": "0.0123",
+          "asset": "RLUSD",
+          "network": "xrpl:0",
+          "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+          "currency": "524C555344000000000000000000000000000000",
+          "currency_ascii": "RLUSD"
+        }
+      ],
+      "links": {
+        "requirements": "https://api.criptonlabs.com/v1/pro/requirements?resource=%2Fv1%2Fpro%2Fsolana%2Fhealth",
+        "docs": "https://api.criptonlabs.com/docs/solana-health.md"
+      }
+    },
+    {
+      "resource": "/v1/pro/xrpl/ledger/latest",
+      "description": "Latest XRPL ledger.",
+      "mode": "credits",
+      "denominations": [
+        {
+          "denomination": "EUR",
+          "debit": "0.0047"
+        },
+        {
+          "denomination": "USD",
+          "debit": "0.0054"
+        }
+      ],
+      "links": {
+        "requirements": "https://api.criptonlabs.com/v1/pro/requirements?resource=%2Fv1%2Fpro%2Fxrpl%2Fledger%2Flatest",
+        "docs": "https://api.criptonlabs.com/docs/xrpl-ledger-latest.md"
+      }
+    },
+    {
+      "resource": "/v1/pro/xrpl/network/health",
+      "description": "XRPL network health.",
+      "mode": "both",
+      "price_per_call": {
+        "amount": "0.0071",
+        "asset": "USDC"
+      },
+      "prices": [
+        {
+          "amount": "0.0071",
+          "asset": "USDC",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        {
+          "amount": "0.0068",
+          "asset": "EURC",
+          "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+        },
+        {
+          "amount": "0.0076",
+          "asset": "RLUSD",
+          "network": "xrpl:0",
+          "issuer": "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
+          "currency": "524C555344000000000000000000000000000000",
+          "currency_ascii": "RLUSD"
+        }
+      ],
+      "links": {
+        "requirements": "https://api.criptonlabs.com/v1/pro/requirements?resource=%2Fv1%2Fpro%2Fxrpl%2Fnetwork%2Fhealth",
+        "docs": "https://api.criptonlabs.com/docs/xrpl-network-health.md"
+      }
+    },
+    {
+      "resource": "/v1/pro/solana/slot/latest",
+      "description": "Latest Solana slot.",
+      "mode": "credits",
+      "links": {
+        "requirements": "https://api.criptonlabs.com/v1/pro/requirements?resource=%2Fv1%2Fpro%2Fsolana%2Fslot%2Flatest",
+        "docs": "https://api.criptonlabs.com/docs/solana-slot-latest.md"
+      }
+    }
+  ],
+  "tools": [],
+  "links": {
+    "pro_docs": "https://api.criptonlabs.com/docs/pro.md",
+    "payments_guide": "https://api.criptonlabs.com/docs/guides/payments.md"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "steps": [
+    {
+      "status": "degraded",
+      "nodes": [
+        {
+          "member": "node-a.example.test",
+          "state": "up",
+          "latency_ms": 84,
+          "ledger_index": 91234567,
+          "ledger_age_seconds": 3,
+          "load_factor_multiplier": null,
+          "server_state": "full",
+          "complete_ledgers": null,
+          "amendment_blocked": null,
+          "error": null,
+          "sampled_at": "2026-12-10T10:15:00.000Z"
+        },
+        {
+          "member": "node-b.example.test",
+          "state": "down",
+          "latency_ms": null,
+          "ledger_index": null,
+          "ledger_age_seconds": null,
+          "load_factor_multiplier": null,
+          "server_state": "disconnected",
+          "complete_ledgers": null,
+          "amendment_blocked": null,
+          "error": "timeout",
+          "sampled_at": "2026-12-10T10:15:00.000Z"
+        },
+        {
+          "member": "node-c.example.test",
+          "state": "up",
+          "latency_ms": 90,
+          "ledger_index": 91234566,
+          "ledger_age_seconds": 3,
+          "load_factor_multiplier": null,
+          "server_state": "full",
+          "complete_ledgers": null,
+          "amendment_blocked": null,
+          "error": null,
+          "sampled_at": "2026-12-10T10:15:00.000Z"
+        }
+      ],
+      "median_latency_ms": 87,
+      "ledger_index": 91234567,
+      "last_probe_at": "2026-12-10T10:15:00.000Z",
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}

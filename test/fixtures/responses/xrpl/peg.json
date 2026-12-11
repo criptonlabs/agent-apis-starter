@@ -1,0 +1,42 @@
+{
+  "steps": [
+    {
+      "asset": "USD.rfPKZx9RZZE5HwQPBAw3RbrBoPA3xpCgAW",
+      "against": "XRP",
+      "expected_price": "1.0000",
+      "routes": [],
+      "deviation_bps": "35.2",
+      "status": "drifting",
+      "bid_depth_at_peg_50": "12000",
+      "ask_depth_at_peg_50": "12000.5",
+      "depth_at_peg_50": "24000.5",
+      "reference_rate": {
+        "rate_date": "2026-12-09",
+        "usd_per_eur": "1.0842",
+        "age_days": 1,
+        "data_source": "example-feed"
+      },
+      "baseline": {
+        "window": "7d",
+        "figures": []
+      },
+      "time_in_band": {
+        "window": "7d",
+        "points": 100,
+        "gaps": 2,
+        "on_peg_ratio": "0.9120",
+        "drifting_ratio": "0.0700",
+        "off_peg_ratio": "0.0180"
+      },
+      "reasons": ["baseline_unavailable"],
+      "meta": {
+        "ledger_index": 91234567,
+        "ledger_state": "validated",
+        "as_of": "2026-12-10T10:15:30.000Z",
+        "age_seconds": 3,
+        "cache": "hit",
+        "stale": false
+      }
+    }
+  ]
+}
