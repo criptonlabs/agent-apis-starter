@@ -564,9 +564,9 @@ describe("Bundled catalog passes its check", () => {
     expect(parseCatalog(text)).toEqual(bundledCatalog());
   });
 
-  it("has an expiry after its issue date and version 1", () => {
+  it("has an expiry after its issue date and version 2", () => {
     const file = bundledCatalog();
-    expect(file.version).toBe(1);
+    expect(file.version).toBe(2);
     expect(Date.parse(file.expires_at)).toBeGreaterThan(Date.parse(file.issued_at));
   });
 });

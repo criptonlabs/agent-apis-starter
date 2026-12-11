@@ -2561,7 +2561,7 @@
         "name": "issuer",
         "kind": "xrpl-address",
         "required": false,
-        "description": "The issuer of the asset",
+        "description": "The issuer of the asset; required unless the asset is XRP",
         "probes": {
           "7": {
             "value": {
@@ -3067,7 +3067,7 @@
         "name": "against",
         "kind": "xrpl-asset",
         "required": false,
-        "description": "The asset to measure the peg against",
+        "description": "A USD registry stablecoin to price the asset in; omit it for the peg default",
         "probes": {
           "7": {
             "value": {
@@ -3310,7 +3310,7 @@
         "name": "asset",
         "kind": "xrpl-asset",
         "required": true,
-        "description": "The asset, XRP or CODE.issuer",
+        "description": "The registry stablecoin (RLUSD, USDC or EURØP), as CODE.issuer",
         "probes": {
           "7": {
             "value": {
@@ -5099,7 +5099,7 @@
         "name": "mint",
         "kind": "solana-mint",
         "required": true,
-        "description": "The token mint address",
+        "description": "Registry stablecoin mint: USDC, EURC or PYUSD",
         "probes": {
           "7": {
             "value": {

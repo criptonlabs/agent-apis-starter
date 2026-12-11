@@ -1,6 +1,6 @@
 {
   "schema": "question-catalog/1",
-  "version": 1,
+  "version": 2,
   "issued_at": "2026-12-11T00:00:00Z",
   "expires_at": "2027-12-11T00:00:00Z",
   "topics": [
@@ -644,10 +644,13 @@
         "es": "Postura de un token de XRPL"
       },
       "examples": {
-        "en": ["What is the token posture of RLUSD on XRPL?", "Is the RLUSD token on XRPL risky?"],
+        "en": [
+          "What is the token posture of RLUSD on XRPL?",
+          "Which flags does the issuer of the RLUSD token set on XRPL?"
+        ],
         "es": [
           "¿Cuál es la postura del token RLUSD en XRPL?",
-          "¿Tiene riesgo el token RLUSD en XRPL?"
+          "¿Qué flags tiene activados el emisor del token RLUSD en XRPL?"
         ]
       },
       "keywords": {
@@ -1250,8 +1253,8 @@
           "kind": "xrpl-address",
           "required": false,
           "description": {
-            "en": "The issuer of the asset",
-            "es": "El emisor del activo"
+            "en": "The issuer of the asset; required unless the asset is XRP",
+            "es": "El emisor del activo; obligatorio salvo que el activo sea XRP"
           }
         },
         {
@@ -1489,8 +1492,8 @@
           "kind": "xrpl-asset",
           "required": false,
           "description": {
-            "en": "The asset to measure the peg against",
-            "es": "El activo frente al que se mide la paridad"
+            "en": "A USD registry stablecoin to price the asset in; omit it for the peg default",
+            "es": "Una stablecoin USD del registro en la que medir el activo; omítela para la referencia por defecto"
           }
         }
       ],
@@ -1617,8 +1620,8 @@
           "kind": "xrpl-asset",
           "required": true,
           "description": {
-            "en": "The asset, XRP or CODE.issuer",
-            "es": "El activo: XRP o CODE.issuer"
+            "en": "The registry stablecoin (RLUSD, USDC or EURØP), as CODE.issuer",
+            "es": "La stablecoin del registro (RLUSD, USDC o EURØP), como CODE.issuer"
           }
         }
       ],
@@ -2451,7 +2454,7 @@
         "es": "Cambio del suministro de stablecoins en Solana"
       },
       "examples": {
-        "en": ["How much stablecoin supply was minted or burned on Solana?"],
+        "en": ["How much USDC was minted or burned on Solana?"],
         "es": ["¿Cuánto USDC se ha emitido o quemado en Solana?"]
       },
       "keywords": {
@@ -2465,8 +2468,8 @@
           "kind": "solana-mint",
           "required": true,
           "description": {
-            "en": "The token mint address",
-            "es": "La dirección mint del token"
+            "en": "Registry stablecoin mint: USDC, EURC or PYUSD",
+            "es": "Mint de una stablecoin del registro: USDC, EURC o PYUSD"
           }
         },
         {

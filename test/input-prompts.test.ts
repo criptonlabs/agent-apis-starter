@@ -98,7 +98,7 @@ const PROMPTS: Readonly<Record<string, readonly string[]>> = {
     "amount: The amount the requirement asks for, in drops for XRP and in token units for an issued asset",
     "payTo: The XRPL address that receives the payment",
     "payer: The XRPL address that pays",
-    "issuer: The issuer of the asset",
+    "issuer: The issuer of the asset; required unless the asset is XRP",
     "destinationTag: The destination tag",
   ],
   "xrpl.domain_eligibility": [
@@ -117,14 +117,16 @@ const PROMPTS: Readonly<Record<string, readonly string[]>> = {
   ],
   "xrpl.peg": [
     "asset: The stablecoin, as CODE.issuer",
-    "against: The asset to measure the peg against",
+    "against: A USD registry stablecoin to price the asset in; omit it for the peg default",
   ],
   "xrpl.arbitrage": [
     "base: The base asset, XRP or CODE.issuer",
     "quote: The quote asset, XRP or CODE.issuer",
     "includeTriangles: true to include triangular paths",
   ],
-  "xrpl.liquidity_stress": ["asset: The asset, XRP or CODE.issuer"],
+  "xrpl.liquidity_stress": [
+    "asset: The registry stablecoin (RLUSD, USDC or EURØP), as CODE.issuer",
+  ],
   "xrpl.network_metrics": ["window: The period to read: 1h, 24h, 7d or 30d"],
   "xrpl.network_history": ["window: The period to read: 30d or 1y"],
   "xrpl.amm_flow": [
@@ -180,7 +182,7 @@ const PROMPTS: Readonly<Record<string, readonly string[]>> = {
     "lastValidBlockHeight: The last valid block height",
   ],
   "solana.stablecoin_supply": [
-    "mint: The token mint address",
+    "mint: Registry stablecoin mint: USDC, EURC or PYUSD",
     "window: The period to read: 1h, 24h, 7d or 30d",
   ],
 };
