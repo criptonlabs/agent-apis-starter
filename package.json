@@ -20,9 +20,9 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.103",
-    "@criptonlabs/agent-apis-core": "^0.7.0",
-    "@criptonlabs/agent-apis-solana": "^0.7.0",
-    "@criptonlabs/agent-apis-xrpl": "^0.7.0",
+    "@criptonlabs/agent-apis-core": "^0.7.1",
+    "@criptonlabs/agent-apis-solana": "^0.7.1",
+    "@criptonlabs/agent-apis-xrpl": "^0.7.1",
     "@modelcontextprotocol/server": "2.5.0",
     "ai": "^7.1.4",
     "zod": "^4.6.7"
