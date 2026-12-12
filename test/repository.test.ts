@@ -920,9 +920,7 @@ describe("README", () => {
     expect(names).not.toContain("@mastra/core");
     expect(names).not.toContain("@elizaos/core");
     for (const kit of KITS) {
-      expect(section).toContain(
-        `https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/${kit}#frameworks`,
-      );
+      expect(section).toContain(`https://criptonlabs.com/sdk/docs/${kit}.html#frameworks`);
     }
   });
 
@@ -1548,7 +1546,7 @@ const SECOND_ROW = [
   "https://img.shields.io/badge/Solana-USDC_%7C_EURC-",
 ];
 
-const DOCS_URL = "https://criptonlabs.github.io/agent-apis-sdk/";
+const DOCS_URL = "https://criptonlabs.com/sdk/docs/";
 
 describe("README badges and Orbi", () => {
   it("README badges list only what holds: the two rows in order", () => {

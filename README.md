@@ -5,7 +5,7 @@
 <h1 align="center">Criptonlabs Agent APIs starter</h1>
 
 <p align="center">
-  A template for an AI agent that answers questions about the XRP Ledger and Solana with data from the <a href="https://api.criptonlabs.com">Criptonlabs Agent APIs</a>. It uses the <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl"><code>@criptonlabs/agent-apis-xrpl</code></a> and <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana"><code>@criptonlabs/agent-apis-solana</code></a> kits, shows its plan and cost before any request, works with any OpenAI-compatible LLM, and, by default, pays nothing and signs nothing. The full guide is on the <a href="https://criptonlabs.github.io/agent-apis-sdk/">documentation site</a>.
+  A template for an AI agent that answers questions about the XRP Ledger and Solana with data from the <a href="https://api.criptonlabs.com">Criptonlabs Agent APIs</a>. It uses the <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl"><code>@criptonlabs/agent-apis-xrpl</code></a> and <a href="https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana"><code>@criptonlabs/agent-apis-solana</code></a> kits, shows its plan and cost before any request, works with any OpenAI-compatible LLM, and, by default, pays nothing and signs nothing. The full guide is on the <a href="https://criptonlabs.com/sdk/docs/">documentation site</a>.
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 
 <p align="center">
   <a href="https://github.com/criptonlabs/agent-apis-starter/generate"><img alt="Use this template" src="https://img.shields.io/badge/Use_this_template-2EA44F?style=flat-square&amp;logo=github&amp;logoColor=white"></a>
-  <a href="https://criptonlabs.github.io/agent-apis-sdk/"><img alt="Documentation site" src="https://img.shields.io/badge/Documentation-read_the_guide-0F766E?style=flat-square"></a>
+  <a href="https://criptonlabs.com/sdk/docs/"><img alt="Documentation site" src="https://img.shields.io/badge/Documentation-read_the_guide-0F766E?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -71,18 +71,18 @@ Orbi is only a picture: it reads nothing and decides nothing. The image above cy
 
 ## Documentation
 
-The [documentation site](https://criptonlabs.github.io/agent-apis-sdk/) covers the starter and both kits in more depth than this README:
+The [documentation site](https://criptonlabs.com/sdk/docs/) covers the starter and both kits in more depth than this README:
 
-- [Quickstart](https://criptonlabs.github.io/agent-apis-sdk/quickstart.html): your copy, live data with no key, the LLM and your first question.
-- [From question to receipt](https://criptonlabs.github.io/agent-apis-sdk/how-it-works.html): how a question becomes a plan, its requests and its answer.
-- [Settings, LLMs and MCP](https://criptonlabs.github.io/agent-apis-sdk/configure.html): settings and `.env`, other LLMs and MCP clients.
-- [Examples](https://criptonlabs.github.io/agent-apis-sdk/examples.html): XRPL and Solana questions, running a type directly, JSON for other programs and kit code.
-- [Terminal, plain and JSON](https://criptonlabs.github.io/agent-apis-sdk/views.html): the three views.
-- [Quota, x402 and credits](https://criptonlabs.github.io/agent-apis-sdk/payments.html): the free quota, pay per call and prepaid credits.
-- [Security](https://criptonlabs.github.io/agent-apis-sdk/security.html): secrets, what the model sees, payments, untrusted text and the network.
-- [Question types, flags, exit codes](https://criptonlabs.github.io/agent-apis-sdk/reference.html): the reference.
+- [Quickstart](https://criptonlabs.com/sdk/docs/quickstart.html): your copy, live data with no key, the LLM and your first question.
+- [From question to receipt](https://criptonlabs.com/sdk/docs/how-it-works.html): how a question becomes a plan, its requests and its answer.
+- [Settings, LLMs and MCP](https://criptonlabs.com/sdk/docs/configure.html): settings and `.env`, other LLMs and MCP clients.
+- [Examples](https://criptonlabs.com/sdk/docs/examples.html): XRPL and Solana questions, running a type directly, JSON for other programs and kit code.
+- [Terminal, plain and JSON](https://criptonlabs.com/sdk/docs/views.html): the three views.
+- [Quota, x402 and credits](https://criptonlabs.com/sdk/docs/payments.html): the free quota, pay per call and prepaid credits.
+- [Security](https://criptonlabs.com/sdk/docs/security.html): secrets, what the model sees, payments, untrusted text and the network.
+- [Question types, flags, exit codes](https://criptonlabs.com/sdk/docs/reference.html): the reference.
 
-The kits have their own pages: the [XRPL kit](https://criptonlabs.github.io/agent-apis-sdk/xrpl.html) and the [Solana kit](https://criptonlabs.github.io/agent-apis-sdk/solana.html).
+The kits have their own pages: the [XRPL kit](https://criptonlabs.com/sdk/docs/xrpl.html) and the [Solana kit](https://criptonlabs.com/sdk/docs/solana.html).
 
 ## Quickstart
 
@@ -710,7 +710,7 @@ The TypeScript runs as it is, with Node's built-in type stripping: no build step
 
 ## Customize
 
-- **A question type.** Add an entry to `types` in `src/catalog/questions.json`: its id, network, topic, profiles, titles and example questions in English and Spanish, keywords, inputs with their kinds, the kit tool and the response fields that its template uses. The file is checked when the agent starts, and an error names the member that is wrong. Then add its answer template (`conclude`) to `XRPL_CODE` in `src/catalog/xrpl.ts` or `SOLANA_CODE` in `src/catalog/solana.ts`, and the routes of its tool to `XRPL_TOOLS` or `SOLANA_TOOLS` there. The tests then check it: the tool must exist in the kit's AI SDK map, the fields must exist in a recorded response under `test/fixtures/responses/<network>/`, and `test/resolve-rules.test.ts` needs an English and a Spanish example question for it. Then add its row to the catalog table in [Question types](#question-types) and update the type counts there ("32 XRPL types and 15 Solana types") and in `test/catalog.test.ts`: a test compares the table with the catalog. The kits document [the XRPL tools](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl#tools) and [the Solana tools](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana#tools).
+- **A question type.** Add an entry to `types` in `src/catalog/questions.json`: its id, network, topic, profiles, titles and example questions in English and Spanish, keywords, inputs with their kinds, the kit tool and the response fields that its template uses. The file is checked when the agent starts, and an error names the member that is wrong. Then add its answer template (`conclude`) to `XRPL_CODE` in `src/catalog/xrpl.ts` or `SOLANA_CODE` in `src/catalog/solana.ts`, and the routes of its tool to `XRPL_TOOLS` or `SOLANA_TOOLS` there. The tests then check it: the tool must exist in the kit's AI SDK map, the fields must exist in a recorded response under `test/fixtures/responses/<network>/`, and `test/resolve-rules.test.ts` needs an English and a Spanish example question for it. Then add its row to the catalog table in [Question types](#question-types) and update the type counts there ("32 XRPL types and 15 Solana types") and in `test/catalog.test.ts`: a test compares the table with the catalog. The kits document [the XRPL tools](https://criptonlabs.com/sdk/docs/xrpl.html#tools) and [the Solana tools](https://criptonlabs.com/sdk/docs/solana.html#tools).
 - **Topics and profiles.** The `topics` of `src/catalog/questions.json` group the types in `--list`, `/topics` and the suggestions; a type's `profiles` list says which profiles consider it. `DEFAULT_MODES` and `PROFILE_DESCRIPTIONS` stay in `src/catalog/profiles.ts`.
 - **Dialogue texts.** The hints, prompts, guidance, command descriptions and format lines, in English and Spanish, are in `src/dialogue/messages.json`. Titles, examples and the texts of that file are one line of plain text, with no price, no cost figure, no personal name and no emoji. The example questions of a type name assets by symbol (`XRP`, `RLUSD`, `SOL`, `USDC`, `EURC`) and hold no address, hash or signature. The tests check these rules.
 - **The evaluation.** `pnpm evaluate` runs a set of questions in `test/fixtures/evaluation/` through the rules and prints how often they find the right type and its inputs, next to the recorded baseline. `pnpm evaluate --record` writes a new baseline after you change keywords or examples. `pnpm evaluate --model` also sends the questions that the rules leave open to your configured LLM. It reads `.env`, uses your key and your quota, and never runs in CI: run it yourself, when you want to compare models.
@@ -723,7 +723,7 @@ The TypeScript runs as it is, with Node's built-in type stripping: no build step
 
 ## Frameworks
 
-This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools and to ask the model. The kits also ship Mastra and ElizaOS adapters, described in the Frameworks section of the [XRPL kit](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/xrpl#frameworks) and of the [Solana kit](https://github.com/criptonlabs/agent-apis-sdk/tree/main/packages/solana#frameworks). Neither is a dependency here. The [documentation site](https://criptonlabs.github.io/agent-apis-sdk/) covers both kits.
+This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools and to ask the model. The kits also ship Mastra and ElizaOS adapters, described in the Frameworks section of the [XRPL kit](https://criptonlabs.com/sdk/docs/xrpl.html#frameworks) and of the [Solana kit](https://criptonlabs.com/sdk/docs/solana.html#frameworks). Neither is a dependency here. The [documentation site](https://criptonlabs.com/sdk/docs/) covers both kits.
 
 ## What the agent will not do
 
