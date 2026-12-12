@@ -4,6 +4,7 @@ import { PassThrough, Readable } from "node:stream";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
 import { runAgent } from "../../src/agent.ts";
 import { bundledCatalog } from "../../src/catalog/load.ts";
+import type { CatalogLoader } from "../../src/catalog/remote.ts";
 import { SOLANA_TYPES } from "../../src/catalog/solana.ts";
 import type { QuestionType } from "../../src/catalog/types.ts";
 import { XRPL_TYPES } from "../../src/catalog/xrpl.ts";
@@ -133,7 +134,7 @@ export function useAgentTests(): void {
   let savedEnv: NodeJS.ProcessEnv = {};
   beforeEach(() => {
     savedEnv = { ...process.env };
-    for (const list of [seen.requests, seen.out, seen.err, seen.errAtRequest]) list.length = 0;
+    clearSeen();
     clearConfiguration();
     stubLanguage();
     installFetch({});
@@ -184,17 +185,27 @@ function result(code: number): RunResult {
   return { code, out: seen.out.join("\n"), err: seen.err.join("\n") };
 }
 
-/** Runs the agent over piped input: every line is there from the start, and no terminal. */
+/** Forgets what earlier runs of the same test printed and sent, so the next run is read alone. */
+export function clearSeen(): void {
+  for (const list of [seen.requests, seen.out, seen.err, seen.errAtRequest]) list.length = 0;
+}
+
+/**
+ * Runs the agent over piped input: every line is there from the start, and no terminal unless the
+ * options give one. The options are passed to `runAgent` over `{ interactive: false }`.
+ */
 export async function run(
   argv: readonly string[],
   inputLines: readonly string[] = [],
+  extra: Partial<RunOptions> = {},
 ): Promise<RunResult> {
   const io = recordingIo(
     () => undefined,
     () => undefined,
   );
   const input = Readable.from(inputLines.map((line) => `${line}\n`));
-  return result(await runAgent(argv, io, input, { interactive: false }));
+  const options: RunOptions = { interactive: false, ...extra };
+  return result(await runAgent(argv, io, input, options));
 }
 
 /**
@@ -238,6 +249,8 @@ export interface RunOptions {
   readonly terminal?: TerminalOutput;
   readonly stop?: AbortSignal;
   readonly interrupts?: FakeInterrupts;
+  /** The served catalog's loader (design D3); without it the run reads no catalog. */
+  readonly loadCatalog?: CatalogLoader;
 }
 
 /** What a test watches of a run beside its output. */

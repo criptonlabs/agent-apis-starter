@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { Wallet } from "xrpl";
 import { describe, expect, it, vi } from "vite-plus/test";
+import type { CatalogLoader } from "../src/catalog/remote.ts";
 import { USAGE } from "../src/cli-args.ts";
 import { NO_LLM_LINE } from "../src/llm-settings.ts";
+import type { QuestionCatalog, QuestionCatalogResult } from "../src/networks/catalog.ts";
 import { xrpl } from "../src/networks/xrpl.ts";
 import { NO_CANDIDATE } from "../src/resolve/options.ts";
 import type { TerminalOutput } from "../src/ui/view.ts";
@@ -72,12 +75,23 @@ const MEMBERS = [
   "error",
   "disclaimer",
   "suggestions",
+  "catalog",
 ];
 
-/** A document whose members are `null` (`calls` empty, `suggestions` null) but those given. */
+/**
+ * A document whose members are `null` (`calls` empty, `suggestions` null, `catalog` the bundled
+ * one) but those given.
+ */
 function documentOf(members: Json = {}): Json {
   const empty = Object.fromEntries(MEMBERS.map((name) => [name, null]));
-  return { ...empty, calls: [], disclaimer: DISCLAIMER, ...members };
+  return { ...empty, calls: [], disclaimer: DISCLAIMER, catalog: "bundled", ...members };
+}
+
+/** The bundled catalog as the API would serve it: the same texts, far-future dates. */
+function servedCatalog(): QuestionCatalog {
+  const raw = readFileSync(`${import.meta.dirname}/../src/catalog/questions.json`, "utf8");
+  const catalog = JSON.parse(raw) as QuestionCatalog;
+  return { ...catalog, issued_at: "2030-01-01T00:00:00Z", expires_at: "2031-01-01T00:00:00Z" };
 }
 
 /** The documents printed on `out`, one per `out` call; each must be one line. */
@@ -262,7 +276,7 @@ function feeWithBand(band: string): Answer {
 }
 
 describe("JSON document of an answered question", () => {
-  it("[5.2a] JSON document of an answered question: every member, in order, suggestions last", async () => {
+  it("[5.2a] JSON document of an answered question: every member, in order, catalog last", async () => {
     installFetch(FEE_ROUTE);
     const { code } = await run(["--json", "xrpl fee now"]);
     const document = onlyDocument();
@@ -278,6 +292,45 @@ describe("JSON document of an answered question", () => {
         conclusion: conclusionOf("xrpl.fee"),
         fields: fieldsMember("xrpl.fee", [FEE]),
         calls: [FEE_CALL],
+      }),
+    );
+    expect(code).toBe(0);
+  });
+});
+
+describe("JSON document names the catalog source", () => {
+  const SERVED_CATALOG = servedCatalog();
+  const rows: readonly (readonly [string, QuestionCatalogResult | undefined, string])[] = [
+    ["the served catalog", { source: "served", catalog: SERVED_CATALOG, skipped: [] }, "served"],
+    [
+      "the verified cached one",
+      { source: "cache", catalog: SERVED_CATALOG, skipped: [], refreshFailure: null },
+      "cache",
+    ],
+    ["a fallback with reason network", { source: "fallback", reason: "network" }, "bundled"],
+    ["no catalog load", undefined, "bundled"],
+  ];
+
+  it.each(rows)("JSON document names the catalog source: %s", async (_row, result, catalog) => {
+    installFetch(FEE_ROUTE);
+    const loadCatalog: CatalogLoader | undefined =
+      result === undefined ? undefined : async () => result;
+    const options = loadCatalog === undefined ? {} : { loadCatalog };
+    const { code } = await run(["--json", "xrpl fee now"], [], options);
+    const document = onlyDocument();
+
+    expect(Object.keys(document).at(-1)).toBe("catalog");
+    expect(document).toEqual(
+      documentOf({
+        type: "xrpl.fee",
+        network: "xrpl",
+        chosen_by: "rules",
+        inputs: {},
+        plan: planMember("xrpl.fee"),
+        conclusion: conclusionOf("xrpl.fee"),
+        fields: fieldsMember("xrpl.fee", [FEE]),
+        calls: [FEE_CALL],
+        catalog,
       }),
     );
     expect(code).toBe(0);
@@ -828,15 +881,15 @@ describe("[5.2a] Output that is not a terminal stays English: --list --json", ()
 });
 
 describe("[5.2a] Suggestions member", () => {
-  it("[5.2a] is null and last in a document that needs a choice", async () => {
+  it("[5.2a] is null, after the disclaimer and before the catalog, in a document that needs a choice", async () => {
     installFetch(modelAnswers(choosesNone));
     await run(["--json", TIE]);
     const document = onlyDocument();
+    const keys = Object.keys(document);
 
-    expect(Object.keys(document).at(-1)).toBe("suggestions");
-    expect(Object.keys(document).indexOf("suggestions")).toBe(
-      Object.keys(document).indexOf("disclaimer") + 1,
-    );
+    expect(keys.at(-1)).toBe("catalog");
+    expect(keys.indexOf("suggestions")).toBe(keys.indexOf("disclaimer") + 1);
+    expect(keys.indexOf("catalog")).toBe(keys.indexOf("suggestions") + 1);
     expect(document.suggestions).toBeNull();
   });
 

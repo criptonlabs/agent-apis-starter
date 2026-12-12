@@ -478,6 +478,8 @@ const ALLOWED_KIT_ENTRIES = [
   "@criptonlabs/agent-apis-xrpl/ai-sdk",
   "@criptonlabs/agent-apis-solana",
   "@criptonlabs/agent-apis-solana/ai-sdk",
+  "@criptonlabs/agent-apis-core",
+  "@criptonlabs/agent-apis-core/catalog",
 ];
 
 /** Every kit specifier of every source file, with the file that has it. */

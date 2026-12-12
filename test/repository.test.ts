@@ -24,6 +24,14 @@ const KIT_PREFIX = "@criptonlabs/agent-apis-";
 const FORBIDDEN_PREFIXES = ["workspace:", "file:", "link:", "git", "github:"];
 const CARET_SEMVER = /^\^\d+\.\d+\.\d+$/;
 
+// The Orbi artwork that NOTICE excludes from the license grant.
+const ORBI_ARTWORK = [
+  "src/ui/orbi.ts",
+  ".github/assets/orbi.svg",
+  ".github/assets/banner.svg",
+  ".github/assets/terminal.svg",
+];
+
 const KITS = ["xrpl", "solana"] as const;
 const kitPackage = (kit: string): string => `${KIT_PREFIX}${kit}`;
 
@@ -279,10 +287,13 @@ describe("starter repository", () => {
     expect(notice.split("\n")[0]).toMatch(/starter/i);
     expect(notice.split("\n")).toContain("Copyright 2026 Criptonlabs");
     expect(prose).toMatch(/licensed under the Apache License,? (?:Version )?2\.0/);
-    expect(prose).toContain(
-      '"Criptonlabs" and the names of the official packages are not licensed',
-    );
+    expect(prose).toContain("The following are not licensed under the Apache License:");
+    expect(prose).toContain('the names "Criptonlabs", "Criptonlabs Agent APIs" and "Orbi"');
+    expect(prose).toContain("the Criptonlabs logos and the Orbi character");
+    expect(prose).toContain("All rights reserved.");
     expect(notice).toContain(TRADEMARKS_URL);
+    expect(prose).toContain('"Orbi"');
+    for (const artwork of ORBI_ARTWORK) expect(notice).toContain(artwork);
   });
 
   it("No shipped file names another license", () => {
@@ -712,11 +723,13 @@ describe("README", () => {
   it("JSON output lists the members of the document in order and the sample parses", () => {
     const section = sectionText(readmeText().replaceAll("\n### ", "\n## "), "JSON output");
     const lines: string[] = [];
-    printJsonTurn(
-      (text) => lines.push(text),
-      {},
-      { mode: "balanced", calls: [], credits: undefined },
-    );
+    const context = {
+      mode: "balanced",
+      calls: [],
+      credits: undefined,
+      catalog: "bundled",
+    } as const;
+    printJsonTurn((text) => lines.push(text), {}, context);
     const keys = Object.keys(JSON.parse(lines[0] as string) as object);
     const listed = (section.match(/in this order[^:]*: (.*?)\. `suggestions` holds/s)?.[1] ?? "")
       .replace(/ and /, ", ")
@@ -727,8 +740,9 @@ describe("README", () => {
 
     expect(listed).toEqual(keys);
     expect(Object.keys(document)).toEqual(keys);
-    expect(Object.keys(document).at(-1)).toBe("suggestions");
+    expect(Object.keys(document).at(-1)).toBe("catalog");
     expect(document["suggestions"]).toBeNull();
+    expect(document["catalog"]).toBe("bundled");
   });
 
   it("Flags help block equals USAGE", () => {
@@ -923,6 +937,9 @@ describe("README", () => {
     expect(license).toContain("](NOTICE)");
     expect(readme).not.toMatch(OTHER_LICENSE);
     expect(license).toContain(TRADEMARKS_URL);
+    expect(license).toContain(
+      "Names, logos and the Orbi character are not licensed under Apache 2.0",
+    );
     expect(disclaimer).toContain("https://api.criptonlabs.com/terms");
     expect(disclaimer.trim()).toBe(adaptDisclaimer(kitDisclaimer).trim());
   });

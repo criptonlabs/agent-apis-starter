@@ -2,6 +2,13 @@ Criptonlabs Agent APIs starter
 Copyright 2026 Criptonlabs
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
-"Criptonlabs" and the names of the official packages are not licensed under
-the Apache License; see
-https://github.com/criptonlabs/agent-apis-sdk/blob/main/TRADEMARKS.md.
+
+The following are not licensed under the Apache License:
+- the names "Criptonlabs", "Criptonlabs Agent APIs" and "Orbi", and the names
+  of the official packages;
+- the Criptonlabs logos and the Orbi character, including every drawing of it;
+- the files src/ui/orbi.ts, .github/assets/orbi.svg and .github/assets/banner.svg,
+  and the images rendered from them such as .github/assets/terminal.svg, which
+  are Copyright 2026 Criptonlabs. All rights reserved.
+
+See https://github.com/criptonlabs/agent-apis-sdk/blob/main/TRADEMARKS.md.

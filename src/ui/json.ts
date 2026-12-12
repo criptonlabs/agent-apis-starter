@@ -1,6 +1,7 @@
 import { DISCLAIMER } from "../agent-tools.ts";
 import { callCosts, creditsOf } from "../api-cost.ts";
 import type { Balance } from "../api-cost.ts";
+import type { CatalogSource } from "../catalog/served.ts";
 import type { QuestionInputs, QuestionType } from "../catalog/types.ts";
 import { modeData } from "../engine/modes.ts";
 import type { ResponseMode } from "../engine/modes.ts";
@@ -26,11 +27,12 @@ export interface TurnRecord {
   readonly suggestions?: readonly string[];
 }
 
-/** What surrounds the turn: the response mode, the requests that ended during it and the credits before it. */
+/** What surrounds the turn: the response mode, the requests that ended during it, the credits before it and the run's catalog source. */
 export interface TurnContext {
   readonly mode: ResponseMode;
   readonly calls: readonly ApiCall[];
   readonly credits: Balance | undefined;
+  readonly catalog: CatalogSource;
 }
 
 type Members = Readonly<Record<string, unknown>>;
@@ -109,6 +111,7 @@ function jsonDocument(record: TurnRecord, turn: TurnContext): Members {
     ...outcomeMembers(record, turn.mode),
     ...costMembers(record, turn),
     ...endMembers(record),
+    catalog: turn.catalog,
   };
 }
 

@@ -2,6 +2,11 @@ import type { Readable } from "node:stream";
 import { balanceAfter } from "./api-cost.ts";
 import type { Balance } from "./api-cost.ts";
 import { bundledCatalog, missingTools } from "./catalog/load.ts";
+import { catalogNotices, servedCatalogLoader, sourceOf } from "./catalog/remote.ts";
+import type { CatalogLoader } from "./catalog/remote.ts";
+import type { CatalogFile } from "./catalog/schema.ts";
+import { overlayServed } from "./catalog/served.ts";
+import type { CatalogSource } from "./catalog/served.ts";
 import { SOLANA_TYPES } from "./catalog/solana.ts";
 import { DEFAULT_MODES, profileTypes, readProfile } from "./catalog/profiles.ts";
 import type { ProfileId, QuestionInputs, QuestionType } from "./catalog/types.ts";
@@ -50,6 +55,7 @@ import type {
   SharedSessionBudget,
   ToolOptions,
 } from "./networks/index.ts";
+import type { QuestionCatalogResult } from "./networks/catalog.ts";
 import { solana } from "./networks/solana.ts";
 import { xrpl } from "./networks/xrpl.ts";
 import { printableIo, shortened } from "./printable.ts";
@@ -136,7 +142,14 @@ interface Agent {
   readonly reader: LineReader;
   /** Where a Ctrl+C goes in the machine's state now. */
   readonly routing: Routing;
+  /** The profile's types, a subset of `all`. */
   readonly types: readonly QuestionType[];
+  /** Every type, with the served texts where the run's catalog load gave them. */
+  readonly all: readonly QuestionType[];
+  /** The topics, with the served titles where the run's catalog load gave them. */
+  readonly topics: CatalogFile["topics"];
+  /** Where the run's catalog came from, for the JSON document. */
+  readonly catalog: CatalogSource;
   readonly settings: LlmSettings;
   readonly llm: boolean;
   /** The earlier turns that got a type, the last `keep` of them. */
@@ -223,7 +236,7 @@ async function ensureCredits(agent: Agent): Promise<void> {
 /** Ends every turn: the view prints what the turn found, the API requests and their cost, and the disclaimer. */
 function endTurn(agent: Agent, record: TurnRecord = {}): void {
   const calls = agent.calls.splice(0);
-  const turn = { mode: agent.mode, calls, credits: agent.credits };
+  const turn = { mode: agent.mode, calls, credits: agent.credits, catalog: agent.catalog };
   if (agent.styled !== undefined) {
     agent.styled.view.endTurn(record, { ...turn, budget: agent.budget });
   } else if (agent.view.kind === "json") printJsonTurn(agent.rawOut, record, turn);
@@ -381,13 +394,13 @@ function lineEvent(line: LineRead): DialogueEvent {
   return line === undefined ? END : { kind: "line", text: line };
 }
 
-/** The type of an id, over every type, as `--type` searches. */
-const typeById = (id: string): QuestionType | undefined =>
-  ALL_TYPES.find((candidate) => candidate.id === id);
+/** The type of an id, over every type of the run, as `--type` searches. */
+const typeById = (agent: Agent, id: string): QuestionType | undefined =>
+  agent.all.find((candidate) => candidate.id === id);
 
 /** The type of an id that the dialogue already found. */
-function knownType(id: string): QuestionType {
-  const type = typeById(id);
+function knownType(agent: Agent, id: string): QuestionType {
+  const type = typeById(agent, id);
   if (type === undefined) throw new Error(`No question type ${shortened(id)}.`);
   return type;
 }
@@ -397,14 +410,14 @@ const missingInputsLine = (typeId: string, names: readonly string[]): string =>
 
 /** The dialogue's context of a run (D1): the run's kind, its texts and the checks of its values. */
 function dialogueContext(agent: Agent): DialogueContext {
-  const { topics } = bundledCatalog();
+  const { topics } = agent;
   return {
     chat: agent.chat,
     styled: agent.styled !== undefined,
     interactive: agent.interactive,
     localized: agent.localized,
     types: agent.types,
-    typeOf: typeById,
+    typeOf: (id) => typeById(agent, id),
     noCandidate: NO_CANDIDATE,
     missingInputsLine,
     messages: agent.messages,
@@ -414,9 +427,14 @@ function dialogueContext(agent: Agent): DialogueContext {
     suggestions: (language) => suggestionsOf(agent.types, topics, language),
     topicLines: () => topicLines(agent.types, topics, agent.messages, false),
     inputsFor: (typeId, question) =>
-      assignInputs(knownType(typeId), findValues(question, NETWORKS)),
+      assignInputs(knownType(agent, typeId), findValues(question, NETWORKS)),
     withValue: (typeId, inputs, name, value, typed) =>
-      withIssuer(knownType(typeId), { [name]: typed }, { ...inputs, [name]: value }, NETWORKS),
+      withIssuer(
+        knownType(agent, typeId),
+        { [name]: typed },
+        { ...inputs, [name]: value },
+        NETWORKS,
+      ),
   };
 }
 
@@ -433,7 +451,7 @@ function optionViews(
   language: Language,
 ): Promise<readonly OptionView[]> {
   return Promise.all(
-    typeIds.map((id, index) => optionView(index + 1, knownType(id), agent.cost, language)),
+    typeIds.map((id, index) => optionView(index + 1, knownType(agent, id), agent.cost, language)),
   );
 }
 
@@ -492,7 +510,7 @@ async function printOptionLines(
 /** The record of what a turn found, for the view: the type by its id, the options as English views. */
 async function recordOf(agent: Agent, facts: TurnFacts): Promise<TurnRecord> {
   const { typeId, optionIds, ...rest } = facts;
-  const type = typeId === undefined ? {} : { type: knownType(typeId) };
+  const type = typeId === undefined ? {} : { type: knownType(agent, typeId) };
   const options =
     optionIds === undefined ? {} : { options: await optionViews(agent, optionIds, "en") };
   return { ...rest, ...type, ...options };
@@ -598,7 +616,7 @@ async function perform(agent: Agent, effect: DialogueEffect): Promise<DialogueEv
     case "resolve":
       return { kind: "resolved", outcome: await resolveQuestion(agent, effect.question) };
     case "run": {
-      const type = knownType(effect.typeId);
+      const type = knownType(agent, effect.typeId);
       const code = await runChosen(agent, effect.question, type, effect.inputs, effect.chosenBy);
       return { kind: "finished", code };
     }
@@ -937,9 +955,21 @@ function stopOf(entry: AbortSignal | undefined, own: AbortSignal): AbortSignal {
   return AbortSignal.any(entry === undefined ? [own] : [entry, own]);
 }
 
-/** Routes each of the entry's interrupts for the run (D2); the unsubscribe, a no-op without interrupts. */
-function listenTo(interrupts: Interrupts | undefined, agent: Agent): () => void {
-  return interrupts?.subscribe(() => routeInterrupt(agent)) ?? (() => undefined);
+/**
+ * Routes each of the entry's interrupts for the run (D2): before the agent exists (during the
+ * catalog load) it is today's stop. The unsubscribe, a no-op without interrupts.
+ */
+function listenTo(
+  interrupts: Interrupts | undefined,
+  routing: Routing,
+  agentNow: () => Agent | undefined,
+): () => void {
+  const route = (): void => {
+    const agent = agentNow();
+    if (agent === undefined) routing.own.abort();
+    else routeInterrupt(agent);
+  };
+  return interrupts?.subscribe(route) ?? (() => undefined);
 }
 
 /** A run's routing before its machine is driven: a Ctrl+C then is today's stop. */
@@ -954,29 +984,90 @@ function routingOf(): Routing {
   };
 }
 
+/** The run's types, topics and catalog source (D2). */
+interface RunCatalog {
+  readonly all: readonly QuestionType[];
+  readonly topics: CatalogFile["topics"];
+  readonly catalog: CatalogSource;
+}
+
+/** The bundled catalog: a run without a load, and a load that fell back. */
+function bundledRun(): RunCatalog {
+  return { all: ALL_TYPES, topics: bundledCatalog().topics, catalog: "bundled" };
+}
+
+/** The served texts over the bundled types and topics, for a served or cached catalog (D1). */
+function runCatalogOf(result: QuestionCatalogResult): RunCatalog {
+  if (result.source === "fallback") return bundledRun();
+  const overlaid = overlayServed(ALL_TYPES, bundledCatalog(), result.catalog);
+  return { all: overlaid.types, topics: overlaid.topics, catalog: sourceOf(result) };
+}
+
+/** The work's value, or undefined as soon as `stop` is aborted, whichever comes first. */
+function untilStop<T>(work: Promise<T>, stop: AbortSignal): Promise<T | undefined> {
+  if (stop.aborted) return Promise.resolve(undefined);
+  return new Promise<T | undefined>((resolve, reject) => {
+    const stopped = (): void => resolve(undefined);
+    stop.addEventListener("abort", stopped, { once: true });
+    void work.then(resolve, reject).finally(() => stop.removeEventListener("abort", stopped));
+  });
+}
+
+/** What the catalog load needs from the run. */
+interface LoadContext {
+  readonly io: AgentIo;
+  readonly tools: ToolMaps;
+  readonly stop: AbortSignal;
+  /** `out` is a terminal, for the kit update line. */
+  readonly terminal: boolean;
+}
+
 /**
- * Checks the arguments and the configuration before any request, then answers the question or
- * opens a chat without one, and resolves to the exit code.
+ * The run's catalog (D2, D3, D5): one load with both kits' tool names and `CRIPTON_API_URL` when
+ * set and not empty, given the stop and raced against it, then its notices on `err`. Undefined after a stop;
+ * the bundled catalog without a loader, which sends no request.
  */
-export async function runAgent(
-  argv: readonly string[],
-  rawIo: AgentIo,
-  input: Readable,
-  options: {
-    readonly interactive: boolean;
-    readonly terminal?: TerminalOutput;
-    readonly stop?: AbortSignal;
-    readonly interrupts?: Interrupts;
-  },
-): Promise<number> {
-  const io = printableIo(rawIo);
-  const begun = begin(argv, io, { terminal: options.terminal !== undefined });
-  if (typeof begun === "number") return begun;
-  const budget = sharedBudget(process.env.CRIPTON_SESSION_BUDGET);
-  if (!budget.ok) return refused(io, budget.message);
-  const calls: ApiCall[] = [];
-  const tools = checkedTools(io, calls, budget.budget);
-  if (tools === undefined) return 1;
+async function loadedCatalog(
+  load: CatalogLoader | undefined,
+  { io, tools, stop, terminal }: LoadContext,
+): Promise<RunCatalog | undefined> {
+  if (load === undefined) return bundledRun();
+  // An already-aborted stop starts no load (D2): the run ends as a stop, with no request.
+  if (stop.aborted) return undefined;
+  const knownTools = [...Object.keys(tools.xrpl), ...Object.keys(tools.solana)];
+  const configured = process.env.CRIPTON_API_URL;
+  const apiUrl = configured === "" ? undefined : configured;
+  const result = await untilStop(load(knownTools, apiUrl, stop), stop);
+  if (result === undefined) return undefined;
+  for (const line of catalogNotices(result, terminal)) io.err(line);
+  return runCatalogOf(result);
+}
+
+/** The options of `runAgent`. */
+interface RunOptions {
+  readonly interactive: boolean;
+  readonly terminal?: TerminalOutput;
+  readonly stop?: AbortSignal;
+  readonly interrupts?: Interrupts;
+  /** Reads the served question catalog once; without it the run uses the bundled one (D3). */
+  readonly loadCatalog?: CatalogLoader;
+}
+
+/** What the checks before the catalog load leave for the agent. */
+interface Checked {
+  readonly io: AgentIo;
+  readonly rawOut: (text: string) => void;
+  readonly begun: Begun;
+  readonly budget: SharedSessionBudget | undefined;
+  readonly calls: ApiCall[];
+  readonly tools: ToolMaps;
+  readonly routing: Routing;
+  readonly stop: AbortSignal;
+}
+
+/** The agent of a run whose checks passed and whose catalog is loaded. */
+function agentOf(checked: Checked, run: RunCatalog, input: Readable, options: RunOptions): Agent {
+  const { io, begun, routing, stop } = checked;
   const tier = process.env.CRIPTON_TIER === "pro" ? "pro" : "free";
   const apiUrl = process.env.CRIPTON_API_URL;
   const cost = createRouteCost(tier, () => readPriceIndex(apiUrl), NETWORKS);
@@ -987,26 +1078,25 @@ export async function runAgent(
     rawMode: hasRawMode(input),
     env: process.env,
   });
-  const routing = routingOf();
-  const stop = stopOf(options.stop, routing.own.signal);
   const output = outputOf(begun, options.terminal !== undefined);
   const { messages } = output;
   const styled = styledOf(view, begun, { terminal: options.terminal, input, tier, stop, messages });
   const reader =
     styled === undefined ? lineReader(input, stop) : styledReader(styled.keys, styled.view, stop);
-  const agent: Agent = {
+  return {
     io,
-    rawOut: rawIo.out,
+    rawOut: checked.rawOut,
     view,
     stop,
     styled,
-    budget: budget.budget,
-    tools,
-    calls,
+    budget: checked.budget,
+    tools: checked.tools,
+    calls: checked.calls,
     interactive: options.interactive && view.kind !== "json",
     reader,
     routing,
-    types: begun.types,
+    types: profileTypes(begun.profile, run.all),
+    ...run,
     settings: readLlmSettings(process.env),
     llm: llmUsable(process.env),
     history: [],
@@ -1018,14 +1108,66 @@ export async function runAgent(
     credits: undefined,
     creditsRead: false,
   };
-  const unsubscribe = listenTo(options.interrupts, agent);
+}
+
+/** Shows the banner and runs the question or the chat; the reader is always closed. */
+async function runReady(agent: Agent, begun: Begun): Promise<number> {
   try {
-    styled?.view.banner();
+    agent.styled?.view.banner();
     return await runBegun(agent, begun);
   } finally {
-    unsubscribe();
-    reader.close();
+    agent.reader.close();
   }
+}
+
+/** Subscribes to the interrupts, loads the catalog, then runs the agent; exit 2 for a stop during the load. */
+async function runChecked(checked: Checked, input: Readable, options: RunOptions): Promise<number> {
+  let agent: Agent | undefined;
+  const unsubscribe = listenTo(options.interrupts, checked.routing, () => agent);
+  try {
+    const terminal = options.terminal !== undefined;
+    const context = { io: checked.io, tools: checked.tools, stop: checked.stop, terminal };
+    const run = await loadedCatalog(options.loadCatalog, context);
+    // A stop during the load ends the run as a stop before the plan does: no plan, no request.
+    if (run === undefined) return 2;
+    agent = agentOf(checked, run, input, options);
+    return await runReady(agent, checked.begun);
+  } finally {
+    unsubscribe();
+  }
+}
+
+/**
+ * Checks the arguments and the configuration before any request, then answers the question or
+ * opens a chat without one, and resolves to the exit code.
+ */
+export async function runAgent(
+  argv: readonly string[],
+  rawIo: AgentIo,
+  input: Readable,
+  options: RunOptions,
+): Promise<number> {
+  const io = printableIo(rawIo);
+  const begun = begin(argv, io, { terminal: options.terminal !== undefined });
+  if (typeof begun === "number") return begun;
+  const budget = sharedBudget(process.env.CRIPTON_SESSION_BUDGET);
+  if (!budget.ok) return refused(io, budget.message);
+  const calls: ApiCall[] = [];
+  const tools = checkedTools(io, calls, budget.budget);
+  if (tools === undefined) return 1;
+  const routing = routingOf();
+  const stop = stopOf(options.stop, routing.own.signal);
+  const checked: Checked = {
+    io,
+    rawOut: rawIo.out,
+    begun,
+    budget: budget.budget,
+    calls,
+    tools,
+    routing,
+    stop,
+  };
+  return runChecked(checked, input, options);
 }
 
 /**
@@ -1057,6 +1199,7 @@ if (import.meta.main) {
       interactive: isInteractive(stdinIsTTY, stdoutIsTTY),
       ...(stdoutIsTTY === true ? { terminal: process.stdout } : {}),
       interrupts: sigintInterrupts(),
+      loadCatalog: servedCatalogLoader(),
     },
   );
 }

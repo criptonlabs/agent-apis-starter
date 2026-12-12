@@ -304,14 +304,14 @@ Missing inputs for xrpl.account_lines: address.
 
 `--json` prints exactly one JSON document per question on stdout, on one line, and nothing else there. It never asks: options and missing inputs are members of the document, with exit code 2. stderr keeps the same lines as the plain view. In a chat, each non-blank line gives one document. `--help` and `--list` ignore `--json`: `--list --json` prints the English text listing, never a document. A refused start prints its line on stderr and no document, and so does a command or an unknown command (see [Chat](#chat)).
 
-Every document has these members, in this order, with `null` where they do not apply: `type`, `network`, `chosen_by`, `inputs`, `plan`, `conclusion`, `transaction`, `fields`, `responses`, `calls`, `credits`, `invitation`, `options`, `missing_inputs`, `error`, `disclaimer` and `suggestions`. `suggestions` holds three example questions, in English, on a turn with no candidate and on a greeting, and is `null` in every other document. The question itself is never a member. For example:
+Every document has these members, in this order, with `null` where they do not apply: `type`, `network`, `chosen_by`, `inputs`, `plan`, `conclusion`, `transaction`, `fields`, `responses`, `calls`, `credits`, `invitation`, `options`, `missing_inputs`, `error`, `disclaimer`, `suggestions` and `catalog`. `suggestions` holds three example questions, in English, on a turn with no candidate and on a greeting, and is `null` in every other document. `catalog` says where the question types came from: `served` (the API, this run), `cache` (the saved copy in `.cache/`) or `bundled` (the file in `src/catalog/`). The question itself is never a member. For example:
 
 ```bash
 pnpm agent --json "Show the trust lines"
 ```
 
 ```text
-{"type":"xrpl.account_lines","network":"xrpl","chosen_by":"rules","inputs":{},"plan":null,"conclusion":null,"transaction":null,"fields":null,"responses":null,"calls":[],"credits":null,"invitation":null,"options":null,"missing_inputs":["address"],"error":null,"disclaimer":"This agent only shows data from the Criptonlabs API. It cannot give investment, financial, legal or tax advice.","suggestions":null}
+{"type":"xrpl.account_lines","network":"xrpl","chosen_by":"rules","inputs":{},"plan":null,"conclusion":null,"transaction":null,"fields":null,"responses":null,"calls":[],"credits":null,"invitation":null,"options":null,"missing_inputs":["address"],"error":null,"disclaimer":"This agent only shows data from the Criptonlabs API. It cannot give investment, financial, legal or tax advice.","suggestions":null,"catalog":"bundled"}
 ```
 
 ### Exit codes
@@ -370,6 +370,11 @@ Ctrl+C asks the agent to stop, and what that means depends on where it comes:
 ## Question types
 
 The catalog has 32 XRPL types and 15 Solana types. Their data (title, keywords, inputs, tool, fields, topic, profiles and examples) is in `src/catalog/questions.json`; `src/catalog/xrpl.ts` and `src/catalog/solana.ts` keep the answer templates, the refusals and the routes. Every type is in `general`. `pnpm agent --list` prints the same types grouped by topic, as [Flags](#flags) shows.
+
+A question or chat run reads the API's signed question catalog once at start, and waits at most 3 seconds for it; Ctrl+C stops the wait. It keeps the answer in `.cache/`, which git ignores. From that catalog the agent takes only the texts (titles, examples, keywords and input descriptions) of the question types it already knows, and it ignores a type it has no code for. When the API answers nothing usable, the agent uses the bundled `src/catalog/questions.json`. `--help` and `--list` send no request. Two lines go on stderr:
+
+- `The question catalog from the API was refused (<reason>).` when the catalog failed its signature or integrity checks; `<reason>` says why. The run goes on with the cache or the bundled file.
+- `The API knows <n> question type(s) that need newer kits; update the @criptonlabs kits to use them.` Only in a terminal, when the API has types that the installed kits cannot run.
 
 | Type                        | Network | Topic               | What it answers                                        | Routes                                                         | Profiles                        |
 | --------------------------- | ------- | ------------------- | ------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
@@ -758,7 +763,7 @@ This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools
 
 ## License
 
-[Apache-2.0](LICENSE), with a [NOTICE](NOTICE). The kits this starter installs have the same license. Names and marks are covered by the [trademark policy](https://github.com/criptonlabs/agent-apis-sdk/blob/main/TRADEMARKS.md).
+[Apache-2.0](LICENSE), with a [NOTICE](NOTICE). The kits this starter installs have the same license. Names, logos and the Orbi character are not licensed under Apache 2.0; see the [trademark policy](https://github.com/criptonlabs/agent-apis-sdk/blob/main/TRADEMARKS.md).
 
 ## Disclaimer
 
