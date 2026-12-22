@@ -1,5 +1,11 @@
 # agent-apis-starter
 
+## 0.3.2
+
+### Patch Changes
+
+- 8a28f39: Use `@criptonlabs/agent-apis-core`, `@criptonlabs/agent-apis-xrpl` and `@criptonlabs/agent-apis-solana` 0.7.2.
+
 ## 0.3.1
 
 ### Patch Changes
