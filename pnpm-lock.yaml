@@ -189,14 +189,14 @@ importers:
         specifier: ^3.0.107
         version: 3.0.107(zod@4.6.7)
       '@criptonlabs/agent-apis-core':
-        specifier: ^0.7.1
-        version: 0.7.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+        specifier: ^0.7.2
+        version: 0.7.2(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
       '@criptonlabs/agent-apis-solana':
-        specifier: ^0.7.1
-        version: 0.7.1(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)
+        specifier: ^0.7.2
+        version: 0.7.2(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)
       '@criptonlabs/agent-apis-xrpl':
-        specifier: ^0.7.1
-        version: 0.7.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+        specifier: ^0.7.2
+        version: 0.7.2(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
       '@modelcontextprotocol/server':
         specifier: 2.5.0
         version: 2.5.0
@@ -343,8 +343,8 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@criptonlabs/agent-apis-core@0.7.1':
-    resolution: {integrity: sha512-XxX+5Yb6waq2Y9rBqO0PXKF4+1cyKiXzXDU4udgTu77yLQ6Jj4mRAlhf+eD44P5ZLCqaWqS4lOmOaKGds66kBw==}
+  '@criptonlabs/agent-apis-core@0.7.2':
+    resolution: {integrity: sha512-t0tg3eMd7vqIKUVVaYSdOUoBlFtYxswA/pL9uYrjtlnxnnzw4YhCEU0dQm7VUPkJiJ054JJIbsX6x20Aq3Gwow==}
     engines: {node: '>=24.0.0'}
     peerDependencies:
       '@elizaos/core': ^1.7.2 || ^2.0.5
@@ -361,15 +361,15 @@ packages:
       ai:
         optional: true
 
-  '@criptonlabs/agent-apis-solana@0.7.1':
-    resolution: {integrity: sha512-opC4d/ZGFndAri/SgjMvENwQTjgdGgyxX/QtH/fSFnx5gRQL17UquBE2iiKxQd43L5xeYX0rwnZq4t0kXEOHDQ==}
+  '@criptonlabs/agent-apis-solana@0.7.2':
+    resolution: {integrity: sha512-M/yv33KS6d+Rkh/MCoy0uX93s10Cv61kRWqE5oWn9YVmqFUZIO4NxGVdMkESuIBO+aa6BP6HmB3dV7ZyGzjP2g==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     peerDependencies:
       '@elizaos/core': ^1.7.2 || ^2.0.5
       '@mastra/core': ^1.86.0
       '@modelcontextprotocol/server': ^2.4.0
-      '@x402/extensions': ~2.32.0
+      '@x402/extensions': ~2.35.0
       ai: ^7.0.185
     peerDependenciesMeta:
       '@elizaos/core':
@@ -383,8 +383,8 @@ packages:
       ai:
         optional: true
 
-  '@criptonlabs/agent-apis-xrpl@0.7.1':
-    resolution: {integrity: sha512-wWrqMKTQqKoTU3lBIMePEMKGiXPpKV/w5Tkaa4Huc1lfI05nrRADn9wHTEFpBnGNeo0q3bDVl3KUQrUKsDYxUQ==}
+  '@criptonlabs/agent-apis-xrpl@0.7.2':
+    resolution: {integrity: sha512-G+wy5V1v3YUCnPOk6BtLh0nJpUmMHIS4NipbqIWmePILCD1lyIeIpWUdyYyo4c7mRS+8jrMxnWxLrdTvCPrI6A==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     peerDependencies:
@@ -1531,16 +1531,16 @@ packages:
   '@workflow/serde@4.1.0':
     resolution: {integrity: sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==}
 
-  '@x402/core@2.32.0':
-    resolution: {integrity: sha512-HyS8vbaR3XP79EIATKGMt8eL0Ql46yrfVDrtv1Inmlx4qJl4NU61cJmTh/pSGOCJIeb7ETNhWR/GQ4XsWZcQIA==}
+  '@x402/core@2.35.0':
+    resolution: {integrity: sha512-fvA+vvC+1d5cFoWyq8L0ZFe7iO/jjsqC39u7oLRN2MXDVggoCzi1kOaKaMvjFMXUcxfctnqJb3LgwD4nblttCw==}
 
-  '@x402/svm@2.32.0':
-    resolution: {integrity: sha512-Nz0l1IcV3FXvrQumFroSC4zJFJLpSeJpce6AzUXfwlWozvZDCkDxKxEy+GWJTwUifkLG5yGM6cao1zrR0Ax/4w==}
+  '@x402/svm@2.35.0':
+    resolution: {integrity: sha512-ubYyuzZWL9ULSNA41tS9P1baomc/pZNEVdOFvjUY4/1Vz1Ne0n9eSZSITozjg/uaNtN4wPCdnRoFuqaVIaWo4g==}
     peerDependencies:
       '@solana/kit': '>=8.0.0'
 
-  '@x402/xrpl@2.32.0':
-    resolution: {integrity: sha512-wM6lJBY3Zedo9bWA/nmwKAQVJcAAUzed/Qt0urqLbbHPkrFmLNOZHFyMkvHjB8T7IzZrhm1y9BMobmdrBEcvOw==}
+  '@x402/xrpl@2.35.0':
+    resolution: {integrity: sha512-wTE0Eq/Ol8d+NlHOzVLpEKRmkAIPNEs0bq+VXEJJPnTbGBYc4kGU1QR9VhSUY6TNV20KcReSHvWmVW+sVALKLQ==}
 
   '@xrplf/isomorphic@1.0.2':
     resolution: {integrity: sha512-ncZUdMXr6VlSXtdoiDi0jTH+gBrgGxwVeEidhoegII3PmyErbQsyj6e+j7acmR4LW/lvBkPkzb9QzRfJH0n3rA==}
@@ -2283,23 +2283,23 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@criptonlabs/agent-apis-core@0.7.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))':
+  '@criptonlabs/agent-apis-core@0.7.2(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))':
     dependencies:
-      '@x402/core': 2.32.0
+      '@x402/core': 2.35.0
       big.js: 7.0.1
       zod: 4.6.7
     optionalDependencies:
       '@modelcontextprotocol/server': 2.5.0
       ai: 7.1.10(zod@4.6.7)
 
-  '@criptonlabs/agent-apis-solana@0.7.1(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)':
+  '@criptonlabs/agent-apis-solana@0.7.2(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)':
     dependencies:
-      '@criptonlabs/agent-apis-core': 0.7.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+      '@criptonlabs/agent-apis-core': 0.7.2(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
       '@solana-program/system': 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana-program/token': 0.18.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit': 8.6.0(typescript@7.0.2)
-      '@x402/core': 2.32.0
-      '@x402/svm': 2.32.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/sysvars@8.6.0(typescript@7.0.2))(typescript@7.0.2)
+      '@x402/core': 2.35.0
+      '@x402/svm': 2.35.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/sysvars@8.6.0(typescript@7.0.2))(typescript@7.0.2)
       zod: 4.6.7
     optionalDependencies:
       '@modelcontextprotocol/server': 2.5.0
@@ -2312,11 +2312,11 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@criptonlabs/agent-apis-xrpl@0.7.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))':
+  '@criptonlabs/agent-apis-xrpl@0.7.2(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))':
     dependencies:
-      '@criptonlabs/agent-apis-core': 0.7.1(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
-      '@x402/core': 2.32.0
-      '@x402/xrpl': 2.32.0
+      '@criptonlabs/agent-apis-core': 0.7.2(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+      '@x402/core': 2.35.0
+      '@x402/xrpl': 2.35.0
       xrpl: 4.7.0
       zod: 4.6.7
     optionalDependencies:
@@ -3295,11 +3295,11 @@ snapshots:
 
   '@workflow/serde@4.1.0': {}
 
-  '@x402/core@2.32.0':
+  '@x402/core@2.35.0':
     dependencies:
       zod: 4.6.7
 
-  '@x402/svm@2.32.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/sysvars@8.6.0(typescript@7.0.2))(typescript@7.0.2)':
+  '@x402/svm@2.35.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/sysvars@8.6.0(typescript@7.0.2))(typescript@7.0.2)':
     dependencies:
       '@noble/hashes': 1.8.0
       '@solana-program/compute-budget': 0.18.1(@solana/kit@8.6.0(typescript@7.0.2))
@@ -3307,16 +3307,16 @@ snapshots:
       '@solana-program/token-2022': 0.16.1(@solana/kit@8.6.0(typescript@7.0.2))(@solana/sysvars@8.6.0(typescript@7.0.2))
       '@solana/kit': 8.6.0(typescript@7.0.2)
       '@solana/program-client-core': 8.6.0(typescript@7.0.2)
-      '@x402/core': 2.32.0
+      '@x402/core': 2.35.0
     transitivePeerDependencies:
       - '@solana/sysvars'
       - '@solana/zk-sdk'
       - fastestsmallesttextencoderdecoder
       - typescript
 
-  '@x402/xrpl@2.32.0':
+  '@x402/xrpl@2.35.0':
     dependencies:
-      '@x402/core': 2.32.0
+      '@x402/core': 2.35.0
       xrpl: 4.7.0
     transitivePeerDependencies:
       - bufferutil
