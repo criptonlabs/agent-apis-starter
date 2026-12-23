@@ -1,5 +1,11 @@
 # agent-apis-starter
 
+## 0.3.5
+
+### Patch Changes
+
+- 7362ea5: Use `@criptonlabs/agent-apis-core`, `@criptonlabs/agent-apis-xrpl` and `@criptonlabs/agent-apis-solana` 0.7.3. Their tools now refuse fields that they do not know instead of dropping them.
+
 ## 0.3.4
 
 ### Patch Changes
