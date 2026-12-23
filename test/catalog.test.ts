@@ -663,6 +663,12 @@ const inputSpecOf = (id: string, name: string) => {
   return input;
 };
 
+/** The names of the fields that a kit tool takes. */
+function kitFields(network: NetworkId, tool: string): readonly string[] {
+  const schema = toolMap(network)[tool]?.inputSchema as { shape?: object } | undefined;
+  return Object.keys(schema?.shape ?? {});
+}
+
 /** The description that a kit tool gives one of its inputs. */
 function kitDescription(network: NetworkId, tool: string, name: string): string {
   const schema = toolMap(network)[tool]?.inputSchema as
@@ -672,6 +678,16 @@ function kitDescription(network: NetworkId, tool: string, name: string): string 
 }
 
 describe("Input checks follow the kits", () => {
+  it("Input checks follow the kits: every input is a field of its tool", () => {
+    const unknown = ALL_TYPES.flatMap((type) =>
+      type.inputs
+        .filter(({ name }) => !kitFields(type.network, type.plan[0]?.tool ?? "").includes(name))
+        .map(({ name }) => `${type.id}: ${name}`),
+    );
+
+    expect(unknown).toEqual([]);
+  });
+
   it("Input checks follow the kits: the Solana payment reference is a Solana address", () => {
     expect(inputSpecOf("solana.payment_verify", "reference").kind).toBe("solana-address");
     expect(kitDescription("solana", "solana_payment_verify", "reference")).toMatch(

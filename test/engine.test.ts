@@ -772,8 +772,9 @@ describe("Refusals", () => {
     const concluded: (readonly unknown[])[] = [];
     const refusals = typeOf("xrpl.prepare_payment").refusals;
     installFetch(NOT_READY_ROUTE);
-    const outcome = await run(planned([PREPARE_STEP, KIND_STEP], concluded, refusals), {
-      ...XRPL_PAYMENT,
+    // The kit refuses a field that is not its own: the first step takes the payment alone.
+    const prepare: PlanStep = { ...PREPARE_STEP, input: () => XRPL_PAYMENT };
+    const outcome = await run(planned([prepare, KIND_STEP], concluded, refusals), {
       address: KIND_ADDRESS,
     });
 
