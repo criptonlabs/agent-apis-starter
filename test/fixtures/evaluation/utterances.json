@@ -122,7 +122,8 @@
     "inputs": {
       "base": "XRP",
       "quote": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
-      "amount": "250"
+      "amount": "250",
+      "side": "sell"
     }
   },
   {
@@ -138,7 +139,8 @@
     "inputs": {
       "base": "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De",
       "quote": "XRP",
-      "amount": "80"
+      "amount": "80",
+      "side": "sell"
     }
   },
   {
@@ -163,7 +165,7 @@
     "expect": "xrpl.dex_quote"
   },
   {
-    "text": "Necesito una cotización dex en XRPL para cambiar 15 XRP",
+    "text": "Necesito una cotización dex en XRPL para comprar 15 XRP",
     "language": "es",
     "expect": "xrpl.dex_quote",
     "inputs": {
@@ -737,7 +739,10 @@
   {
     "text": "How much XRP was burned on XRPL last week?",
     "language": "en",
-    "expect": "xrpl.network_metrics"
+    "expect": "xrpl.network_metrics",
+    "inputs": {
+      "window": "7d"
+    }
   },
   {
     "text": "Show me the XRPL statisitcs",
@@ -1109,8 +1114,7 @@
     "language": "en",
     "expect": "solana.x402_preflight",
     "inputs": {
-      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      "amount": "25"
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
     }
   },
   {

@@ -129,6 +129,8 @@ const MESSAGE_KEYS: readonly MessageKey[] = [
   "requiredPrompt",
   "optionalPrompt",
   "formatWithExample",
+  "notUsed",
+  "testNetwork",
   "attemptsUsed",
   "cancelled",
   "nothingToCancel",

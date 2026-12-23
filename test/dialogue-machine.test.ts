@@ -20,6 +20,7 @@ import { messagesFor } from "../src/dialogue/messages.ts";
 import type { MessageKey } from "../src/dialogue/messages.ts";
 import { suggestionsOf } from "../src/dialogue/suggestions.ts";
 import { topicLines } from "../src/dialogue/topics.ts";
+import { unreadInputs } from "../src/resolve/unused.ts";
 import { NETWORKS } from "../src/networks/index.ts";
 import { assignInputs, checkedInput, findValues, withIssuer } from "../src/resolve/inputs.ts";
 import { NO_CANDIDATE } from "../src/resolve/options.ts";
@@ -70,6 +71,8 @@ function harness(setup: Setup = {}) {
     withIssuer(typeOf(typeId), { [name]: typed }, { ...inputs, [name]: value }, NETWORKS),
   );
   const context: DialogueContext = {
+    unreadFor: (typeId, question, inputs) =>
+      unreadInputs(typeOf(typeId), question, inputs, NETWORKS),
     chat: setup.chat ?? true,
     styled: setup.styled ?? false,
     interactive,

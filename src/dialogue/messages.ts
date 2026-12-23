@@ -50,6 +50,8 @@ const languageSchema = z.strictObject({
   noCandidateChat: line,
   noCandidateCommandLine: line,
   greeting: line,
+  notUsed: line,
+  testNetwork: line,
   networksBoth: line,
   commands: line,
   helpIntro: line,

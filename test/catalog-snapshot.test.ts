@@ -170,10 +170,13 @@ const ASSET_IDS: ReadonlySet<string> = new Set(
 );
 const WHOLE = /^\d+$/;
 const DECIMAL = /^\d+\.\d+$/;
+/** A period, such as `7d` for `last week`. */
+const PERIOD = /^\d+(?:h|d|w|mo|y|min)$/;
 
-/** A found value passes when it is a number, XRP, SOL, or an asset id that the example names by symbol. */
+/** A found value passes when it is a number, a period, XRP, SOL, or an asset id that the example names by symbol. */
 function passesExampleRule(text: string, example: string): boolean {
   if (WHOLE.test(text) || DECIMAL.test(text) || text === "XRP" || text === "SOL") return true;
+  if (PERIOD.test(text)) return true;
   return ASSET_IDS.has(text) && !example.includes(text);
 }
 

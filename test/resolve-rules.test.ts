@@ -804,13 +804,15 @@ describe("Input assignment", () => {
     { from: "from", to: "to" },
     { from: "desde", to: "para" },
   ])("takes `$from` as the payer and `$to` as the pay-to address", ({ from, to }) => {
-    expect(assign("xrpl.x402_preflight", `${to} ${B} ${from} ${A} 0.5 XRP`)).toEqual({
+    expect(assign("xrpl.x402_preflight", `${to} ${B} ${from} ${A} 500000 drops of XRP`)).toEqual({
       payTo: B,
       payer: A,
-      amount: "0.5",
+      amount: "500000",
       asset: "XRP",
     });
-    expect(assign("solana.x402_preflight", `${to} ${S2} ${from} ${S1} 5000 USDC`)).toEqual({
+    expect(
+      assign("solana.x402_preflight", `${to} ${S2} ${from} ${S1} 5000 base units of USDC`),
+    ).toEqual({
       payTo: S2,
       payer: S1,
       amount: "5000",
@@ -837,7 +839,7 @@ describe("Input assignment", () => {
       source: B,
       destination: A,
     });
-    expect(assign("xrpl.x402_preflight", `${A} from ${B} 1 XRP`)).toEqual({
+    expect(assign("xrpl.x402_preflight", `${A} from ${B} 1 drop of XRP`)).toEqual({
       payTo: A,
       payer: B,
       amount: "1",
@@ -995,8 +997,8 @@ describe("The XRPL x402 preflight takes the code and the issuer apart", () => {
 });
 
 describe("Numbers inside words are no amounts", () => {
-  it.each(["x402", "10,5", "0,5", "7d", "x402 10,5"])("finds no value in %j", (question) => {
-    expect(findValues(question, NETWORKS)).toEqual([]);
+  it.each(["x402", "10,5", "0,5", "7d", "x402 10,5"])("finds no amount in %j", (question) => {
+    expect(assign("xrpl.payment_readiness", question)).toEqual({});
   });
 
   it.each([`x402 XRP ${USD}`, `10,5 XRP ${USD}`, `XRP ${USD} over 7d`])(
@@ -1015,7 +1017,10 @@ describe("Numbers inside words are no amounts", () => {
   });
 
   it("fills base units only with digits", () => {
-    expect(assign("solana.x402_preflight", "5000 USDC")).toEqual({ asset: USDC, amount: "5000" });
+    expect(assign("solana.x402_preflight", "5000 base units of USDC")).toEqual({
+      asset: USDC,
+      amount: "5000",
+    });
     expect(assign("solana.x402_preflight", "0.5 USDC")).toEqual({ asset: USDC });
     expect(assign("solana.x402_preflight", "10,5 USDC")).toEqual({ asset: USDC });
   });

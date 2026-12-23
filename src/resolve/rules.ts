@@ -1,6 +1,6 @@
 import type { QuestionInputs, QuestionType } from "../catalog/types.ts";
 import type { NetworkAdapter, NetworkId } from "../networks/types.ts";
-import { assignInputs, findValues, type FoundValue } from "./inputs.ts";
+import { assignInputs, findValues, type FoundValue, isTrade, tradeSide } from "./inputs.ts";
 import { holds, NETWORK_PHRASES, wordsOf, withoutNetworkPhrases } from "./network-phrases.ts";
 import { missingInputs } from "./options.ts";
 
@@ -34,6 +34,23 @@ function scoreOf(type: QuestionType, words: readonly string[]): number {
   return [...keywords].filter((keyword) => holds(words, keyword.split(" "))).length;
 }
 
+const takesSide = (type: QuestionType): boolean => type.inputs.some(({ name }) => name === "side");
+
+/**
+ * The type that answers the trade of the question: a type that only buys, such as the DEX quote,
+ * gives a sale to the type of its network that takes a side, or to none.
+ */
+function typeForSide(
+  type: QuestionType,
+  values: readonly FoundValue[],
+  allowed: readonly QuestionType[],
+): QuestionType | undefined {
+  if (!isTrade(type) || takesSide(type) || tradeSide(values) !== "sell") return type;
+  return allowed.find(
+    (other) => other.network === type.network && isTrade(other) && takesSide(other),
+  );
+}
+
 /**
  * The type that a question names, by its words and values alone: the types of the question's
  * network, scored by their distinct keywords. One type with the highest score is the answer, with
@@ -54,9 +71,10 @@ export function resolveByRules(
   const scores = allowed.map((type) => scoreOf(type, scored));
   const best = Math.max(0, ...scores);
   const top = allowed.filter((_, index) => scores[index] === best);
-  const [type] = top;
+  if (best > 0 && top.length > 1) return { kind: "tie", candidates: top };
+  const [named] = top;
+  const type = named === undefined ? undefined : typeForSide(named, values, allowed);
   if (best === 0 || type === undefined) return NONE;
-  if (top.length > 1) return { kind: "tie", candidates: top };
   const inputs = assignInputs(type, values);
   return { kind: "one", type, inputs, missing: missingInputs(type, inputs) };
 }

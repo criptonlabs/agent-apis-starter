@@ -1044,6 +1044,43 @@ describe("Invisible characters in a conclusion", () => {
   });
 });
 
+describe("What the question says and the plan does not hold is never dropped in silence", () => {
+  const account = Wallet.generate().classicAddress;
+  const other = Wallet.generate().classicAddress;
+
+  it.each([
+    { text: "5 XRP", tag: "with 7 as tag", missing: ["destinationTag"] },
+    { text: "1.000 XRP", tag: "", missing: ["amount"] },
+    { text: "5 USD", tag: "", missing: ["asset"] },
+  ])("asks for $missing before any request in `$text $tag`", async ({ text, tag, missing }) => {
+    const { code } = await run([
+      `is a payment of ${text} from ${account} to ${other} ${tag} ready`,
+    ]);
+
+    expect(seen.err).toContain(missingLine("xrpl.payment_readiness", missing));
+    expect(seen.requests).toEqual([]);
+    expect(code).toBe(2);
+  });
+
+  it("names the parts not used and the test network, and still answers", async () => {
+    installFetch({ [`${XRPL_API}/fee`]: json(recorded("xrpl", "fee")) });
+    const { code } = await run(["xrpl fee for 3 payments on testnet"]);
+
+    expect(seen.err).toContain("Not used from your question: 3.");
+    expect(seen.err.some((line) => line.startsWith("Your question names a test network"))).toBe(
+      true,
+    );
+    expect(code).toBe(0);
+  });
+
+  it("says nothing when the plan holds it all", async () => {
+    installFetch({ [`${XRPL_API}/fee`]: json(recorded("xrpl", "fee")) });
+    await run(["xrpl fee now"]);
+
+    expect(seen.err.some((line) => line.includes("Not used"))).toBe(false);
+  });
+});
+
 describe("Number next to lamports is no amount", () => {
   it.each(["5000 lamports", "lamports 5000"])(
     "Number next to lamports is no amount: %s",

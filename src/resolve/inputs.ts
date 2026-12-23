@@ -1,64 +1,43 @@
 import { DIGITS } from "../catalog/types.ts";
 import type { InputKind, InputSpec, QuestionInputs, QuestionType } from "../catalog/types.ts";
 import type { NetworkAdapter, NetworkId } from "../networks/types.ts";
-import { plainWord, withoutNetworkPhrases } from "./network-phrases.ts";
-import { partiesUnclear, partyMarkAt, type PartyMark } from "./party-marks.ts";
+import { isDecimal } from "./numbers.ts";
+import type { PartyMark } from "./party-marks.ts";
+import { otherSide, type Side } from "./trade.ts";
+import {
+  canonical,
+  findValues,
+  type FoundValue,
+  isNamedAsset,
+  isNativeSymbol,
+  isNumber,
+  PAIR_SEPARATOR,
+  PERCENT,
+  TAG,
+  tokensOf,
+  UNKNOWN_ASSET,
+  WINDOW,
+} from "./values.ts";
 
-/** A value that a question holds, with the input kinds that it fits. */
-export interface FoundValue {
-  /** The text for the input; an asset name is already replaced by its adapter's id. */
-  readonly text: string;
-  readonly kinds: readonly string[];
-  /** Set for an address that follows `from my wallet`, `to` and their like, in either language. */
-  readonly marker?: PartyMark;
-  /** Set for every address of a question that does not tell who pays and who is paid. */
-  readonly unclear?: true;
-  /** The network that the value belongs to, when its format tells. */
-  readonly network?: NetworkId;
-}
+export { findValues, type FoundValue } from "./values.ts";
 
-const TAG_WORDS: ReadonlySet<string> = new Set(["tag", "etiqueta"]);
-
-const PAIR_SEPARATOR = /[/-]/u;
 // The kit's currency codes: `STANDARD_CODE` and `HEX_CODE`, with `XRP` and its hex form refused.
 const STANDARD_CODE = /^[A-Za-z0-9?!@#$%^&*<>(){}[\]|]{3}$/;
 const HEX_CODE = /^[0-9A-Fa-f]{40}$/;
 const XRP_HEX_CODE = "0000000000000000000000005852500000000000";
-const LEADING_MARKS = /^[¿¡("']+/u;
-const TRAILING_MARKS: ReadonlySet<string> = new Set(["?", "!", ".", ",", ";", ":", ")", '"', "'"]);
 /** At most 128 characters, none of them a space, a control, a format or a separator character. */
 const WORD = /^[^\s\p{C}\p{Z}]+$/u;
 const WORD_LIMIT = 128;
-const LAMPORTS = "lamports";
-
 const XRP = "XRP";
 const SOL = "SOL";
-const TAG = "tag";
 const ISSUER = "issuer";
+const PERCENT_INPUTS: ReadonlySet<string> = new Set(["sendMaxTolerancePct", "maxSlippagePct"]);
 
 /** The names of the inputs that a marked address may fill. */
 const MARKED_INPUTS: Readonly<Record<PartyMark, readonly string[]>> = {
   source: ["source", "payer"],
   destination: ["destination", "payTo", "recipient", "peer"],
 };
-
-/** The kinds that a value of a format also fits. */
-const IMPLIED_KINDS: Readonly<Record<string, readonly string[]>> = {
-  "xrpl-asset": ["xrpl-currency", "xrpl-asset-or-mpt"],
-  hex48: ["xrpl-asset-or-mpt"],
-  "solana-mint": ["solana-mint-or-sol"],
-  "solana-address": ["base58-32"],
-};
-
-const ASSET_KINDS: ReadonlySet<string> = new Set([
-  "xrpl-asset",
-  "xrpl-asset-or-mpt",
-  "xrpl-currency",
-  "solana-mint",
-  "solana-mint-or-sol",
-]);
-
-const ADDRESS_KINDS: readonly string[] = ["xrpl-address", "solana-address"];
 
 /** The network whose asset names an input kind takes. */
 const NAME_NETWORKS: Readonly<Record<string, NetworkId>> = {
@@ -69,149 +48,20 @@ const NAME_NETWORKS: Readonly<Record<string, NetworkId>> = {
   "solana-mint-or-sol": "solana",
 };
 
-/** Digits with an optional fraction after a dot: no sign, no exponent, no decimal comma. */
-function isDecimal(text: string): boolean {
-  const [whole = "", fraction, ...extra] = text.split(".");
-  return (
-    extra.length === 0 && DIGITS.test(whole) && (fraction === undefined || DIGITS.test(fraction))
-  );
-}
+/** The windows that an input's description lists, such as `1h`, `24h` or `7d`. */
+const windowsOf = (input: InputSpec): readonly string[] =>
+  input.description.match(/\b\d+[hdy]\b/g) ?? [];
 
-/** The token without its trailing marks, found with a loop: a regex here is slow on a long run. */
-function withoutTrailingMarks(token: string): string {
-  let end = token.length;
-  while (end > 0 && TRAILING_MARKS.has(token.charAt(end - 1))) end--;
-  return token.slice(0, end);
-}
-
-const stripMarks = (token: string): string =>
-  withoutTrailingMarks(token.replace(LEADING_MARKS, ""));
-
-const isLamports = (token: string | undefined): boolean => token?.toLowerCase() === LAMPORTS;
-
-/** A number right before or right after `lamports` is a count of lamports, never an amount. */
-function nextToLamports(token: string, previous?: string, next?: string): boolean {
-  return isDecimal(token) && (isLamports(previous) || isLamports(next));
-}
-
-/** The whole tokens of a question, with the network phrases and the lamport counts taken out. */
-function tokensOf(question: string): readonly string[] {
-  const tokens = question
-    .split(/\s+/u)
-    .map(stripMarks)
-    .filter((token) => token !== "");
-  const counted = tokens.filter(
-    (token, index) => !nextToLamports(token, tokens[index - 1], tokens[index + 1]),
-  );
-  return withoutNetworkPhrases(counted, plainWord);
-}
-
-const isNativeSymbol = (text: string): boolean => [XRP, SOL].includes(text.toUpperCase());
-
-/** `XRP` and `SOL` in any case are the values `XRP` and `SOL`. */
-const canonical = (text: string): string => (isNativeSymbol(text) ? text.toUpperCase() : text);
-
-/** The kinds of the network's formats that the text passes, with the kinds that they imply. */
-function formatKinds(text: string, adapter: NetworkAdapter): readonly string[] {
-  const passed = Object.entries(adapter.formats)
-    .filter(([, check]) => check(text))
-    .map(([kind]) => kind);
-  return passed.flatMap((kind) => [kind, ...(IMPLIED_KINDS[kind] ?? [])]);
-}
-
-/** The value of an asset name of any adapter, in any case; its kinds are the asset ones. */
-function namedAsset(text: string, adapters: readonly NetworkAdapter[]): FoundValue | undefined {
-  const name = text.toLowerCase();
-  for (const adapter of adapters) {
-    const id = Object.entries(adapter.assets).find(([asset]) => asset.toLowerCase() === name)?.[1];
-    if (id !== undefined) {
-      const kinds = formatKinds(id, adapter).filter((kind) => ASSET_KINDS.has(kind));
-      return { text: id, kinds, network: adapter.id };
-    }
-  }
-  return undefined;
-}
-
-/** The value of a text that one adapter's formats recognize. */
-function formatted(text: string, adapters: readonly NetworkAdapter[]): FoundValue | undefined {
-  for (const adapter of adapters) {
-    const kinds = formatKinds(text, adapter);
-    if (kinds.length > 0) return { text, kinds, network: adapter.id };
-  }
-  return undefined;
-}
-
-function classify(token: string, adapters: readonly NetworkAdapter[]): FoundValue | undefined {
-  const text = canonical(token);
-  if (isDecimal(text))
-    return { text, kinds: DIGITS.test(text) ? ["decimal", "digits"] : ["decimal"] };
-  if (text === SOL) return { text, kinds: ["solana-mint-or-sol"], network: "solana" };
-  return namedAsset(text, adapters) ?? formatted(text, adapters);
-}
-
-const isAsset = (value: FoundValue): boolean => value.kinds.some((kind) => ASSET_KINDS.has(kind));
-
-/** The two assets of a `BASE/QUOTE` token; undefined for any other token. */
-function assetPair(
-  token: string,
-  adapters: readonly NetworkAdapter[],
-): readonly FoundValue[] | undefined {
-  const parts = token.split(PAIR_SEPARATOR);
-  if (parts.length !== 2) return undefined;
-  const values = parts.map((part) => classify(part, adapters));
-  const [base, quote] = values;
-  return base !== undefined && quote !== undefined && isAsset(base) && isAsset(quote)
-    ? [base, quote]
-    : undefined;
-}
-
-const isAddress = (value: FoundValue): boolean =>
-  ADDRESS_KINDS.some((kind) => value.kinds.includes(kind));
-
-function marked(value: FoundValue, words: readonly string[], index: number): FoundValue {
-  const marker = isAddress(value) ? partyMarkAt(words, index) : undefined;
-  return marker === undefined ? value : { ...value, marker };
-}
-
-/** The values of the token at `index`; `words` are the plain words of the tokens. */
-function valuesOf(
-  token: string,
-  words: readonly string[],
-  index: number,
-  adapters: readonly NetworkAdapter[],
-): readonly FoundValue[] {
-  if (TAG_WORDS.has(words[index - 1] ?? "") && DIGITS.test(token))
-    return [{ text: token, kinds: [TAG] }];
-  const pair = assetPair(token, adapters);
-  if (pair !== undefined) return pair;
-  const value = classify(token, adapters);
-  return value === undefined ? [] : [marked(value, words, index)];
-}
-
-/** The address with no mark, as the question's marks do not tell who pays and who is paid. */
-const unclear = ({ marker: _marker, ...value }: FoundValue): FoundValue => ({
-  ...value,
-  unclear: true,
-});
-
-/**
- * The values of a question in question order: numbers, destination tags, assets, addresses, hashes
- * and signatures. A number is a whole token, so digits inside a word and a decimal comma give none.
- */
-export function findValues(
-  question: string,
-  adapters: readonly NetworkAdapter[],
-): readonly FoundValue[] {
-  const tokens = tokensOf(question);
-  const words = tokens.map(plainWord);
-  const values = tokens.flatMap((token, index) => valuesOf(token, words, index, adapters));
-  if (!partiesUnclear(words, values.filter(isAddress))) return values;
-  return values.map((value) => (isAddress(value) ? unclear(value) : value));
-}
+/** The inputs that take a value of each kind that is no input kind. */
+const SPECIAL_KINDS: Readonly<Record<string, (input: InputSpec, text: string) => boolean>> = {
+  [TAG]: (input) => input.name === "destinationTag",
+  [PERCENT]: (input) => PERCENT_INPUTS.has(input.name),
+  [WINDOW]: (input, text) => input.name === "window" && windowsOf(input).includes(text),
+};
 
 function accepts(input: InputSpec, value: FoundValue): boolean {
-  if (value.kinds.includes(TAG)) return input.name === "destinationTag";
-  return value.kinds.includes(input.kind);
+  const special = SPECIAL_KINDS[value.kinds[0] ?? ""];
+  return special === undefined ? value.kinds.includes(input.kind) : special(input, value.text);
 }
 
 /** The first empty input of the type that takes the value, among `names` when given. */
@@ -326,10 +176,113 @@ function restInput(
   return emptyInput(type, inputs, value, own) ?? emptyInput(type, inputs, value);
 }
 
+const hasInput = (type: QuestionType, name: string): boolean =>
+  type.inputs.some((input) => input.name === name);
+
+/** True for a type about a trade of an amount of a base asset. */
+export const isTrade = (type: QuestionType): boolean =>
+  ["base", "quote", "amount"].every((name) => hasInput(type, name));
+
+/** True for a type about an amount of one asset, such as a payment. */
+const isPayment = (type: QuestionType): boolean =>
+  hasInput(type, "amount") && (hasInput(type, "asset") || hasInput(type, "mint"));
+
+/** The asset that a trade's amount counts, else the one that its verb names. */
+const baseOf = (assets: readonly FoundValue[]): FoundValue | undefined =>
+  assets.find(({ counted }) => counted) ?? assets.find(({ traded }) => traded !== undefined);
+
+/**
+ * The side of the trade seen from its base asset: `buy RLUSD with 100 XRP` sells 100 XRP.
+ * Undefined when the question has no trade verb.
+ */
+export function tradeSide(values: readonly FoundValue[]): Side | undefined {
+  const assets = values.filter(isNamedAsset);
+  const object = assets.find(({ traded }) => traded !== undefined);
+  if (object?.traded === undefined) return undefined;
+  return baseOf(assets)?.text === object.text ? object.traded : otherSide(object.traded);
+}
+
+/** The assets of a payment: the delivered ones first, and of those the ones with a number. */
+const byDelivery = (one: FoundValue, other: FoundValue): number =>
+  Number(one.spent ?? false) - Number(other.spent ?? false) ||
+  Number(other.counted ?? false) - Number(one.counted ?? false);
+
+/** The assets with each one once, where it comes first. */
+const once = (assets: readonly FoundValue[]): readonly FoundValue[] =>
+  assets.filter(({ text }, index) => assets.findIndex((other) => other.text === text) === index);
+
+/** The named assets in the order in which the type's inputs take them. */
+function orderedAssets(type: QuestionType, values: readonly FoundValue[]): readonly FoundValue[] {
+  const assets = values.filter(isNamedAsset);
+  if (values.find(({ of }) => of !== undefined)?.of === UNKNOWN_ASSET && hasInput(type, "amount"))
+    return [];
+  if (isPayment(type)) return assets.toSorted(byDelivery);
+  const base = isTrade(type) ? baseOf(assets) : undefined;
+  return base === undefined ? assets : [base, ...assets.filter((asset) => asset !== base)];
+}
+
+/** True when the type states the amount of the asset in base units: drops, or a token's smallest unit. */
+function inBaseUnits(type: QuestionType, input: InputSpec, asset: string | undefined): boolean {
+  if (input.kind === "digits") return true;
+  const coded = type.inputs.some(({ kind }) => kind === "xrpl-currency");
+  return coded && (asset ?? XRP) === XRP;
+}
+
+/** True when the number's units are the ones of the input; a bare number with no asset is taken. */
+function unitsFit(value: FoundValue, base: boolean): boolean {
+  if (!base) return value.units !== "base";
+  return value.units !== undefined || value.of === undefined;
+}
+
+/** True when the number counts the asset, or when it or the question names none. */
+const countsAsset = ({ of }: FoundValue, asset: string | undefined): boolean =>
+  of === undefined || asset === undefined || of === asset;
+
+/** Puts in the input the number that counts the asset, when its units are the input's. */
+function putAmount(
+  type: QuestionType,
+  inputs: Record<string, string>,
+  name: string,
+  numbers: readonly FoundValue[],
+  asset: string | undefined,
+): void {
+  const input = type.inputs.find((candidate) => candidate.name === name);
+  if (input === undefined || inputs[name] !== undefined) return;
+  const base = inBaseUnits(type, input, asset);
+  const found = numbers.find(
+    (value) =>
+      countsAsset(value, asset) && value.kinds.includes(input.kind) && unitsFit(value, base),
+  );
+  if (found !== undefined) inputs[name] = found.text;
+}
+
+/** Fills the amounts and the side, which depend on the assets that the type takes. */
+function putNumbers(
+  type: QuestionType,
+  inputs: Record<string, string>,
+  values: readonly FoundValue[],
+  assets: readonly FoundValue[],
+): void {
+  const numbers = values.filter(isNumber);
+  const [first, second] = assets;
+  putAmount(type, inputs, "amount", numbers, first?.text);
+  if (second !== undefined)
+    putAmount(
+      type,
+      inputs,
+      "sendMax",
+      numbers.filter(({ of }) => of !== undefined),
+      second.text,
+    );
+  const side = tradeSide(values);
+  if (side !== undefined && hasInput(type, "side")) inputs["side"] ??= side;
+}
+
 /**
  * The inputs of a type from the values of a question: the marked addresses first, then the other
  * values in question order, each into the first empty input of its kind. The parties of a payment
- * fill only their own inputs. `given` is kept.
+ * fill only their own inputs, the delivered asset goes before the spent one, and an amount is the
+ * number of its asset. `given` is kept.
  */
 export function assignInputs(
   type: QuestionType,
@@ -343,7 +296,11 @@ export function assignInputs(
     const input = partyInput(type, inputs, value);
     if (input !== undefined) put(type, inputs, input, value);
   }
-  for (const value of values.filter((found) => !isParty(type, found))) {
+  const assets = once(orderedAssets(type, values));
+  const others = values.filter(
+    (value) => !isParty(type, value) && !isNamedAsset(value) && !isNumber(value),
+  );
+  for (const value of [...assets, ...others]) {
     const input = markedInput(type, inputs, value);
     if (input === undefined) rest.push(value);
     else put(type, inputs, input, value);
@@ -352,6 +309,7 @@ export function assignInputs(
     const input = restInput(type, inputs, value);
     if (input !== undefined) put(type, inputs, input, value);
   }
+  putNumbers(type, inputs, values, assets);
   return inputs;
 }
 

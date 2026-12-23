@@ -152,11 +152,11 @@ The model was not asked: set an LLM key or a local endpoint with `pnpm configure
 
 The agent answers one question at a time, on either network. It does not let a model call tools. Each question goes through three steps:
 
-1. **Rules.** Keyword and format rules, in English or Spanish, choose a question type of the catalog and find its inputs in the question: addresses, assets, amounts, hashes and tags. An XRPL address or a Solana address also decides the network.
+1. **Rules.** Keyword and format rules, in English or Spanish, choose a question type of the catalog and find its inputs in the question: addresses, assets, amounts, hashes and tags. An XRPL address or a Solana address also decides the network. A value that can be read in two ways, such as `1.000`, `10,5`, an unknown `USD` or `5 XRP` in an x402 check that takes drops, is asked for and never guessed; without an interactive terminal the run ends with the names of those inputs.
 2. **Model.** Only when the rules find no single type, one LLM request asks the model to choose a type from the list, with inputs that appear in the question. The model's text is never printed.
 3. **Options.** When neither finds one type, the agent lists up to 9 options, each with its routes and cost, and you choose one. When no question type is a candidate at all, an interactive terminal shows no menu: it prints `I found no question type for that. Try one of these:`, three example questions and a line that says how to go on, and the turn ends. In a chat that line is `Type /topics to see every question, or /help.`; on the command line it is ``List the question types with `pnpm agent --list` and run one with `pnpm agent --type <id>`.`` `None of these` in a menu ends the turn the same way. A pipe or `--json` prints ``No question type was chosen. List the question types with `pnpm agent --list` and run one with `pnpm agent --type <id>`.`` instead.
 
-Then the agent prints the plan: the type, each API route with its cost, the network, how the type was chosen, the inputs, and a `--type` command that repeats the plan without the model. Then the plan runs, with no confirmation. The answer is a fixed template over the fields of the API's responses, never the model's text.
+Then the agent prints the plan: the type, each API route with its cost, the network, how the type was chosen, the inputs, and a `--type` command that repeats the plan without the model. A line before it names the parts of your question that the plan does not use, and another one says when you name a test network. Then the plan runs, with no confirmation. The answer is a fixed template over the fields of the API's responses, never the model's text.
 
 By default the agent reads the free routes and signs nothing. No plan submits a transaction or buys credits.
 
@@ -730,7 +730,7 @@ This starter uses the [Vercel AI SDK](https://ai-sdk.dev) to run the kits' tools
 - It gives no investment, financial, legal or tax advice, and no opinion. Every turn ends with a line that says so.
 - It never prints the model's text. The model only chooses a question type, and inputs that appear in the question; it is told to calculate nothing. An input value the question does not hold, or one that contradicts the question's `from`, `to` or `tag` words, is refused.
 - Each conclusion is a fixed template over the fields of the API's responses.
-- It chooses no value for you, but the rules or the model do assign the question's values to the type's inputs. The plan shows those inputs before any request: check every amount and address against your own before you rely on the answer or sign anything.
+- It chooses no value for you, but the rules or the model do assign the question's values to the type's inputs. The plan shows those inputs before any request: check every amount and address, and any destination tag, against your own before you rely on the answer or sign anything.
 - It cannot sign or submit a transaction, and it cannot buy credits.
 - An MCP client runs its own model. This starter cannot enforce any of the above there.
 

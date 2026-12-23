@@ -72,6 +72,7 @@ import {
   tooLong,
 } from "./resolve/question-check.ts";
 import { resolveByRules } from "./resolve/rules.ts";
+import { namesTestNetwork, unreadInputs, unusedParts } from "./resolve/unused.ts";
 import { isInteractive } from "./terminal-mode.ts";
 import { printJsonTurn } from "./ui/json.ts";
 import type { TurnRecord } from "./ui/json.ts";
@@ -326,6 +327,19 @@ async function planOutcome(
   }
 }
 
+/** Says what the plan leaves out of the question, before any request: its unused parts and a test network. */
+function tellUnused(
+  agent: Agent,
+  question: string,
+  type: QuestionType,
+  inputs: QuestionInputs,
+): void {
+  const parts = unusedParts(type, question, inputs, NETWORKS).map(shortened);
+  if (parts.length > 0)
+    tell(agent, agent.messages.text("notUsed", { parts: parts.join(", ") }), "muted");
+  if (namesTestNetwork(question)) tell(agent, agent.messages.text("testNetwork"), "muted");
+}
+
 /** Runs the chosen type's plan and ends the turn; resolves to the turn's exit code. */
 async function runChosen(
   agent: Agent,
@@ -338,6 +352,7 @@ async function runChosen(
   if (agent.stop.aborted) return ended(agent, 2);
   const view = await planView(type, inputs, chosenBy, agent.cost);
   if (agent.stop.aborted) return ended(agent, 2);
+  tellUnused(agent, question, type, inputs);
   const watch = await startPlan(agent, type, inputs, chosenBy, view);
   const outcome = await planOutcome(agent, type, inputs, watch);
   endTurn(agent, { type, chosenBy, inputs, plan: view.routes, outcome });
@@ -428,6 +443,8 @@ function dialogueContext(agent: Agent): DialogueContext {
     topicLines: () => topicLines(agent.types, topics, agent.messages, false),
     inputsFor: (typeId, question) =>
       assignInputs(knownType(agent, typeId), findValues(question, NETWORKS)),
+    unreadFor: (typeId, question, inputs) =>
+      unreadInputs(knownType(agent, typeId), question, inputs, NETWORKS),
     withValue: (typeId, inputs, name, value, typed) =>
       withIssuer(
         knownType(agent, typeId),

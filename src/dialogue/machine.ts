@@ -123,6 +123,12 @@ export interface DialogueContext {
   readonly topicLines: () => readonly string[];
   /** The question's values assigned to a chosen type (today's `chooseType` assignment). */
   readonly inputsFor: (typeId: string, question: string) => QuestionInputs;
+  /** The empty inputs that the question speaks of but does not settle, optional ones included. */
+  readonly unreadFor: (
+    typeId: string,
+    question: string,
+    inputs: QuestionInputs,
+  ) => readonly string[];
   /** The inputs with one accepted prompt value set, and an empty `issuer` filled from an asset name. */
   readonly withValue: (
     typeId: string,
@@ -271,8 +277,10 @@ function runOrMissing(
   one: Chosen,
   context: DialogueContext,
 ): Step {
+  const unread = context.unreadFor(type.id, question, one.inputs);
   const missing = type.inputs
-    .filter((input) => input.required && one.inputs[input.name] === undefined)
+    .filter(({ name, required }) => required || unread.includes(name))
+    .filter(({ name }) => one.inputs[name] === undefined)
     .map(({ name }) => name);
   if (missing.length === 0) return run(question, one);
   const line = context.missingInputsLine(type.id, missing);
