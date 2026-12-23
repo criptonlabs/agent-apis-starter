@@ -1,5 +1,12 @@
 # agent-apis-starter
 
+## 0.3.4
+
+### Patch Changes
+
+- 4a18fcd: Read the values of a question without guessing. Destination tags are found in more forms (`etiqueta de destino 7`, `tag #7`, `destination tag is 7`); the amount is the number of its asset, not the first one; the delivered and the spent asset keep their places; sales are no longer answered as purchases; and periods such as `last week` fill the window. The agent asks for a value with two readings (`1.000`, `10,5`, an unknown `USD`, an x402 amount in tokens instead of base units), and names the parts of the question that it does not use.
+- eadba26: Never share out the two addresses of a payment by their order. The verbs (`A pays B`, `B receives`, `sent by A`, `A paga a B`) and the field names (`payer`, `payTo`, `origen`, `destino`) now tell who pays and who is paid; before, `x402 preflight: A pays B` and `verify payment: A paid B` swapped them. When nothing tells, the agent asks. A number after `invoice`, `ledger` or `at` is no longer taken as the amount, an amount such as `half of 10`, `5 RLUSD twice` or `ten RLUSD` is asked for, `side: sell` is read as a sale, and `this month` or a second account is named as not used.
+
 ## 0.3.3
 
 ### Patch Changes
