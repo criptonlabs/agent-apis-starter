@@ -2,20 +2,21 @@ import { DIGITS } from "../catalog/types.ts";
 import type { InputKind, InputSpec, QuestionInputs, QuestionType } from "../catalog/types.ts";
 import type { NetworkAdapter, NetworkId } from "../networks/types.ts";
 import { plainWord, withoutNetworkPhrases } from "./network-phrases.ts";
+import { partiesUnclear, partyMarkAt, type PartyMark } from "./party-marks.ts";
 
 /** A value that a question holds, with the input kinds that it fits. */
 export interface FoundValue {
   /** The text for the input; an asset name is already replaced by its adapter's id. */
   readonly text: string;
   readonly kinds: readonly string[];
-  /** Set for an address that follows `from` or `to` (and their Spanish forms). */
-  readonly marker?: "source" | "destination";
+  /** Set for an address that follows `from my wallet`, `to` and their like, in either language. */
+  readonly marker?: PartyMark;
+  /** Set for every address of a question that does not tell who pays and who is paid. */
+  readonly unclear?: true;
   /** The network that the value belongs to, when its format tells. */
   readonly network?: NetworkId;
 }
 
-const SOURCE_WORDS: ReadonlySet<string> = new Set(["from", "desde"]);
-const DESTINATION_WORDS: ReadonlySet<string> = new Set(["to", "a", "hacia", "para"]);
 const TAG_WORDS: ReadonlySet<string> = new Set(["tag", "etiqueta"]);
 
 const PAIR_SEPARATOR = /[/-]/u;
@@ -36,7 +37,7 @@ const TAG = "tag";
 const ISSUER = "issuer";
 
 /** The names of the inputs that a marked address may fill. */
-const MARKED_INPUTS: Readonly<Record<NonNullable<FoundValue["marker"]>, readonly string[]>> = {
+const MARKED_INPUTS: Readonly<Record<PartyMark, readonly string[]>> = {
   source: ["source", "payer"],
   destination: ["destination", "payTo", "recipient", "peer"],
 };
@@ -164,29 +165,34 @@ function assetPair(
     : undefined;
 }
 
-function markerOf(previous: string): FoundValue["marker"] {
-  if (SOURCE_WORDS.has(previous)) return "source";
-  return DESTINATION_WORDS.has(previous) ? "destination" : undefined;
-}
+const isAddress = (value: FoundValue): boolean =>
+  ADDRESS_KINDS.some((kind) => value.kinds.includes(kind));
 
-function marked(value: FoundValue, previous: string): FoundValue {
-  const marker = ADDRESS_KINDS.some((kind) => value.kinds.includes(kind))
-    ? markerOf(previous)
-    : undefined;
+function marked(value: FoundValue, words: readonly string[], index: number): FoundValue {
+  const marker = isAddress(value) ? partyMarkAt(words, index) : undefined;
   return marker === undefined ? value : { ...value, marker };
 }
 
+/** The values of the token at `index`; `words` are the plain words of the tokens. */
 function valuesOf(
   token: string,
-  previous: string,
+  words: readonly string[],
+  index: number,
   adapters: readonly NetworkAdapter[],
 ): readonly FoundValue[] {
-  if (TAG_WORDS.has(previous) && DIGITS.test(token)) return [{ text: token, kinds: [TAG] }];
+  if (TAG_WORDS.has(words[index - 1] ?? "") && DIGITS.test(token))
+    return [{ text: token, kinds: [TAG] }];
   const pair = assetPair(token, adapters);
   if (pair !== undefined) return pair;
   const value = classify(token, adapters);
-  return value === undefined ? [] : [marked(value, previous)];
+  return value === undefined ? [] : [marked(value, words, index)];
 }
+
+/** The address with no mark, as the question's marks do not tell who pays and who is paid. */
+const unclear = ({ marker: _marker, ...value }: FoundValue): FoundValue => ({
+  ...value,
+  unclear: true,
+});
 
 /**
  * The values of a question in question order: numbers, destination tags, assets, addresses, hashes
@@ -197,20 +203,10 @@ export function findValues(
   adapters: readonly NetworkAdapter[],
 ): readonly FoundValue[] {
   const tokens = tokensOf(question);
-  return tokens.flatMap((token, index) =>
-    valuesOf(token, (tokens[index - 1] ?? "").toLowerCase(), adapters),
-  );
-}
-
-/** True when a required input of the type that takes the value is still empty. */
-function requiredEmpty(
-  type: QuestionType,
-  inputs: Readonly<Record<string, string>>,
-  value: FoundValue,
-): boolean {
-  return type.inputs.some(
-    (input) => input.required && inputs[input.name] === undefined && accepts(input, value),
-  );
+  const words = tokens.map(plainWord);
+  const values = tokens.flatMap((token, index) => valuesOf(token, words, index, adapters));
+  if (!partiesUnclear(words, values.filter(isAddress))) return values;
+  return values.map((value) => (isAddress(value) ? unclear(value) : value));
 }
 
 function accepts(input: InputSpec, value: FoundValue): boolean {
@@ -231,6 +227,41 @@ function emptyInput(
       (names === undefined || names.includes(input.name)) &&
       accepts(input, value),
   );
+}
+
+/** True when a required input of the type that takes the value is still empty. */
+function requiredEmpty(
+  type: QuestionType,
+  inputs: Readonly<Record<string, string>>,
+  value: FoundValue,
+): boolean {
+  return type.inputs.some(
+    (input) => input.required && inputs[input.name] === undefined && accepts(input, value),
+  );
+}
+
+/** True when the type is about a payment: it has an input for each party that takes the value. */
+function hasParties(type: QuestionType, value: FoundValue): boolean {
+  return Object.values(MARKED_INPUTS).every((names) =>
+    type.inputs.some((input) => names.includes(input.name) && accepts(input, value)),
+  );
+}
+
+/** True for an address that the question gives a part in the type's payment, clear or not. */
+const isParty = (type: QuestionType, value: FoundValue): boolean =>
+  (value.marker !== undefined || value.unclear === true) && hasParties(type, value);
+
+/**
+ * The input of a party of a payment: the one of its mark, or none. It never fills another input,
+ * such as the other party's or a mint, and an unclear one fills nothing, so it is asked for.
+ */
+function partyInput(
+  type: QuestionType,
+  inputs: Readonly<Record<string, string>>,
+  value: FoundValue,
+): InputSpec | undefined {
+  if (value.marker === undefined) return undefined;
+  return emptyInput(type, inputs, value, MARKED_INPUTS[value.marker]);
 }
 
 /** The code and the issuer of an asset id: the parts of `CODE.issuer`, or a code alone. */
@@ -297,7 +328,8 @@ function restInput(
 
 /**
  * The inputs of a type from the values of a question: the marked addresses first, then the other
- * values in question order, each into the first empty input of its kind. `given` is kept.
+ * values in question order, each into the first empty input of its kind. The parties of a payment
+ * fill only their own inputs. `given` is kept.
  */
 export function assignInputs(
   type: QuestionType,
@@ -306,7 +338,12 @@ export function assignInputs(
 ): QuestionInputs {
   const inputs: Record<string, string> = { ...given };
   const rest: FoundValue[] = [];
-  for (const value of values) {
+  const parties = values.filter((value) => isParty(type, value));
+  for (const value of parties) {
+    const input = partyInput(type, inputs, value);
+    if (input !== undefined) put(type, inputs, input, value);
+  }
+  for (const value of values.filter((found) => !isParty(type, found))) {
     const input = markedInput(type, inputs, value);
     if (input === undefined) rest.push(value);
     else put(type, inputs, input, value);
@@ -438,9 +475,7 @@ export function wholeValue(
   return found === undefined ? undefined : canonical(found);
 }
 
-const OTHER_MARK: Readonly<
-  Record<NonNullable<FoundValue["marker"]>, NonNullable<FoundValue["marker"]>>
-> = {
+const OTHER_MARK: Readonly<Record<PartyMark, PartyMark>> = {
   source: "destination",
   destination: "source",
 };
