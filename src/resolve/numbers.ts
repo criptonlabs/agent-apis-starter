@@ -18,6 +18,20 @@ const PERCENT_WORDS = words("% percent pct porciento");
 const MARGIN_WORDS = words("slippage tolerance margin deslizamiento tolerancia margen");
 const MARGIN_FILLERS = words("of de del is es max maximum maximo at most a un una");
 const LAST_WORDS = words("last past ultima ultimo ultimas ultimos");
+const THIS_WORDS = words("this este esta");
+const PAST_DAYS = words("yesterday ayer");
+/** A number after one of these names a document, a ledger or an hour, never an amount. */
+const REFERENCE_WORDS = words(
+  "invoice factura receipt recibo order pedido ledger block bloque slot at las",
+);
+const REFERENCE_FILLERS = words("number numero no num id is es");
+const SCALES = words("half twice thrice double triple mitad doble");
+const TIMES_WORDS = words("times veces");
+const NUMBER_WORDS = words(
+  "one two three four five six seven eight nine ten eleven twelve fifteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million un uno dos tres cuatro cinco seis siete ocho nueve diez once doce quince veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos quinientos mil millon",
+);
+const ALL_WORDS = words("all todo todos toda todas");
+const OWN_WORDS = words("my mi mis our");
 /** The letter of each period word, as in the API's windows, and its count of days, if any. */
 const PERIODS: ReadonlyMap<string, string> = new Map(
   [
@@ -75,6 +89,15 @@ function periodAt(plain: readonly string[], index: number): Period {
   return { count: "1", unit: isLast ? PERIODS.get(word) : undefined, size: 1 };
 }
 
+/** A period that no window of the API holds, such as `this month` or `yesterday`. */
+function otherPeriodAt(plain: readonly string[], index: number): NumberRead | undefined {
+  const word = plain[index] ?? "";
+  if (PAST_DAYS.has(word)) return { kind: "window", text: word, size: 1 };
+  const next = plain[index + 1] ?? "";
+  if (!THIS_WORDS.has(word) || !PERIODS.has(next)) return undefined;
+  return { kind: "window", text: `${word} ${next}`, size: 2 };
+}
+
 function windowAt(plain: readonly string[], index: number): NumberRead | undefined {
   const { count, unit, size } = periodAt(plain, index);
   if (unit === undefined) return undefined;
@@ -87,6 +110,34 @@ export function isMargin(plain: readonly string[], index: number): boolean {
   let at = index - 1;
   while (MARGIN_FILLERS.has(plain[at] ?? "")) at -= 1;
   return MARGIN_WORDS.has(plain[at] ?? "");
+}
+
+/** True when the words before `index` say that its number is no amount, such as `invoice number`. */
+export function isReference(plain: readonly string[], index: number): boolean {
+  let at = index - 1;
+  while (REFERENCE_FILLERS.has(plain[at] ?? "")) at -= 1;
+  return REFERENCE_WORDS.has(plain[at] ?? "");
+}
+
+/** True for a word that changes the amount beside it: `half`, `twice`, or `times` after a number. */
+export function isScale(plain: readonly string[], index: number): boolean {
+  const word = plain[index] ?? "";
+  if (TIMES_WORDS.has(word)) return isCount(plain[index - 1] ?? "");
+  return SCALES.has(word) && plain[index + 1] !== "check";
+}
+
+const isCount = (word: string): boolean => DIGITS.test(word) || NUMBER_WORDS.has(word);
+
+/** An amount in words at `index`, such as `one hundred` or `all my`: its size and what is after it. */
+export function spelledAt(
+  plain: readonly string[],
+  index: number,
+): { readonly at: number; readonly size: number } | undefined {
+  let at = index;
+  while (NUMBER_WORDS.has(plain[at] ?? "")) at += 1;
+  const isAll = ALL_WORDS.has(plain[at] ?? "") && OWN_WORDS.has(plain[at + 1] ?? "");
+  if (isAll) at += 2;
+  return at === index ? undefined : { at, size: at - index };
 }
 
 /** How many words after a number say that it is a percentage. */
@@ -123,7 +174,11 @@ function unreadAt(plain: readonly string[], index: number): NumberRead | undefin
 
 /** The number at `index` of a question's plain words; undefined for a word that is none. */
 export function numberAt(plain: readonly string[], index: number): NumberRead | undefined {
-  const special = windowAt(plain, index) ?? percentAt(plain, index) ?? unreadAt(plain, index);
+  const special =
+    otherPeriodAt(plain, index) ??
+    windowAt(plain, index) ??
+    percentAt(plain, index) ??
+    unreadAt(plain, index);
   if (special !== undefined) return special;
   const word = plain[index] ?? "";
   return isDecimal(word) ? { kind: "number", text: word, size: 1 } : undefined;

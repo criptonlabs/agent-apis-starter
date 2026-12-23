@@ -13,9 +13,11 @@ const CATALOG = [...XRPL_TYPES, ...SOLANA_TYPES];
 // Throwaway values, generated in memory.
 const A = Wallet.generate().classicAddress;
 const B = Wallet.generate().classicAddress;
+const C = Wallet.generate().classicAddress;
 const S1 = randomBase58(32);
 const S2 = randomBase58(32);
 const S3 = randomBase58(32);
+const S4 = randomBase58(32);
 const HASH = "AB12".repeat(16);
 
 function assign(id: string, question: string): QuestionInputs {
@@ -172,7 +174,6 @@ describe("Unclear parties are asked for, not guessed", () => {
   it.each([
     `Can ${A} pay 10 RLUSD to ${B}?`,
     `¿Puede ${A} pagar 10 RLUSD a la cartera ${B}?`,
-    `is a payment of 10 RLUSD ${A} ${B} ready`,
     `is a payment of 10 RLUSD to merchant ${B} from ${A} ready`,
     `is a payment of 10 RLUSD to ${B} from my friend ${A} ready`,
   ])("but question %# is read without asking", (question) => {
@@ -206,5 +207,126 @@ describe("Unclear parties are asked for, not guessed", () => {
       peer: B,
     });
     expect(assign("xrpl.account_summary", `de la cartera ${A}`)).toEqual({ address: A });
+  });
+});
+
+describe("The verbs of a payment tell who pays and who is paid", () => {
+  it.each([
+    `${A} pays ${B}`,
+    `${A} paid ${B}`,
+    `${A} sent ${B}`,
+    `${A} has sent ${B}`,
+    `can ${A} pay ${B}`,
+    `is ${A} ready to pay ${B}`,
+    `${A} will send wallet ${B}`,
+    `${B} receives, ${A} pays`,
+    `${B} gets it from ${A}`,
+    `${B} is paid by ${A}`,
+    `${B} was paid 5 XRP by ${A}`,
+    `${B} paid by ${A}`,
+    `received by ${B}, sent by ${A}`,
+    `${A} paga ${B}`,
+    `${A} paga a ${B}`,
+    `¿puede ${A} pagar a ${B}?`,
+    `${A} va a enviar a ${B}`,
+    `${B} recibe, ${A} paga`,
+    `${B} fue pagado por ${A}`,
+    `recibido por ${B}, enviado por ${A}`,
+  ])("in question %#, for every payment type", (question) => {
+    const expected = { source: A, destination: B };
+    for (const id of ["xrpl.payment_readiness", "xrpl.prepare_payment", "xrpl.payment_verify"])
+      expect(assign(id, question)).toMatchObject(expected);
+    expect(assign("xrpl.x402_preflight", question)).toMatchObject({ payer: A, payTo: B });
+  });
+});
+
+describe("A verb gives its part to an address that is alone", () => {
+  it.each([
+    `pay ${B}`,
+    `paga ${B}`,
+    `${B} receives`,
+    `will ${B} receive`,
+    `${B} will receive`,
+    `${B} ha recibido, recibido por ${B}`,
+    `received by ${B}`,
+    `${B} was paid`,
+  ])("who is paid, in question %#", (question) => {
+    expect(assign("xrpl.payment_readiness", question)).toEqual({ destination: B });
+  });
+
+  it.each([`${A} pays`, `${A} will pay`, `sent by ${A}`])(
+    "who pays, in question %#",
+    (question) => {
+      expect(assign("xrpl.x402_preflight", question)).toEqual({ payer: A });
+    },
+  );
+});
+
+describe("The name of a field tells who pays and who is paid", () => {
+  it.each([
+    { payer: "payer", payTo: "payTo" },
+    { payer: "payer:", payTo: "payTo:" },
+    { payer: "payer is", payTo: "recipient is" },
+    { payer: "source", payTo: "destination" },
+    { payer: "sender", payTo: "receiver" },
+    { payer: "pagador", payTo: "destinatario" },
+    { payer: "origen", payTo: "destino" },
+    { payer: "ordenante", payTo: "beneficiario" },
+  ])("$payer … $payTo", ({ payer, payTo }) => {
+    const expected = { payer: A, payTo: B };
+    expect(assign("xrpl.x402_preflight", `${payer} ${A} ${payTo} ${B}`)).toEqual(expected);
+    expect(assign("xrpl.x402_preflight", `${payTo} ${B} ${payer} ${A}`)).toEqual(expected);
+  });
+
+  it("also glued to its value", () => {
+    expect(
+      assign("xrpl.x402_preflight", `payTo=${B} payer=${A} amount:5 asset=RLUSD`),
+    ).toMatchObject({ payer: A, payTo: B, amount: "5" });
+  });
+
+  it("a mint, a reference and an issuer go to their own inputs", () => {
+    expect(
+      assign("solana.payment_verify", `reference ${S4} from ${S1} mint ${S3} to ${S2}`),
+    ).toEqual({ source: S1, recipient: S2, mint: S3, reference: S4 });
+    expect(assign("xrpl.x402_preflight", `issuer ${C} from ${A} to ${B}`)).toEqual({
+      issuer: C,
+      payer: A,
+      payTo: B,
+    });
+  });
+});
+
+describe("Two addresses are never shared out by their order", () => {
+  it.each([
+    "xrpl.payment_readiness",
+    "xrpl.prepare_payment",
+    "xrpl.paths",
+    "xrpl.payment_verify",
+    "xrpl.x402_preflight",
+  ])("%s", (id) => {
+    expect(assign(id, `${A} ${B}`)).toEqual({});
+    expect(assign(id, `between ${A} and ${B}`)).toEqual({});
+  });
+
+  it("a marked one is kept, and the two that are left are asked for", () => {
+    expect(assign("solana.transfer_readiness", `${S3} from friend ${S1} to ${S2}`)).toEqual({
+      destination: S2,
+    });
+  });
+
+  it("the one that is left takes the part that is left", () => {
+    expect(assign("xrpl.payment_readiness", `to merchant ${B} from ${A}`)).toEqual({
+      source: A,
+      destination: B,
+    });
+  });
+
+  it("a second account is no filter of the trust lines", () => {
+    expect(assign("xrpl.account_lines", `trust lines of ${A} and ${B}`)).toEqual({ address: A });
+    expect(assign("xrpl.account_lines", `líneas de ${A} y ${B}`)).toEqual({ address: A });
+    expect(assign("xrpl.account_lines", `trust lines of ${A} with ${B}`)).toEqual({
+      address: A,
+      peer: B,
+    });
   });
 });

@@ -161,6 +161,17 @@ function markedInput(
   return input?.required === false && requiredEmpty(type, inputs, value) ? undefined : input;
 }
 
+/** True for a value that no input is left for: it is named, or joined to one, for another use. */
+function isElsewhere(
+  type: QuestionType,
+  inputs: Readonly<Record<string, string>>,
+  value: FoundValue,
+): boolean {
+  if (value.label !== undefined)
+    return hasParties(type, value) || inputs[value.label] === value.text;
+  return value.joined === true && !requiredEmpty(type, inputs, value);
+}
+
 /**
  * The input of a value of the second pass. Once no required input of its kind is empty, a marked
  * value goes to its marked inputs first.
@@ -170,6 +181,7 @@ function restInput(
   inputs: Readonly<Record<string, string>>,
   value: FoundValue,
 ): InputSpec | undefined {
+  if (isElsewhere(type, inputs, value)) return undefined;
   const own = value.marker === undefined ? undefined : MARKED_INPUTS[value.marker];
   if (own === undefined || requiredEmpty(type, inputs, value))
     return emptyInput(type, inputs, value);
@@ -279,7 +291,7 @@ function putNumbers(
 }
 
 /**
- * The inputs of a type from the values of a question: the marked addresses first, then the other
+ * The inputs of a type from the values of a question: the marked and named addresses first, then the other
  * values in question order, each into the first empty input of its kind. The parties of a payment
  * fill only their own inputs, the delivered asset goes before the spent one, and an amount is the
  * number of its asset. `given` is kept.
@@ -291,11 +303,13 @@ export function assignInputs(
 ): QuestionInputs {
   const inputs: Record<string, string> = { ...given };
   const rest: FoundValue[] = [];
-  const parties = values.filter((value) => isParty(type, value));
-  for (const value of parties) {
-    const input = partyInput(type, inputs, value);
+  const fill = (value: FoundValue, input: InputSpec | undefined): void => {
     if (input !== undefined) put(type, inputs, input, value);
-  }
+  };
+  for (const value of values.filter((found) => isParty(type, found)))
+    fill(value, partyInput(type, inputs, value));
+  for (const value of values.filter(({ label }) => label !== undefined))
+    fill(value, emptyInput(type, inputs, value, [value.label ?? ""]));
   const assets = once(orderedAssets(type, values));
   const others = values.filter(
     (value) => !isParty(type, value) && !isNamedAsset(value) && !isNumber(value),
@@ -303,12 +317,9 @@ export function assignInputs(
   for (const value of [...assets, ...others]) {
     const input = markedInput(type, inputs, value);
     if (input === undefined) rest.push(value);
-    else put(type, inputs, input, value);
+    fill(value, input);
   }
-  for (const value of rest) {
-    const input = restInput(type, inputs, value);
-    if (input !== undefined) put(type, inputs, input, value);
-  }
+  for (const value of rest) fill(value, restInput(type, inputs, value));
   putNumbers(type, inputs, values, assets);
   return inputs;
 }

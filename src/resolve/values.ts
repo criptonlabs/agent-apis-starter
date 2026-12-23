@@ -1,10 +1,19 @@
 import { DIGITS } from "../catalog/types.ts";
 import type { NetworkAdapter, NetworkId } from "../networks/types.ts";
 import { plainWord, withoutNetworkPhrases } from "./network-phrases.ts";
-import { isDecimal, isMargin, numberAt, type NumberRead, type Units } from "./numbers.ts";
-import { partiesUnclear, partyMarkAt, type PartyMark } from "./party-marks.ts";
+import {
+  isDecimal,
+  isMargin,
+  isReference,
+  isScale,
+  numberAt,
+  type NumberRead,
+  spelledAt,
+  type Units,
+} from "./numbers.ts";
+import { isJoined, labelAt, partyMarkAt, type PartyMark, unclearParties } from "./party-marks.ts";
 import { tagOf, type TagRead } from "./tags.ts";
-import { isSpent, type Side, verbOf } from "./trade.ts";
+import { isBeforeOther, isSpent, type Side, verbOf } from "./trade.ts";
 
 /** A value that a question holds, with the input kinds that it fits. */
 export interface FoundValue {
@@ -13,13 +22,19 @@ export interface FoundValue {
   readonly kinds: readonly string[];
   /** Set for an address that follows `from my wallet`, `to` and their like, in either language. */
   readonly marker?: PartyMark;
-  /** Set for every address of a question that does not tell who pays and who is paid. */
+  /** Set for an address that a word names as another input, such as `mint` or `issuer`. */
+  readonly label?: string;
+  /** Set for an address that `and` joins to what is before it. */
+  readonly joined?: true;
+  /** Set for an address when the question does not tell whether it pays or is paid. */
   readonly unclear?: true;
   /** The text as the question writes it, when `text` is another form of it. */
   readonly shown?: string;
   /** Set for a number: the text of the asset it counts, or `UNKNOWN_ASSET`. */
   readonly of?: string;
   readonly units?: Units;
+  /** Set for a word that changes the amount beside it, such as `half` or `twice`. */
+  readonly scales?: true;
   /** Set for an asset with a number of its own. */
   readonly counted?: true;
   /** Set for an asset that the question says is spent, as in `with my XRP`. */
@@ -39,11 +54,16 @@ export const PERCENT = "percent";
 export const WINDOW = "window";
 export const UNREAD_NUMBER = "unread-number";
 export const UNREAD_ASSET = "unread-asset";
+/** A number that names something else than an amount, such as `invoice 42`. */
+const REFERENCE = "reference";
 
 export const PAIR_SEPARATOR = /[/-]/u;
 const LEADING_MARKS = /^[¿¡("']+/u;
 const TRAILING_MARKS: ReadonlySet<string> = new Set(["?", "!", ".", ",", ";", ":", ")", '"', "'"]);
 const LAMPORTS = "lamports";
+/** A field name glued to its value, such as `payTo=` or `amount:`; a tag is read on its own. */
+const GLUED_FIELD =
+  /^(payer|payto|source|sender|destination|recipient|receiver|issuer|mint|reference|amount|asset|side)[=:](?=.)/i;
 
 const XRP = "XRP";
 const SOL = "SOL";
@@ -99,6 +119,7 @@ function nextToLamports(token: string, previous?: string, next?: string): boolea
 export function tokensOf(question: string): readonly string[] {
   const tokens = question
     .split(/\s+/u)
+    .flatMap((token) => token.replace(GLUED_FIELD, "$1 ").split(" "))
     .map(stripMarks)
     .filter((token) => token !== "");
   const counted = tokens.filter(
@@ -172,8 +193,12 @@ export const isAddress = (value: FoundValue): boolean =>
   ADDRESS_KINDS.some((kind) => value.kinds.includes(kind));
 
 function marked(value: FoundValue, words: readonly string[], index: number): FoundValue {
-  const marker = isAddress(value) ? partyMarkAt(words, index) : undefined;
-  return marker === undefined ? value : { ...value, marker };
+  if (!isAddress(value)) return value;
+  const label = labelAt(words, index);
+  if (label !== undefined) return { ...value, label };
+  const marker = partyMarkAt(words, index);
+  if (marker !== undefined) return { ...value, marker };
+  return isJoined(words, index) ? { ...value, joined: true } : value;
 }
 
 /** The address with no mark, as the question's marks do not tell who pays and who is paid. */
@@ -219,6 +244,24 @@ function numberCell({ tokens, words }: Reading, index: number): Cell | undefined
   return { index, size, values: [shown === text ? { text, kinds } : { text, kinds, shown }] };
 }
 
+/** True for a token that is an asset or a currency, such as `RLUSD` or `euros`. */
+function isMoney({ tokens, words, adapters }: Reading, index: number): boolean {
+  const value = classify(tokens[index] ?? "", adapters);
+  return value === undefined ? CURRENCIES.has(words[index] ?? "") : isNamedAsset(value);
+}
+
+/** An amount in words before its asset, such as `ten` or `all my`, or a word that changes one. */
+function spelledCell(reading: Reading, index: number): Cell | undefined {
+  const { tokens, words } = reading;
+  const kinds = [UNREAD_NUMBER];
+  if (isScale(words, index))
+    return cell(index, [{ text: tokens[index] ?? "", kinds, scales: true }]);
+  const spelled = spelledAt(words, index);
+  if (spelled === undefined || !isMoney(reading, spelled.at)) return undefined;
+  const text = tokens.slice(index, spelled.at).join(" ");
+  return { index, size: spelled.size, values: [{ text, kinds }] };
+}
+
 const cell = (index: number, values: readonly FoundValue[]): Cell => ({ index, size: 1, values });
 
 function cellAt(reading: Reading, index: number): Cell | undefined {
@@ -228,7 +271,7 @@ function cellAt(reading: Reading, index: number): Cell | undefined {
   const pair = assetPair(token, adapters);
   if (pair !== undefined) return cell(index, pair);
   const value = classify(token, adapters);
-  if (value === undefined) return numberCell(reading, index);
+  if (value === undefined) return numberCell(reading, index) ?? spelledCell(reading, index);
   const found = marked(value, words, index);
   return cell(index, [found.text === token ? found : { ...found, shown: token }]);
 }
@@ -346,18 +389,38 @@ function assetFacts(
   };
 }
 
-/** The first asset after the first trade verb, with the side of the verb. */
+/** The asset that a trade verb at `index` names: the next one or, in `sold for`, the one before. */
+function objectOf(
+  words: readonly string[],
+  cells: readonly Cell[],
+  index: number,
+): Cell | undefined {
+  const assets = cells.filter((found) => assetOf(found) !== undefined);
+  const next = assets.find((found) => found.index > index);
+  const before = assets.findLast((found) => found.index < index);
+  if (!isBeforeOther(words, index)) return next ?? before;
+  return before ?? assets.find((found) => found !== next) ?? next;
+}
+
+/** The asset of the first trade verb, with the side of the verb. */
 function tradedAsset(
   words: readonly string[],
   cells: readonly Cell[],
 ): { readonly index: number; readonly side: Side } | undefined {
   const verb = verbOf(words);
   if (verb === undefined) return undefined;
-  const object = cells.find((found) => found.index > verb.index && assetOf(found) !== undefined);
+  const object = objectOf(words, cells, verb.index);
   return object === undefined ? undefined : { index: object.index, side: verb.side };
 }
 
-/** A number as its phrase tells it: a margin with no asset is a percentage. */
+/** What a number with no asset is, from the words before it: a margin, a reference or an amount. */
+function kindsAlone(words: readonly string[], index: number, value: FoundValue): readonly string[] {
+  if (value.scales) return value.kinds;
+  if (value.kinds.includes("decimal") && isMargin(words, index)) return [PERCENT];
+  return isReference(words, index) ? [REFERENCE] : value.kinds;
+}
+
+/** A number with its asset and units or, with no asset, with the kind that its phrase tells. */
 function linkedNumber(
   reading: Reading,
   index: number,
@@ -365,9 +428,8 @@ function linkedNumber(
   links: Links,
 ): FoundValue {
   const link = links.numbers.get(index) ?? {};
-  const isPercent =
-    link.of === undefined && value.kinds.includes("decimal") && isMargin(reading.words, index);
-  return isPercent ? { ...value, kinds: [PERCENT] } : { ...value, ...link };
+  if (link.of !== undefined) return { ...value, ...link };
+  return { ...value, ...link, kinds: kindsAlone(reading.words, index, value) };
 }
 
 /** Every value of the cells in question order, with the facts of its phrase. */
@@ -389,15 +451,19 @@ function linkedValues(reading: Reading, cells: readonly Cell[]): readonly FoundV
 }
 
 /**
- * The numbers that may be the amount: the ones that count an asset or, when none does, the only
- * one. Any other is not read, so that it is never taken for the amount.
+ * No number may be the amount when a word such as `half` changes it. Else the ones that may be it
+ * are the ones that count an asset or, when none does, the only one. Any other is not read, so that
+ * it is never taken for the amount.
  */
 function settledNumbers(values: readonly FoundValue[]): readonly FoundValue[] {
   const numbers = values.filter(isNumber);
+  const scaled = numbers.some(({ scales }) => scales);
   const linked = numbers.some(({ of }) => of !== undefined);
-  if (!linked && numbers.length < 2) return values;
+  if (!scaled && !linked && numbers.length < 2) return values;
   return values.map((value) =>
-    isNumber(value) && value.of === undefined ? { ...value, kinds: [UNREAD_NUMBER] } : value,
+    isNumber(value) && (scaled || value.of === undefined)
+      ? { ...value, kinds: [UNREAD_NUMBER] }
+      : value,
   );
 }
 
@@ -414,6 +480,7 @@ export function findValues(
   const words = tokens.map(plainWord);
   const reading: Reading = { tokens, words, adapters, tag: tagOf(words) };
   const values = settledNumbers(linkedValues(reading, cellsOf(reading)));
-  if (!partiesUnclear(words, values.filter(isAddress))) return values;
-  return values.map((value) => (isAddress(value) ? unclear(value) : value));
+  const isParty = (value: FoundValue): boolean => isAddress(value) && value.label === undefined;
+  const isUnclear = unclearParties(values.filter(isParty));
+  return values.map((value) => (isParty(value) && isUnclear(value) ? unclear(value) : value));
 }

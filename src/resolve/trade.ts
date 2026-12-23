@@ -18,6 +18,9 @@ const RECEIVE_WORDS: ReadonlySet<string> = new Set(
 );
 const FOR_WORDS: ReadonlySet<string> = new Set(["for", "por"]);
 
+/** After a verb, these words come before the other asset: `sold for RLUSD`, `bought with XRP`. */
+const OTHER_WORDS: ReadonlySet<string> = new Set(["for", "por", "with", "con"]);
+
 const SPEND_WORDS: ReadonlySet<string> = new Set(
   "with using spending spend con usando gastando gastar utilizando".split(" "),
 );
@@ -38,6 +41,10 @@ export function verbOf(
   }
   return undefined;
 }
+
+/** True when the asset after the trade verb at `index` is the other one, as in `sold for`. */
+export const isBeforeOther = (words: readonly string[], index: number): boolean =>
+  VERBS.has(words[index] ?? "") && OTHER_WORDS.has(words[index + 1] ?? "");
 
 export const otherSide = (side: Side): Side => (side === "buy" ? "sell" : "buy");
 

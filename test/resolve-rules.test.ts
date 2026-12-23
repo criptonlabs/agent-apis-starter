@@ -773,11 +773,11 @@ describe("Values fill the inputs in question order", () => {
     });
   });
 
-  it("fills source, destination and mint with three unmarked base58 texts in order", () => {
+  it("asks for the parties of three unmarked base58 texts", () => {
     expect(answer(resolve(`is a transfer of ${S1} ${S2} ${S3} 5 ready`))).toEqual({
       id: "solana.transfer_readiness",
-      inputs: { source: S1, destination: S2, mint: S3, amount: "5" },
-      missing: [],
+      inputs: { amount: "5" },
+      missing: ["source", "destination", "mint"],
     });
   });
 });
@@ -864,8 +864,8 @@ describe("Input assignment", () => {
     expect(assign("xrpl.amm", "XRP/RLUSD")).toEqual({ a: "XRP", b: RLUSD });
   });
 
-  it("fills the first empty base58 input in catalog order with an unmarked 32-byte text", () => {
-    expect(assign("solana.payment_verify", `${SIG} ${S2} ${S3} 5`)).toEqual({
+  it("fills the first empty base58 input with the only unmarked 32-byte text", () => {
+    expect(assign("solana.payment_verify", `${SIG} to ${S2} mint ${S3} 5`)).toEqual({
       signature: SIG,
       recipient: S2,
       mint: S3,
@@ -911,7 +911,7 @@ describe("Input assignment", () => {
 
   it("keeps the given inputs and fills only the empty ones", () => {
     expect(assign("xrpl.account_summary", A, { address: B })).toEqual({ address: B });
-    expect(assign("xrpl.payment_readiness", `${A} ${B}`, { source: C })).toEqual({
+    expect(assign("xrpl.payment_readiness", A, { source: C })).toEqual({
       source: C,
       destination: A,
     });
@@ -1295,7 +1295,7 @@ describe("Asset words in any case and hyphen pairs", () => {
 
   it.each(["sol", "Sol", "SOL"])("finds %s as SOL", (word) => {
     expect(findValues(`price of ${word}`, NETWORKS).map(({ text }) => text)).toEqual(["SOL"]);
-    expect(assign("solana.transfer_readiness", `${S1} ${S2} 5 ${word}`)).toEqual({
+    expect(assign("solana.transfer_readiness", `${S1} to ${S2} 5 ${word}`)).toEqual({
       source: S1,
       destination: S2,
       mint: "SOL",

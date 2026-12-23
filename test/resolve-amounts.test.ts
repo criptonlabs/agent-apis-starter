@@ -161,6 +161,58 @@ describe("A number that can be read in two ways is asked for", () => {
   });
 });
 
+describe("A number that is no amount is never taken for it", () => {
+  it.each([
+    { text: "for invoice 42", part: "42" },
+    { text: "for invoice number 42", part: "42" },
+    { text: "para la factura 42", part: "42" },
+    { text: "before ledger 90000000", part: "90000000" },
+    { text: "ready at 5", part: "5" },
+    { text: "a las 5", part: "5" },
+  ])("$text", ({ text, part }) => {
+    const question = `a payment from ${A} to ${B} ${text}`;
+    expect(assign(READINESS, question)).toEqual(PARTIES);
+    expect(unread(READINESS, question)).toEqual([]);
+    expect(unused(READINESS, question)).toEqual([part]);
+  });
+
+  it("and the amount is still read beside it", () => {
+    expect(assign(READINESS, `invoice 42: 5 XRP from ${A} to ${B}`)).toMatchObject({ amount: "5" });
+  });
+});
+
+describe("An amount in words or as a part of another is asked for", () => {
+  it.each([
+    "half of 10 RLUSD",
+    "5 RLUSD twice",
+    "5 RLUSD 3 times",
+    "5 RLUSD tres veces",
+    "half my RLUSD",
+    "la mitad de 10 RLUSD",
+    "el doble de 5 RLUSD",
+    "ten RLUSD",
+    "one hundred RLUSD",
+    "cien RLUSD",
+    "all my RLUSD",
+    "todo mi RLUSD",
+  ])("%s", (text) => {
+    const question = `a payment of ${text} from ${A} to ${B}`;
+    expect(assign(READINESS, question)).toEqual({ ...PARTIES, asset: RLUSD });
+    expect(unread(READINESS, question)).toEqual(["amount"]);
+  });
+
+  it.each([
+    "one payment of 5 RLUSD",
+    "double check: 5 RLUSD",
+    "all is ready for 5 RLUSD",
+    "todo listo: 5 RLUSD",
+  ])("but `%s` is read, with nothing left out", (text) => {
+    const question = `${text} from ${A} to ${B}`;
+    expect(assign(READINESS, question)).toMatchObject({ amount: "5" });
+    expect(unused(READINESS, question)).toEqual([]);
+  });
+});
+
 describe("An asset that is not known is asked for, never XRP by default", () => {
   it.each(["10 USD", "10 EUR", "10 BTC", "10 usd", "10 euros", "10 dólares", "10 de USD"])(
     "as in `%s`",
@@ -308,6 +360,20 @@ describe("A trade keeps its side and its base asset", () => {
     });
   });
 
+  it.each([
+    "100 XRP/RLUSD side: sell",
+    "100 XRP/RLUSD side=sell",
+    "100 XRP sold for RLUSD",
+    "vender por RLUSD 100 XRP",
+    "side sell 100 XRP/RLUSD",
+  ])("sells in `%s`", (text) => {
+    expect(assign("xrpl.slippage", text)).toEqual(sell);
+  });
+
+  it.each(["100 XRP/RLUSD side: buy", "100 XRP bought with RLUSD"])("buys in `%s`", (text) => {
+    expect(assign("xrpl.slippage", text)).toEqual(buy);
+  });
+
   it("says no side when the question says none", () => {
     expect(assign("xrpl.slippage", "100 XRP/RLUSD")).toEqual({
       base: "XRP",
@@ -365,6 +431,13 @@ describe("The window of a question is read when the type takes it", () => {
     expect(unused("xrpl.health_history", `health history of the ${text}`)).toEqual([
       text.replace("last ", ""),
     ]);
+  });
+});
+
+describe("A period that no window holds is named as not used", () => {
+  it.each(["this month", "this week", "este mes", "yesterday", "ayer"])("%s", (text) => {
+    expect(assign("xrpl.health_history", `health history ${text}`)).toEqual({});
+    expect(unused("xrpl.health_history", `health history ${text}`)).toEqual([text]);
   });
 });
 
