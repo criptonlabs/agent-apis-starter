@@ -1,5 +1,11 @@
 # agent-apis-starter
 
+## 0.3.6
+
+### Patch Changes
+
+- 479ac9c: Use `@criptonlabs/agent-apis-core` and `@criptonlabs/agent-apis-xrpl` 0.7.4. The XRPL payment verify waits up to 15 seconds, since the API now searches the full ledger history.
+
 ## 0.3.5
 
 ### Patch Changes
