@@ -190,16 +190,16 @@ importers:
         version: 3.0.107(zod@4.6.7)
       '@criptonlabs/agent-apis-core':
         specifier: ^0.7.4
-        version: 0.7.4(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+        version: 0.7.4(@modelcontextprotocol/server@2.6.0)(ai@7.1.10(zod@4.6.7))
       '@criptonlabs/agent-apis-solana':
         specifier: ^0.7.3
-        version: 0.7.3(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)
+        version: 0.7.3(@modelcontextprotocol/server@2.6.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)
       '@criptonlabs/agent-apis-xrpl':
         specifier: ^0.7.4
-        version: 0.7.4(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+        version: 0.7.4(@modelcontextprotocol/server@2.6.0)(ai@7.1.10(zod@4.6.7))
       '@modelcontextprotocol/server':
-        specifier: 2.5.0
-        version: 2.5.0
+        specifier: 2.6.0
+        version: 2.6.0
       ai:
         specifier: ^7.1.10
         version: 7.1.10(zod@4.6.7)
@@ -424,12 +424,12 @@ packages:
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
 
-  '@modelcontextprotocol/core@2.5.0':
-    resolution: {integrity: sha512-rnEcZtyZm/TLb0jmeeHpq4vRGFqUWjwx/6Jrlp3Bd41xAIDD6V27h8E+551bI6NjRIBybN74dUA5rWdKlKeD4A==}
+  '@modelcontextprotocol/core@2.6.0':
+    resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
     engines: {node: '>=20'}
 
-  '@modelcontextprotocol/server@2.5.0':
-    resolution: {integrity: sha512-+dFfxiExDbgLF9rvHgEHbgXUwtl2aGjHNcnPZpnlakm8CSqGj6a47tOJhHAvyk2dwiwZurvtszEtmfrfn3iI5g==}
+  '@modelcontextprotocol/server@2.6.0':
+    resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
     engines: {node: '>=20'}
 
   '@noble/curves@1.9.7':
@@ -2283,18 +2283,18 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@criptonlabs/agent-apis-core@0.7.4(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))':
+  '@criptonlabs/agent-apis-core@0.7.4(@modelcontextprotocol/server@2.6.0)(ai@7.1.10(zod@4.6.7))':
     dependencies:
       '@x402/core': 2.35.0
       big.js: 7.0.1
       zod: 4.6.7
     optionalDependencies:
-      '@modelcontextprotocol/server': 2.5.0
+      '@modelcontextprotocol/server': 2.6.0
       ai: 7.1.10(zod@4.6.7)
 
-  '@criptonlabs/agent-apis-solana@0.7.3(@modelcontextprotocol/server@2.5.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)':
+  '@criptonlabs/agent-apis-solana@0.7.3(@modelcontextprotocol/server@2.6.0)(@solana/sysvars@8.6.0(typescript@7.0.2))(ai@7.1.10(zod@4.6.7))(typescript@7.0.2)':
     dependencies:
-      '@criptonlabs/agent-apis-core': 0.7.4(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+      '@criptonlabs/agent-apis-core': 0.7.4(@modelcontextprotocol/server@2.6.0)(ai@7.1.10(zod@4.6.7))
       '@solana-program/system': 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana-program/token': 0.18.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit': 8.6.0(typescript@7.0.2)
@@ -2302,7 +2302,7 @@ snapshots:
       '@x402/svm': 2.35.0(@solana/kit@8.6.0(typescript@7.0.2))(@solana/sysvars@8.6.0(typescript@7.0.2))(typescript@7.0.2)
       zod: 4.6.7
     optionalDependencies:
-      '@modelcontextprotocol/server': 2.5.0
+      '@modelcontextprotocol/server': 2.6.0
       ai: 7.1.10(zod@4.6.7)
     transitivePeerDependencies:
       - '@solana/sysvars'
@@ -2312,15 +2312,15 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@criptonlabs/agent-apis-xrpl@0.7.4(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))':
+  '@criptonlabs/agent-apis-xrpl@0.7.4(@modelcontextprotocol/server@2.6.0)(ai@7.1.10(zod@4.6.7))':
     dependencies:
-      '@criptonlabs/agent-apis-core': 0.7.4(@modelcontextprotocol/server@2.5.0)(ai@7.1.10(zod@4.6.7))
+      '@criptonlabs/agent-apis-core': 0.7.4(@modelcontextprotocol/server@2.6.0)(ai@7.1.10(zod@4.6.7))
       '@x402/core': 2.35.0
       '@x402/xrpl': 2.35.0
       xrpl: 4.7.0
       zod: 4.6.7
     optionalDependencies:
-      '@modelcontextprotocol/server': 2.5.0
+      '@modelcontextprotocol/server': 2.6.0
       ai: 7.1.10(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
@@ -2350,13 +2350,13 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
-  '@modelcontextprotocol/core@2.5.0':
+  '@modelcontextprotocol/core@2.6.0':
     dependencies:
       zod: 4.6.7
 
-  '@modelcontextprotocol/server@2.5.0':
+  '@modelcontextprotocol/server@2.6.0':
     dependencies:
-      '@modelcontextprotocol/core': 2.5.0
+      '@modelcontextprotocol/core': 2.6.0
       '@opentelemetry/api': 1.9.1
       zod: 4.6.7
 
