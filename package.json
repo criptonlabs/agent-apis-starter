@@ -24,7 +24,7 @@
     "@criptonlabs/agent-apis-solana": "^0.7.3",
     "@criptonlabs/agent-apis-xrpl": "^0.7.4",
     "@modelcontextprotocol/server": "2.5.0",
-    "ai": "^7.1.10",
+    "ai": "^7.1.20",
     "zod": "^4.6.7"
   },
   "devDependencies": {
