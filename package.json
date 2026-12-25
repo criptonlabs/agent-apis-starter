@@ -19,7 +19,7 @@
     "test": "vp test run"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.107",
+    "@ai-sdk/openai-compatible": "^3.0.112",
     "@criptonlabs/agent-apis-core": "^0.7.4",
     "@criptonlabs/agent-apis-solana": "^0.7.3",
     "@criptonlabs/agent-apis-xrpl": "^0.7.4",
